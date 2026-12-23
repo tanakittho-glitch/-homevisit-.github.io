@@ -183,6 +183,9 @@
                     Sync ID: <span id="cloud-user-id"></span>
                 </p>
             </div>
+            <button id="btn-cloud-auth" type="button" onclick="openCloudModal()" class="w-full flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-semibold transition-colors">
+                <i data-lucide="shield-check" class="w-3.5 h-3.5"></i> <span id="btn-cloud-auth-text">ตั้งค่าคลาวด์ / เข้าสู่ระบบ</span>
+            </button>
             <button type="button" onclick="openPwaGuide()" class="w-full flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-teal-50 hover:bg-teal-100 text-teal-700 font-semibold border border-teal-200/70 transition-colors">
                 <i data-lucide="smartphone" class="w-3.5 h-3.5"></i> ลิงก์ &amp; วิธีใช้บนมือถือ
             </button>
@@ -212,6 +215,9 @@
                     <i data-lucide="user-plus" class="w-4 h-4"></i> เพิ่มคนไข้ใหม่
                 </button>
             </div>
+
+            <!-- Cloud / Local Storage Banner (shown only on external host like GitHub Pages when not signed in) -->
+            <div id="cloud-status-banner" class="hidden no-print rounded-2xl border px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs"></div>
 
             <!-- Stats Grid -->
             <div id="dashboard-stats" class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4"></div>
@@ -1103,10 +1109,10 @@
                     <p>2. เลื่อนลงเลือก <b>"เพิ่มไปยังหน้าจอโฮม"</b> > กด <b>เพิ่ม</b></p>
                 </div>
                 <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 text-amber-900 space-y-1">
-                    <p class="font-semibold">วิธีสร้างลิงก์ถาวรส่วนตัว (ฟรี)</p>
-                    <p>1. ดาวน์โหลด/คัดลอกไฟล์นี้บันทึกเป็นชื่อ <b>index.html</b></p>
-                    <p>2. นำไปวางที่ <b>Netlify Drop</b> (app.netlify.com/drop) หรือ <b>GitHub Pages</b> จะได้ลิงก์ HTTPS ถาวรทันที</p>
-                    <p class="text-[11px] text-amber-800">*หมายเหตุ: หากย้ายไปเปิดบนเว็บโฮสต์ภายนอก กรุณาใช้ปุ่ม <b>ส่งออก/นำเข้า JSON</b> สำรองข้อมูล หรือเชื่อมต่อบัญชีคลาวด์ส่วนตัวเพิ่มเติม</p>
+                    <p class="font-semibold">วิธีสร้างลิงก์ถาวรส่วนตัว &amp; ซิงค์ข้ามเครื่อง (GitHub Pages + Firebase)</p>
+                    <p>1. อัปโหลดไฟล์ <b>index.html</b> ขึ้น GitHub Pages เพื่อรับลิงก์ HTTPS ถาวร</p>
+                    <p>2. กดปุ่ม <b>"ตั้งค่าคลาวด์ / เข้าสู่ระบบ"</b> ในเมนูซ้ายเพื่อเชื่อมกับฐานข้อมูล Firebase ฟรีของคุณเอง</p>
+                    <p class="text-[11px] text-amber-800">*เพื่อความเป็นส่วนตัวของคนไข้ <b>ห้ามอัปโหลดไฟล์สำรองข้อมูล (.json/.csv)</b> ขึ้น GitHub Public Repo นะครับ</p>
                 </div>
             </div>
             <div class="flex justify-end">
@@ -1115,129 +1121,374 @@
         </div>
     </div>
 
+    <!-- Cloud Setup & Login Modal (GitHub Pages + Personal Firebase Auth/Firestore) -->
+    <div id="cloud-auth-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 p-4 backdrop-blur-sm no-print">
+        <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-xl border border-slate-100 space-y-4 max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between gap-2">
+                <h3 class="text-lg font-bold text-slate-800 flex items-center gap-2">
+                    <i data-lucide="cloud-cog" class="w-5 h-5 text-teal-600"></i> ตั้งค่าคลาวด์ &amp; บัญชีซิงค์ข้ามเครื่อง
+                </h3>
+                <button type="button" onclick="closeCloudModal()" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100" aria-label="ปิดหน้าต่าง">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+            <div id="cloud-modal-body" class="space-y-4 text-xs text-slate-600 leading-relaxed"></div>
+        </div>
+    </div>
+
     <!-- Custom Confirm / Alert Modal (Replaces alert/confirm) -->
     <div id="app-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 p-4 backdrop-blur-sm no-print">
         <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl border border-slate-100 space-y-4">
-            <div class="flex items-start gap-3">
-                <div id="modal-icon-wrap" class="w-10 h-10 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center shrink-0">
-                    <i id="modal-icon" data-lucide="alert-triangle" class="w-5 h-5"></i>
-                </div>
-                <div class="space-y-1">
-                    <h3 id="modal-title" class="text-base font-bold text-slate-800">ยืนยันการทำรายการ</h3>
-                    <p id="modal-message" class="text-xs text-slate-600 leading-relaxed">-</p>
-                </div>
-            </div>
+            <h3 id="modal-title" class="text-lg font-bold text-slate-800">ยืนยันการดำเนินการ</h3>
+            <p id="modal-message" class="text-sm text-slate-600 leading-relaxed">-</p>
             <div class="flex justify-end gap-2 pt-2">
-                <button id="modal-cancel-btn" type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 transition-colors">ยกเลิก</button>
+                <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 transition-colors">ยกเลิก</button>
                 <button id="modal-confirm-btn" type="button" onclick="confirmModalAction()" class="px-4 py-2 rounded-xl text-sm font-semibold text-white bg-rose-600 hover:bg-rose-700 transition-colors">ยืนยัน</button>
             </div>
         </div>
     </div>
 
-    <!-- Toast Notification Container -->
-    <div id="toast-container" class="fixed bottom-4 right-4 z-[60] flex flex-col gap-2 max-w-xs w-full pointer-events-none px-4 sm:px-0 no-print"></div>
+    <!-- Toast Notifications Container -->
+    <div id="toast-container" class="fixed bottom-4 right-4 z-[70] flex flex-col gap-2 max-w-xs w-full px-4 sm:px-0 pointer-events-none no-print"></div>
 
-    <!-- Cloud Database Module (Auto-sync across refreshes and devices within same account) -->
+    <!-- Cloud Database Module (Supports both Gemini Canvas and External GitHub Pages + Personal Firebase) -->
     <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-        import { getFirestore, doc, setDoc, deleteDoc, onSnapshot, collection, getDocs } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        import { initializeApp, deleteApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import {
+            getAuth,
+            signInAnonymously,
+            signInWithCustomToken,
+            signInWithEmailAndPassword,
+            signOut,
+            onAuthStateChanged,
+            setPersistence,
+            browserLocalPersistence
+        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import {
+            getFirestore,
+            doc,
+            setDoc,
+            deleteDoc,
+            onSnapshot,
+            collection,
+            getDocs
+        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // === สำหรับใช้งานบน GitHub Pages ถาวรข้ามเครื่อง ===
+        // ฝังค่า firebaseConfig ของโปรเจกต์ home-visit-data เพื่อให้ทุกเครื่องเชื่อมฐานข้อมูลเดียวกันอัตโนมัติ
+        const CUSTOM_FIREBASE_CONFIG = {
+            apiKey: "AIzaSyBglBfNFuwqkrblWQMwEusTM0x3hNRns8c",
+            authDomain: "home-visit-data.firebaseapp.com",
+            projectId: "home-visit-data",
+            storageBucket: "home-visit-data.firebasestorage.app",
+            messagingSenderId: "842729221738",
+            appId: "1:842729221738:web:c0d3b45dc1321e49cf2413",
+            measurementId: "G-94LQJM4ZT5"
+        };
+
+        const LOCAL_CONFIG_KEY = 'home_visit_firebase_config_v1';
+        const EXTERNAL_APP_ID = 'home-visit-data';
 
         // Strip undefined values and clone safely before writing to cloud database
         function cleanForCloud(obj) {
             return JSON.parse(JSON.stringify(obj));
         }
 
+        // Safely parse either JSON or raw JS firebaseConfig snippet pasted from Firebase Console
+        function parseConfigInput(raw) {
+            if (!raw || typeof raw !== 'string') return null;
+            const trimmed = raw.trim();
+            if (!trimmed) return null;
+            try {
+                const parsed = JSON.parse(trimmed);
+                if (parsed && parsed.apiKey && parsed.projectId && parsed.appId) {
+                    return {
+                        apiKey: String(parsed.apiKey).trim(),
+                        authDomain: String(parsed.authDomain || `${parsed.projectId}.firebaseapp.com`).trim(),
+                        projectId: String(parsed.projectId).trim(),
+                        storageBucket: String(parsed.storageBucket || '').trim(),
+                        messagingSenderId: String(parsed.messagingSenderId || '').trim(),
+                        appId: String(parsed.appId).trim()
+                    };
+                }
+            } catch (_) {
+                // Fall through to regex extraction for JS object literal snippets
+            }
+
+            const keys = ['apiKey', 'authDomain', 'projectId', 'storageBucket', 'messagingSenderId', 'appId', 'measurementId'];
+            const out = {};
+            keys.forEach((key) => {
+                const re = new RegExp(`["']?${key}["']?\\s*:\\s*["']([^"']+)["']`);
+                const match = trimmed.match(re);
+                if (match && match[1]) out[key] = match[1].trim();
+            });
+            if (!out.apiKey || !out.projectId || !out.appId) return null;
+            if (!out.authDomain) out.authDomain = `${out.projectId}.firebaseapp.com`;
+            return out;
+        }
+
+        function readStoredCustomConfig() {
+            try {
+                const raw = localStorage.getItem(LOCAL_CONFIG_KEY);
+                return raw ? parseConfigInput(raw) : null;
+            } catch (_) {
+                return null;
+            }
+        }
+
+        function resolveConfig() {
+            if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+                const cfg = typeof __firebase_config === 'string'
+                    ? JSON.parse(__firebase_config)
+                    : __firebase_config;
+                return {
+                    mode: 'canvas',
+                    source: 'canvas',
+                    appId: (typeof __app_id !== 'undefined' && __app_id) ? __app_id : 'default-app-id',
+                    config: cfg
+                };
+            }
+            if (CUSTOM_FIREBASE_CONFIG && CUSTOM_FIREBASE_CONFIG.apiKey && CUSTOM_FIREBASE_CONFIG.projectId) {
+                return {
+                    mode: 'external',
+                    source: 'code',
+                    appId: EXTERNAL_APP_ID,
+                    config: CUSTOM_FIREBASE_CONFIG
+                };
+            }
+            const stored = readStoredCustomConfig();
+            if (stored) {
+                return {
+                    mode: 'external',
+                    source: 'local',
+                    appId: EXTERNAL_APP_ID,
+                    config: stored
+                };
+            }
+            return {
+                mode: 'none',
+                source: 'none',
+                appId: EXTERNAL_APP_ID,
+                config: null
+            };
+        }
+
+        let firebaseApp = null;
         let db = null;
         let auth = null;
-        let appId = 'default-app-id';
+        let appId = EXTERNAL_APP_ID;
+        let currentMode = 'none';
+        let currentSource = 'none';
+        let currentProjectId = null;
         let cloudUser = null;
         let unsubPatients = null;
         let unsubTax = null;
+        let unsubAuth = null;
+
+        function detachFirestoreListeners() {
+            if (unsubPatients) {
+                unsubPatients();
+                unsubPatients = null;
+            }
+            if (unsubTax) {
+                unsubTax();
+                unsubTax = null;
+            }
+        }
+
+        async function teardownApp() {
+            detachFirestoreListeners();
+            if (unsubAuth) {
+                unsubAuth();
+                unsubAuth = null;
+            }
+            cloudUser = null;
+            db = null;
+            auth = null;
+            if (firebaseApp) {
+                try {
+                    await deleteApp(firebaseApp);
+                } catch (e) {
+                    console.warn('deleteApp warning:', e);
+                }
+                firebaseApp = null;
+            }
+        }
+
+        function attachFirestoreListeners(user, { onPatientsUpdate, onTaxUpdate, onError }) {
+            detachFirestoreListeners();
+            if (!db || !user) return;
+
+            // Strict private user path, sort in JS memory (no composite index needed)
+            const patientsCol = collection(db, 'artifacts', appId, 'users', user.uid, 'patients');
+            unsubPatients = onSnapshot(
+                patientsCol,
+                (snapshot) => {
+                    const items = [];
+                    snapshot.forEach((docSnap) => {
+                        const data = docSnap.data();
+                        if (data && typeof data === 'object') {
+                            items.push({ ...data, id: data.id || docSnap.id });
+                        }
+                    });
+                    items.sort((a, b) => {
+                        const ta = a.createdAt || a.firstDate || '';
+                        const tb = b.createdAt || b.firstDate || '';
+                        return tb.localeCompare(ta);
+                    });
+                    if (typeof onPatientsUpdate === 'function') onPatientsUpdate(items);
+                },
+                (error) => {
+                    console.error('Patients cloud listener error:', error);
+                    if (typeof onError === 'function') onError(error);
+                }
+            );
+
+            const taxDocRef = doc(db, 'artifacts', appId, 'users', user.uid, 'settings', 'tax');
+            unsubTax = onSnapshot(
+                taxDocRef,
+                (docSnap) => {
+                    if (docSnap.exists() && typeof onTaxUpdate === 'function') {
+                        onTaxUpdate(docSnap.data());
+                    }
+                },
+                (error) => {
+                    console.error('Tax settings cloud listener error:', error);
+                    if (typeof onError === 'function') onError(error);
+                }
+            );
+        }
 
         // Public bridge exposed for the main UI script
         window.CloudDB = {
-            getUserId() {
-                return cloudUser ? cloudUser.uid : null;
+            getMode() { return currentMode; },
+            getConfigSource() { return currentSource; },
+            getProjectId() { return currentProjectId; },
+            getUserEmail() { return cloudUser ? (cloudUser.email || null) : null; },
+            getUserId() { return cloudUser ? cloudUser.uid : null; },
+            parseConfigInput,
+
+            saveCustomConfig(configObj) {
+                if (!configObj || !configObj.apiKey || !configObj.projectId || !configObj.appId) {
+                    throw new Error('ข้อมูล Firebase Config ไม่ครบถ้วน');
+                }
+                localStorage.setItem(LOCAL_CONFIG_KEY, JSON.stringify(configObj));
             },
 
-            async init({ onPatientsUpdate, onTaxUpdate, onError }) {
+            clearCustomConfig() {
+                localStorage.removeItem(LOCAL_CONFIG_KEY);
+            },
+
+            async init({ onPatientsUpdate, onTaxUpdate, onAuthStateChange, onError }) {
                 try {
-                    appId = typeof __app_id !== 'undefined' && __app_id ? __app_id : 'default-app-id';
-                    const hasConfig = typeof __firebase_config !== 'undefined' && __firebase_config;
-                    if (!hasConfig) {
-                        return { connected: false, reason: 'missing_config' };
+                    await teardownApp();
+
+                    const resolved = resolveConfig();
+                    currentMode = resolved.mode;
+                    currentSource = resolved.source;
+                    appId = resolved.appId;
+                    currentProjectId = resolved.config ? (resolved.config.projectId || null) : null;
+
+                    if (!resolved.config) {
+                        return { connected: false, mode: 'none', source: 'none', reason: 'missing_config' };
                     }
 
-                    const firebaseConfig = typeof __firebase_config === 'string'
-                        ? JSON.parse(__firebase_config)
-                        : __firebase_config;
+                    // Use unique app name when re-initializing external config dynamically
+                    const appName = resolved.mode === 'canvas' ? '[DEFAULT]' : `hv-${currentProjectId}-${Date.now()}`;
+                    firebaseApp = initializeApp(resolved.config, appName);
+                    db = getFirestore(firebaseApp);
+                    auth = getAuth(firebaseApp);
 
-                    const app = initializeApp(firebaseConfig);
-                    db = getFirestore(app);
-                    auth = getAuth(app);
-
-                    // RULE 3: Authenticate FIRST before any database query
-                    let userCredential = null;
-                    if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-                        userCredential = await signInWithCustomToken(auth, __initial_auth_token);
-                    } else {
-                        userCredential = await signInAnonymously(auth);
+                    if (resolved.mode === 'canvas') {
+                        // Canvas environment: authenticate immediately with injected token or anonymous
+                        let userCredential = null;
+                        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                            userCredential = await signInWithCustomToken(auth, __initial_auth_token);
+                        } else {
+                            userCredential = await signInAnonymously(auth);
+                        }
+                        cloudUser = userCredential?.user || null;
+                        if (!cloudUser) {
+                            return { connected: false, mode: 'canvas', source: 'canvas', reason: 'no_user' };
+                        }
+                        attachFirestoreListeners(cloudUser, { onPatientsUpdate, onTaxUpdate, onError });
+                        return {
+                            connected: true,
+                            mode: 'canvas',
+                            source: 'canvas',
+                            projectId: currentProjectId,
+                            userId: cloudUser.uid,
+                            userEmail: null
+                        };
                     }
 
-                    cloudUser = userCredential?.user || null;
-                    if (!cloudUser) {
-                        return { connected: false, reason: 'no_user' };
+                    // External hosting mode (GitHub Pages): keep session across refreshes & require Email/Password auth
+                    try {
+                        await setPersistence(auth, browserLocalPersistence);
+                    } catch (e) {
+                        console.warn('Auth persistence warning:', e);
                     }
 
-                    // Clean up previous listeners if re-initialized
-                    if (unsubPatients) unsubPatients();
-                    if (unsubTax) unsubTax();
-
-                    // RULE 1 & RULE 2: Strict private user path, simple collection query (sort in JS memory)
-                    const patientsCol = collection(db, 'artifacts', appId, 'users', cloudUser.uid, 'patients');
-                    unsubPatients = onSnapshot(
-                        patientsCol,
-                        (snapshot) => {
-                            const items = [];
-                            snapshot.forEach((docSnap) => {
-                                const data = docSnap.data();
-                                if (data && typeof data === 'object') {
-                                    items.push({ ...data, id: data.id || docSnap.id });
+                    return await new Promise((resolve) => {
+                        let initialResolved = false;
+                        unsubAuth = onAuthStateChanged(auth, (user) => {
+                            cloudUser = user || null;
+                            if (cloudUser) {
+                                attachFirestoreListeners(cloudUser, { onPatientsUpdate, onTaxUpdate, onError });
+                                const info = {
+                                    connected: true,
+                                    signedIn: true,
+                                    mode: 'external',
+                                    source: currentSource,
+                                    projectId: currentProjectId,
+                                    userId: cloudUser.uid,
+                                    userEmail: cloudUser.email || null
+                                };
+                                if (typeof onAuthStateChange === 'function' && initialResolved) {
+                                    onAuthStateChange(info);
                                 }
-                            });
-                            items.sort((a, b) => {
-                                const ta = a.createdAt || a.firstDate || '';
-                                const tb = b.createdAt || b.firstDate || '';
-                                return tb.localeCompare(ta);
-                            });
-                            if (typeof onPatientsUpdate === 'function') onPatientsUpdate(items);
-                        },
-                        (error) => {
-                            console.error('Patients cloud listener error:', error);
-                            if (typeof onError === 'function') onError(error);
-                        }
-                    );
-
-                    const taxDocRef = doc(db, 'artifacts', appId, 'users', cloudUser.uid, 'settings', 'tax');
-                    unsubTax = onSnapshot(
-                        taxDocRef,
-                        (docSnap) => {
-                            if (docSnap.exists() && typeof onTaxUpdate === 'function') {
-                                onTaxUpdate(docSnap.data());
+                                if (!initialResolved) {
+                                    initialResolved = true;
+                                    resolve(info);
+                                }
+                            } else {
+                                detachFirestoreListeners();
+                                const info = {
+                                    connected: false,
+                                    signedIn: false,
+                                    mode: 'external',
+                                    source: currentSource,
+                                    projectId: currentProjectId,
+                                    reason: 'needs_login',
+                                    userId: null,
+                                    userEmail: null
+                                };
+                                if (typeof onAuthStateChange === 'function' && initialResolved) {
+                                    onAuthStateChange(info);
+                                }
+                                if (!initialResolved) {
+                                    initialResolved = true;
+                                    resolve(info);
+                                }
                             }
-                        },
-                        (error) => {
-                            console.error('Tax settings cloud listener error:', error);
-                            if (typeof onError === 'function') onError(error);
-                        }
-                    );
-
-                    return { connected: true, userId: cloudUser.uid };
+                        });
+                    });
                 } catch (err) {
                     console.error('Cloud init failed:', err);
-                    return { connected: false, reason: 'error', error: err };
+                    return { connected: false, mode: currentMode, source: currentSource, reason: 'error', error: err };
                 }
+            },
+
+            async signIn(email, password) {
+                if (!auth) throw new Error('ยังไม่ได้ตั้งค่า Firebase');
+                const cred = await signInWithEmailAndPassword(auth, email, password);
+                return cred.user;
+            },
+
+            async signOutUser() {
+                if (!auth) return;
+                detachFirestoreListeners();
+                await signOut(auth);
             },
 
             async savePatient(patient) {
@@ -1258,6 +1509,20 @@
                 if (!cloudUser || !db || !settings) return false;
                 const ref = doc(db, 'artifacts', appId, 'users', cloudUser.uid, 'settings', 'tax');
                 await setDoc(ref, cleanForCloud({ ...settings, updatedAt: new Date().toISOString() }));
+                return true;
+            },
+
+            async mergePatients(localPatients, localTaxSettings) {
+                if (!cloudUser || !db) return false;
+                const writes = (localPatients || []).map((p) => {
+                    const id = p.id || ('pt-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7));
+                    const record = { ...p, id, updatedAt: new Date().toISOString() };
+                    return setDoc(doc(db, 'artifacts', appId, 'users', cloudUser.uid, 'patients', id), cleanForCloud(record));
+                });
+                await Promise.all(writes);
+                if (localTaxSettings && typeof localTaxSettings === 'object') {
+                    await this.saveTaxSettings(localTaxSettings);
+                }
                 return true;
             },
 
@@ -1293,7 +1558,10 @@
     </script>
 
     <script>
-        // --- Constants & Application State (No mock data; synced via cloud) ---
+        // --- Constants & Application State ---
+        const LOCAL_DATA_KEY = 'home_visit_data_local_v1';
+        const LOCAL_CACHE_PREFIX = 'home_visit_data_cache_v1_';
+
         const MMT_MUSCLES = [
             'Hip Flexors',
             'Hip Extensors',
@@ -1316,10 +1584,17 @@
         let editingFeeRef = null;
         let isCloudLoading = true;
         let isCloudConnected = false;
+        let cloudMode = 'none'; // 'canvas' | 'external' | 'none'
+        let cloudConfigSource = 'none'; // 'canvas' | 'code' | 'local' | 'none'
+        let cloudProjectId = null;
         let cloudUserId = null;
+        let cloudUserEmail = null;
+        let pendingLocalMigrationCheck = false;
         let taxSaveTimer = null;
         let cloudStatusTone = 'loading';
         let cloudStatusMessage = 'กำลังเชื่อมต่อคลาวด์...';
+
+        // Default Thai Personal Income Tax settings
         const DEFAULT_TAX_SETTINGS = {
             expenseMode: '406_60',
             actualExpense: 0,
@@ -1333,17 +1608,78 @@
         };
         let taxSettings = { ...DEFAULT_TAX_SETTINGS };
 
-        // --- Utility Helpers ---
-        function todayISO() {
-            const now = new Date();
-            const y = now.getFullYear();
-            const m = String(now.getMonth() + 1).padStart(2, '0');
-            const d = String(now.getDate()).padStart(2, '0');
-            return `${y}-${m}-${d}`;
+        // --- PWA Manifest & Embedded Icon ---
+        function initWebAppManifest() {
+            try {
+                const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="40" fill="#0d9488"/><path d="M28 102h32l18-38 26 70 20-48 14 16h26" fill="none" stroke="#ffffff" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+                const iconDataUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(iconSvg);
+
+                // Attach favicon and Apple touch icon if missing
+                if (!document.querySelector('link[rel="icon"]')) {
+                    const iconLink = document.createElement('link');
+                    iconLink.rel = 'icon';
+                    iconLink.type = 'image/svg+xml';
+                    iconLink.href = iconDataUrl;
+                    document.head.appendChild(iconLink);
+                }
+                if (!document.querySelector('link[rel="apple-touch-icon"]')) {
+                    const appleLink = document.createElement('link');
+                    appleLink.rel = 'apple-touch-icon';
+                    appleLink.href = iconDataUrl;
+                    document.head.appendChild(appleLink);
+                }
+
+                // Attach dynamic web app manifest for standalone Home Screen installation
+                const isHttp = /^https?:$/i.test(window.location.protocol);
+                const startUrl = isHttp ? window.location.href.split('#')[0] : '.';
+                const manifest = {
+                    name: 'Home visit data - กภ.ธนกฤต ทองเรือง',
+                    short_name: 'Home visit data',
+                    description: 'ระบบบันทึกประวัติ ผลตรวจร่างกาย ความเสี่ยงล้ม โปรแกรมฝึก และรายรับภาษีสำหรับนักกายภาพบำบัดเยี่ยมบ้าน',
+                    start_url: startUrl,
+                    display: 'standalone',
+                    background_color: '#f8fafc',
+                    theme_color: '#0d9488',
+                    icons: [
+                        {
+                            src: iconDataUrl,
+                            sizes: '192x192 512x512',
+                            type: 'image/svg+xml',
+                            purpose: 'any maskable'
+                        }
+                    ]
+                };
+
+                if (!document.querySelector('link[rel="manifest"]')) {
+                    const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+                    const manifestLink = document.createElement('link');
+                    manifestLink.rel = 'manifest';
+                    manifestLink.href = URL.createObjectURL(manifestBlob);
+                    document.head.appendChild(manifestLink);
+                }
+            } catch (err) {
+                console.warn('Manifest init warning:', err);
+            }
         }
 
-        function escapeHtml(value) {
-            return String(value ?? '')
+        // --- Core UI & Formatting Helpers ---
+        function safeCreateIcons() {
+            try {
+                if (typeof lucide !== 'undefined' && typeof lucide.createIcons === 'function') {
+                    lucide.createIcons();
+                }
+            } catch (err) {
+                console.warn('Lucide icon render warning:', err);
+            }
+        }
+
+        function muscleKey(name) {
+            return String(name || '').toLowerCase().replace(/[^a-z0-9]+/g, '-');
+        }
+
+        function escapeHtml(val) {
+            if (val === null || val === undefined) return '';
+            return String(val)
                 .replace(/&/g, '&amp;')
                 .replace(/</g, '&lt;')
                 .replace(/>/g, '&gt;')
@@ -1351,91 +1687,106 @@
                 .replace(/'/g, '&#39;');
         }
 
+        function todayISO() {
+            const d = new Date();
+            const y = d.getFullYear();
+            const m = String(d.getMonth() + 1).padStart(2, '0');
+            const day = String(d.getDate()).padStart(2, '0');
+            return `${y}-${m}-${day}`;
+        }
+
         function getMonthIndex(dateStr) {
             if (!dateStr || typeof dateStr !== 'string') return -1;
-            const parts = dateStr.split('-');
+            const parts = dateStr.slice(0, 10).split('-');
             if (parts.length < 2) return -1;
-            const monthNum = parseInt(parts[1], 10);
-            return (!isNaN(monthNum) && monthNum >= 1 && monthNum <= 12) ? monthNum - 1 : -1;
+            const m = parseInt(parts[1], 10);
+            return (!isNaN(m) && m >= 1 && m <= 12) ? m - 1 : -1;
         }
 
         function formatDateTH(dateStr) {
-            if (!dateStr) return '-';
-            const parts = dateStr.split('-');
+            if (!dateStr || typeof dateStr !== 'string') return '-';
+            const clean = dateStr.slice(0, 10);
+            const parts = clean.split('-');
             if (parts.length !== 3) return dateStr;
+            const y = parseInt(parts[0], 10);
+            const m = parseInt(parts[1], 10);
+            const d = parseInt(parts[2], 10);
+            if (isNaN(y) || isNaN(m) || isNaN(d) || m < 1 || m > 12) return dateStr;
             const months = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
-            const yearTH = Number(parts[0]) + 543;
-            const mIdx = parseInt(parts[1], 10) - 1;
-            const day = parseInt(parts[2], 10);
-            if (isNaN(yearTH) || mIdx < 0 || mIdx > 11 || isNaN(day)) return dateStr;
-            return `${day} ${months[mIdx]} ${String(yearTH).slice(-2)}`;
+            return `${d} ${months[m - 1]} ${y + 543}`;
         }
 
         function formatMoney(num) {
-            const n = Number(num) || 0;
-            return n.toLocaleString('th-TH', {
-                minimumFractionDigits: n % 1 === 0 ? 0 : 2,
-                maximumFractionDigits: 2
-            });
+            const n = Number(num);
+            if (isNaN(n)) return '0';
+            return n.toLocaleString('th-TH', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
         }
+
+        // Clipboard helper compatible with sandboxed iframes
         function copyTextToClipboard(text) {
             try {
-                const temp = document.createElement('textarea');
-                temp.value = text;
-                temp.setAttribute('readonly', '');
-                temp.style.position = 'fixed';
-                temp.style.opacity = '0';
-                document.body.appendChild(temp);
-                temp.select();
-                temp.setSelectionRange(0, text.length);
+                const ta = document.createElement('textarea');
+                ta.value = String(text ?? '');
+                ta.setAttribute('readonly', '');
+                ta.style.position = 'fixed';
+                ta.style.top = '-9999px';
+                ta.style.left = '-9999px';
+                document.body.appendChild(ta);
+                ta.focus();
+                ta.select();
+                ta.setSelectionRange(0, ta.value.length);
                 const ok = document.execCommand('copy');
-                temp.remove();
+                document.body.removeChild(ta);
                 return ok;
             } catch (err) {
-                console.error('Copy failed:', err);
+                console.warn('Clipboard copy failed:', err);
                 return false;
             }
         }
 
-        function isHttpUrl(url) {
-            return typeof url === 'string' && (url.startsWith('http://') || url.startsWith('https://'));
+        function isPreviewEnvironmentUrl(url) {
+            return !url || /^(blob:|about:|data:)/i.test(url) || /usercontent\.goog|googleusercontent\.com/i.test(url);
         }
 
         function copyAppLink() {
             const url = window.location.href || '';
-            if (!isHttpUrl(url)) {
-                openPwaGuide();
-                showToast('หน้านี้ยังอยู่ใน Preview กดปุ่มแชร์ด้านบนเพื่อรับลิงก์ครับ', 'info');
+            if (isPreviewEnvironmentUrl(url)) {
+                const copied = copyTextToClipboard(url);
+                if (copied) {
+                    showToast('คัดลอกแล้ว แต่เป็นลิงก์ Preview แนะนำกดเมนู "แชร์" หรือใช้ GitHub Pages ครับ', 'info');
+                } else {
+                    showToast('กำลังเปิดในหน้า Preview กรุณากดเมนู "แชร์" เพื่อรับลิงก์ครับ', 'info');
+                }
                 return;
             }
             const ok = copyTextToClipboard(url);
             if (ok) showToast('คัดลอกลิงก์เว็บแอปเรียบร้อยแล้ว');
-            else showToast('ไม่สามารถคัดลอกอัตโนมัติได้ กรุณาคัดลอกจากช่องลิงก์', 'error');
+            else showToast('คัดลอกลิงก์อัตโนมัติไม่สำเร็จ กรุณาคัดลอกจากแถบที่อยู่', 'error');
         }
 
+        // --- PWA Guide Modal ---
         function openPwaGuide() {
             toggleSidebar(false);
-            const linkInput = document.getElementById('app-link-input');
-            const previewWarn = document.getElementById('app-link-preview-warning');
             const url = window.location.href || '';
-            if (linkInput) {
-                linkInput.value = isHttpUrl(url) ? url : 'ยังอยู่ในหน้าต่าง Preview (กดแชร์เพื่อรับลิงก์)';
-            }
-            if (previewWarn) {
-                previewWarn.classList.toggle('hidden', isHttpUrl(url));
-            }
-            const modalStatus = document.getElementById('pwa-cloud-status');
-            if (modalStatus) modalStatus.textContent = cloudStatusMessage;
-            const modalUidWrap = document.getElementById('pwa-user-id-wrap');
-            const modalUid = document.getElementById('pwa-user-id');
-            if (modalUidWrap && modalUid) {
-                if (cloudUserId) {
-                    modalUid.textContent = cloudUserId;
-                    modalUidWrap.classList.remove('hidden');
+            const input = document.getElementById('app-link-input');
+            const warning = document.getElementById('app-link-preview-warning');
+            const statusEl = document.getElementById('pwa-cloud-status');
+            const uidWrap = document.getElementById('pwa-user-id-wrap');
+            const uidEl = document.getElementById('pwa-user-id');
+
+            if (input) input.value = url;
+            if (warning) warning.classList.toggle('hidden', !isPreviewEnvironmentUrl(url));
+            if (statusEl) statusEl.textContent = cloudStatusMessage;
+            if (uidWrap && uidEl) {
+                const label = cloudUserEmail || cloudUserId;
+                if (label) {
+                    uidEl.textContent = label;
+                    uidWrap.classList.remove('hidden');
                 } else {
-                    modalUidWrap.classList.add('hidden');
+                    uidWrap.classList.add('hidden');
                 }
             }
+
             const modal = document.getElementById('pwa-modal');
             modal.classList.remove('hidden');
             modal.classList.add('flex');
@@ -1448,121 +1799,43 @@
             modal.classList.remove('flex');
         }
 
-        // --- Dynamic PWA Manifest & App Icon ---
-        function initWebAppManifest() {
-            try {
-                const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#0d9488"/><path d="M96 272h72l44-112 68 208 52-136 32 40h52" fill="none" stroke="#ffffff" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
-                const iconDataUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(iconSvg);
-
-                const appleIcon = document.createElement('link');
-                appleIcon.rel = 'apple-touch-icon';
-                appleIcon.href = iconDataUrl;
-                document.head.appendChild(appleIcon);
-
-                const favIcon = document.createElement('link');
-                favIcon.rel = 'icon';
-                favIcon.type = 'image/svg+xml';
-                favIcon.href = iconDataUrl;
-                document.head.appendChild(favIcon);
-
-                const manifest = {
-                    name: 'Home visit data - กภ.ธนกฤต ทองเรือง',
-                    short_name: 'Home visit',
-                    start_url: '.',
-                    display: 'standalone',
-                    background_color: '#f8fafc',
-                    theme_color: '#0d9488',
-                    icons: [
-                        { src: iconDataUrl, sizes: '192x192', type: 'image/svg+xml', purpose: 'any maskable' },
-                        { src: iconDataUrl, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }
-                    ]
-                };
-                const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
-                const manifestLink = document.createElement('link');
-                manifestLink.rel = 'manifest';
-                manifestLink.href = URL.createObjectURL(manifestBlob);
-                document.head.appendChild(manifestLink);
-            } catch (e) {
-                console.warn('Could not attach dynamic PWA manifest:', e);
-            }
-        }
-
-        // --- UI & Formatting Helper Functions ---
-        function safeCreateIcons() {
-            if (typeof lucide !== 'undefined' && typeof lucide.createIcons === 'function') {
-                lucide.createIcons();
-            }
-        }
-
-        function muscleKey(name) {
-            return String(name || '').toLowerCase().replace(/[^a-z0-9]+/g, '-');
-        }
-
+        // --- Toast & Custom Confirmation Modal ---
         function showToast(message, type = 'success') {
             const container = document.getElementById('toast-container');
             if (!container) return;
 
-            const styleMap = {
-                success: { box: 'bg-slate-800 text-white border-emerald-500/40', icon: 'check-circle-2', iconColor: 'text-emerald-400' },
-                error: { box: 'bg-rose-700 text-white border-rose-400/50', icon: 'alert-circle', iconColor: 'text-rose-200' },
-                info: { box: 'bg-slate-800 text-white border-sky-400/40', icon: 'info', iconColor: 'text-sky-300' }
+            const palette = {
+                success: 'bg-emerald-600 text-white',
+                error: 'bg-rose-600 text-white',
+                info: 'bg-slate-800 text-white'
             };
-            const st = styleMap[type] || styleMap.success;
-
-            const toast = document.createElement('div');
-            toast.className = `toast-item pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl border shadow-lg text-xs font-medium ${st.box}`;
-
-            const iconEl = document.createElement('i');
-            iconEl.setAttribute('data-lucide', st.icon);
-            iconEl.className = `w-4 h-4 shrink-0 ${st.iconColor}`;
-
-            const textEl = document.createElement('span');
-            textEl.className = 'leading-snug';
-            textEl.textContent = message;
-
-            toast.appendChild(iconEl);
-            toast.appendChild(textEl);
-            container.appendChild(toast);
-            safeCreateIcons();
+            const el = document.createElement('div');
+            el.className = `toast-item pointer-events-auto rounded-xl px-4 py-3 text-xs font-medium shadow-lg ${palette[type] || palette.success}`;
+            el.textContent = message;
+            container.appendChild(el);
 
             setTimeout(() => {
-                toast.style.transition = 'opacity 0.25s ease, transform 0.25s ease';
-                toast.style.opacity = '0';
-                toast.style.transform = 'translateY(8px)';
-                setTimeout(() => toast.remove(), 260);
-            }, 3000);
+                el.style.transition = 'opacity 0.25s ease, transform 0.25s ease';
+                el.style.opacity = '0';
+                el.style.transform = 'translateY(8px)';
+                setTimeout(() => el.remove(), 260);
+            }, 3200);
         }
 
-        function openModal({ title, message, confirmText = 'ยืนยัน', confirmClass = 'bg-rose-600 hover:bg-rose-700', onConfirm } = {}) {
-            const modal = document.getElementById('app-modal');
-            if (!modal) return;
-
-            document.getElementById('modal-title').textContent = title || 'ยืนยันการทำรายการ';
-            document.getElementById('modal-message').textContent = message || '';
-
+        function openModal({ title = 'ยืนยัน', message = '', confirmText = 'ยืนยัน', confirmClass = 'bg-rose-600 hover:bg-rose-700', onConfirm = null } = {}) {
+            document.getElementById('modal-title').textContent = title;
+            document.getElementById('modal-message').textContent = message;
             const confirmBtn = document.getElementById('modal-confirm-btn');
             confirmBtn.textContent = confirmText;
             confirmBtn.className = `px-4 py-2 rounded-xl text-sm font-semibold text-white transition-colors ${confirmClass}`;
-
-            const isDanger = confirmClass.includes('rose');
-            const iconWrap = document.getElementById('modal-icon-wrap');
-            const iconEl = document.getElementById('modal-icon');
-            if (iconWrap && iconEl) {
-                iconWrap.className = isDanger
-                    ? 'w-10 h-10 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center shrink-0'
-                    : 'w-10 h-10 rounded-xl bg-teal-50 text-teal-600 flex items-center justify-center shrink-0';
-                iconEl.setAttribute('data-lucide', isDanger ? 'alert-triangle' : 'info');
-            }
-
-            modalCallback = typeof onConfirm === 'function' ? onConfirm : null;
+            modalCallback = onConfirm;
+            const modal = document.getElementById('app-modal');
             modal.classList.remove('hidden');
             modal.classList.add('flex');
-            safeCreateIcons();
         }
 
         function closeModal() {
             const modal = document.getElementById('app-modal');
-            if (!modal) return;
             modal.classList.add('hidden');
             modal.classList.remove('flex');
             modalCallback = null;
@@ -1574,7 +1847,77 @@
             if (typeof cb === 'function') cb();
         }
 
-        // --- Cloud Sync Helpers (No LocalStorage, No Mock Data) ---
+        // --- Local Storage Persistence & Cache Helpers ---
+        function readLocalDataRaw() {
+            try {
+                const raw = localStorage.getItem(LOCAL_DATA_KEY);
+                if (!raw) return null;
+                const parsed = JSON.parse(raw);
+                if (!parsed || typeof parsed !== 'object') return null;
+                return {
+                    patients: Array.isArray(parsed.patients) ? parsed.patients : [],
+                    taxSettings: (parsed.taxSettings && typeof parsed.taxSettings === 'object') ? parsed.taxSettings : null
+                };
+            } catch (e) {
+                console.warn('Read local data error:', e);
+                return null;
+            }
+        }
+
+        function saveLocalFallbackData() {
+            try {
+                localStorage.setItem(LOCAL_DATA_KEY, JSON.stringify({
+                    patients,
+                    taxSettings,
+                    updatedAt: new Date().toISOString()
+                }));
+            } catch (e) {
+                console.error('Save local data error:', e);
+                showToast('พื้นที่เบราว์เซอร์เต็ม ไม่สามารถบันทึกในเครื่องได้ กรุณาส่งออก JSON', 'error');
+            }
+        }
+
+        function clearLocalFallbackData() {
+            try {
+                localStorage.removeItem(LOCAL_DATA_KEY);
+            } catch (_) {}
+        }
+
+        function saveCloudCache(uid) {
+            if (!uid || cloudMode === 'canvas') return;
+            try {
+                localStorage.setItem(LOCAL_CACHE_PREFIX + uid, JSON.stringify({
+                    patients,
+                    taxSettings,
+                    updatedAt: new Date().toISOString()
+                }));
+            } catch (_) {}
+        }
+
+        function loadCloudCache(uid) {
+            if (!uid || cloudMode === 'canvas') return null;
+            try {
+                const raw = localStorage.getItem(LOCAL_CACHE_PREFIX + uid);
+                if (!raw) return null;
+                const parsed = JSON.parse(raw);
+                if (!parsed || typeof parsed !== 'object') return null;
+                return {
+                    patients: Array.isArray(parsed.patients) ? parsed.patients : [],
+                    taxSettings: (parsed.taxSettings && typeof parsed.taxSettings === 'object') ? parsed.taxSettings : null
+                };
+            } catch (_) {
+                return null;
+            }
+        }
+
+        function clearCloudCache(uid) {
+            if (!uid) return;
+            try {
+                localStorage.removeItem(LOCAL_CACHE_PREFIX + uid);
+            } catch (_) {}
+        }
+
+        // --- Cloud Sync Helpers ---
         function updateSaveStatus(text, tone = 'ok') {
             cloudStatusMessage = text;
             cloudStatusTone = tone;
@@ -1586,6 +1929,9 @@
                 if (tone === 'ok') {
                     line.className = 'mt-1.5 flex items-center gap-1.5 text-[11px] font-medium text-emerald-700';
                     dot.className = 'w-2 h-2 rounded-full bg-emerald-500 inline-block shrink-0';
+                } else if (tone === 'local') {
+                    line.className = 'mt-1.5 flex items-center gap-1.5 text-[11px] font-medium text-sky-700';
+                    dot.className = 'w-2 h-2 rounded-full bg-sky-500 inline-block shrink-0';
                 } else if (tone === 'error') {
                     line.className = 'mt-1.5 flex items-center gap-1.5 text-[11px] font-medium text-rose-700';
                     dot.className = 'w-2 h-2 rounded-full bg-rose-500 inline-block shrink-0';
@@ -1605,17 +1951,348 @@
             return `${hh}:${mm}`;
         }
 
-        function showCloudUserId(uid) {
+        function showCloudUserId(uid, email = null) {
             cloudUserId = uid || null;
+            cloudUserEmail = email || null;
             const wrap = document.getElementById('cloud-user-id-wrap');
             const el = document.getElementById('cloud-user-id');
             if (wrap && el) {
-                if (cloudUserId) {
+                if (cloudUserEmail) {
+                    el.textContent = cloudUserEmail;
+                    wrap.classList.remove('hidden');
+                } else if (cloudUserId) {
                     el.textContent = cloudUserId;
                     wrap.classList.remove('hidden');
                 } else {
                     wrap.classList.add('hidden');
                 }
+            }
+            updateCloudBannerAndButtons();
+        }
+
+        function updateCloudBannerAndButtons() {
+            const btnText = document.getElementById('btn-cloud-auth-text');
+            const banner = document.getElementById('cloud-status-banner');
+            if (btnText) {
+                if (cloudMode === 'canvas') {
+                    btnText.textContent = 'สถานะคลาวด์ (Preview)';
+                } else if (isCloudConnected && cloudUserEmail) {
+                    btnText.textContent = 'บัญชีคลาวด์ / ออกจากระบบ';
+                } else if (cloudMode === 'external') {
+                    btnText.textContent = 'เข้าสู่ระบบคลาวด์';
+                } else {
+                    btnText.textContent = 'ตั้งค่าคลาวด์ข้ามเครื่อง';
+                }
+            }
+
+            if (!banner) return;
+            if (cloudMode === 'canvas' || isCloudConnected) {
+                banner.classList.add('hidden');
+                banner.innerHTML = '';
+                return;
+            }
+
+            if (cloudMode === 'external') {
+                banner.className = 'no-print rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs';
+                banner.innerHTML = `
+                    <div class="flex items-start gap-2 text-amber-900">
+                        <i data-lucide="log-in" class="w-4 h-4 text-amber-600 shrink-0 mt-0.5"></i>
+                        <span>ตั้งค่าคลาวด์ <b>${escapeHtml(cloudProjectId || '')}</b> แล้ว กรุณาเข้าสู่ระบบเพื่อซิงค์ข้อมูลข้ามอุปกรณ์ (ข้อมูลที่กรอกตอนนี้จะเก็บชั่วคราวในเครื่องนี้)</span>
+                    </div>
+                    <button type="button" onclick="openCloudModal()" class="shrink-0 px-3.5 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-semibold transition-colors">เข้าสู่ระบบ</button>
+                `;
+                banner.classList.remove('hidden');
+            } else {
+                banner.className = 'no-print rounded-2xl border border-sky-200 bg-sky-50 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs';
+                banner.innerHTML = `
+                    <div class="flex items-start gap-2 text-sky-900">
+                        <i data-lucide="hard-drive" class="w-4 h-4 text-sky-600 shrink-0 mt-0.5"></i>
+                        <span><b>โหมดบันทึกในเครื่องนี้ (LocalStorage):</b> ข้อมูลจะอยู่ถาวรแม้รีเฟรชหน้าเว็บ หากต้องการ<b>ซิงค์ข้ามมือถือ/คอม</b> กรุณาเชื่อม Firebase ฟรีส่วนตัว</span>
+                    </div>
+                    <button type="button" onclick="openCloudModal()" class="shrink-0 px-3.5 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-semibold transition-colors">ตั้งค่าคลาวด์</button>
+                `;
+                banner.classList.remove('hidden');
+            }
+            safeCreateIcons();
+        }
+
+        // --- Cloud Setup & Login Modal Logic ---
+        function getFirestoreRulesSnippet() {
+            return `rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /artifacts/home-visit-data/users/{userId}/{document=**} {
+      allow read, write: if request.auth != null
+        && request.auth.uid == userId
+        && request.auth.token.email == 'ใส่อีเมลของคุณ@gmail.com';
+    }
+  }
+}`;
+        }
+
+        function copyFirestoreRules() {
+            const ok = copyTextToClipboard(getFirestoreRulesSnippet());
+            if (ok) showToast('คัดลอก Firestore Rules แล้ว (อย่าลืมเปลี่ยนอีเมล)');
+            else showToast('คัดลอกอัตโนมัติไม่สำเร็จ กรุณาคลุมดำคัดลอกเอง', 'error');
+        }
+
+        function translateAuthError(err) {
+            const code = err?.code || '';
+            if (code === 'auth/invalid-credential' || code === 'auth/wrong-password' || code === 'auth/user-not-found') {
+                return 'อีเมลหรือรหัสผ่านไม่ถูกต้อง';
+            }
+            if (code === 'auth/invalid-email') return 'รูปแบบอีเมลไม่ถูกต้อง';
+            if (code === 'auth/too-many-requests') return 'พยายามเข้าสู่ระบบบ่อยเกินไป กรุณารอสักครู่';
+            if (code === 'auth/network-request-failed') return 'เชื่อมต่ออินเทอร์เน็ตไม่ได้ กรุณาตรวจสอบสัญญาณ';
+            if (code === 'auth/operation-not-allowed') return 'กรุณาเปิดใช้งาน Email/Password ใน Firebase Authentication ก่อนครับ';
+            return err?.message || 'เกิดข้อผิดพลาดในการเข้าสู่ระบบ';
+        }
+
+        function openCloudModal(forceTab = null) {
+            toggleSidebar(false);
+            renderCloudModalContent(forceTab);
+            const modal = document.getElementById('cloud-auth-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            safeCreateIcons();
+        }
+
+        function closeCloudModal() {
+            const modal = document.getElementById('cloud-auth-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function renderCloudModalContent(forceTab = null) {
+            const body = document.getElementById('cloud-modal-body');
+            if (!body) return;
+
+            if (cloudMode === 'canvas') {
+                body.innerHTML = `
+                    <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3.5 text-emerald-900 space-y-1">
+                        <p class="font-semibold flex items-center gap-1.5"><i data-lucide="check-circle-2" class="w-4 h-4"></i> กำลังใช้งานผ่านคลาวด์ในหน้า Preview</p>
+                        <p class="text-[11px]">สถานะ: ${escapeHtml(cloudStatusMessage)}</p>
+                        ${cloudUserId ? `<p class="text-[10px] font-mono break-all text-emerald-800">Sync ID: ${escapeHtml(cloudUserId)}</p>` : ''}
+                    </div>
+                    <p class="text-[11px] text-slate-500">หากนำไฟล์ <b>index.html</b> ไปอัปโหลดขึ้น GitHub Pages หน้าต่างนี้จะเปลี่ยนเป็นโหมดตั้งค่า Firebase ส่วนตัว + ล็อกอิน Email/Password อัตโนมัติครับ</p>
+                    <div class="flex justify-end">
+                        <button type="button" onclick="closeCloudModal()" class="px-5 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-sm font-semibold">ปิด</button>
+                    </div>
+                `;
+                safeCreateIcons();
+                return;
+            }
+
+            let view = forceTab;
+            if (!view) {
+                if (isCloudConnected) view = 'account';
+                else if (cloudMode === 'external') view = 'login';
+                else view = 'setup';
+            }
+
+            if (view === 'account') {
+                const localRaw = readLocalDataRaw();
+                const localCount = localRaw?.patients?.length || 0;
+                body.innerHTML = `
+                    <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3.5 space-y-1 text-emerald-900">
+                        <p class="font-semibold flex items-center gap-1.5"><i data-lucide="shield-check" class="w-4 h-4"></i> เชื่อมต่อคลาวด์เรียบร้อย</p>
+                        <p>บัญชี: <b>${escapeHtml(cloudUserEmail || '-')}</b></p>
+                        <p>โปรเจกต์: <span class="font-mono">${escapeHtml(cloudProjectId || '-')}</span></p>
+                        <p class="text-[11px]">${escapeHtml(cloudStatusMessage)}</p>
+                    </div>
+                    ${localCount > 0 ? `
+                        <div class="bg-sky-50 border border-sky-200 rounded-xl p-3.5 space-y-2 text-sky-900">
+                            <p class="font-semibold">พบข้อมูลที่เคยบันทึกในเครื่องนี้ ${localCount} ราย</p>
+                            <p class="text-[11px]">กดปุ่มด้านล่างเพื่อผสานข้อมูลเข้าบัญชีคลาวด์นี้ (จะไม่ลบข้อมูลที่มีอยู่บนคลาวด์)</p>
+                            <button type="button" onclick="uploadLocalDataToCloud()" class="w-full px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-semibold transition-colors">
+                                อัปโหลดข้อมูลในเครื่องขึ้นคลาวด์ (${localCount} ราย)
+                            </button>
+                        </div>
+                    ` : ''}
+                    <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-[11px] text-slate-600">
+                        ${cloudConfigSource === 'code'
+                            ? 'การตั้งค่าถูกฝังไว้ในไฟล์ <b>index.html</b> แล้ว ทุกอุปกรณ์ที่เปิดลิงก์ GitHub Pages จะเข้าสู่ระบบได้ทันที'
+                            : 'การตั้งค่านี้ถูกเก็บเฉพาะเบราว์เซอร์เครื่องนี้ หากต้องการให้ทุกเครื่องเปิดแล้วล็อกอินได้ทันที แนะนำให้นำ firebaseConfig ไปวางใน <b>CUSTOM_FIREBASE_CONFIG</b> ในไฟล์ index.html บน GitHub'}
+                    </div>
+                    <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                        ${cloudConfigSource === 'local'
+                            ? `<button type="button" onclick="renderCloudModalContent('setup')" class="px-3 py-2 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 font-medium">แก้ไข Config</button>`
+                            : `<span></span>`}
+                        <div class="flex gap-2">
+                            <button type="button" onclick="handleCloudLogout()" class="px-4 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 font-semibold">ออกจากระบบ</button>
+                            <button type="button" onclick="closeCloudModal()" class="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-semibold">ปิด</button>
+                        </div>
+                    </div>
+                `;
+            } else if (view === 'login') {
+                body.innerHTML = `
+                    <div class="bg-teal-50 border border-teal-200 rounded-xl p-3 text-teal-900 text-[11px]">
+                        เชื่อมต่อกับโปรเจกต์ Firebase: <b class="font-mono">${escapeHtml(cloudProjectId || '-')}</b>
+                    </div>
+                    <form id="cloud-login-form" onsubmit="handleCloudLogin(event)" class="space-y-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">อีเมล (สร้างไว้ใน Firebase Authentication)</label>
+                            <input id="cloud-login-email" type="email" required autocomplete="username" placeholder="your@email.com" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-teal-500 outline-none text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">รหัสผ่าน</label>
+                            <input id="cloud-login-password" type="password" required autocomplete="current-password" placeholder="••••••••" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-teal-500 outline-none text-sm">
+                        </div>
+                        <p id="cloud-login-error" class="hidden text-xs text-rose-600 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2"></p>
+                        <button id="cloud-login-submit" type="submit" class="w-full px-4 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-sm font-semibold shadow-sm transition-colors">
+                            เข้าสู่ระบบ &amp; ซิงค์ข้อมูล
+                        </button>
+                    </form>
+                    <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-100 text-[11px]">
+                        ${cloudConfigSource === 'local'
+                            ? `<button type="button" onclick="renderCloudModalContent('setup')" class="text-sky-600 hover:underline font-medium">แก้ไข/ล้าง Firebase Config</button>`
+                            : `<span class="text-slate-400">Config ฝังอยู่ใน index.html</span>`}
+                        <button type="button" onclick="closeCloudModal()" class="text-slate-500 hover:underline">ใช้งานโหมดในเครื่องไปก่อน</button>
+                    </div>
+                `;
+            } else {
+                body.innerHTML = `
+                    <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-1.5 text-[11px]">
+                        <p class="font-semibold text-slate-800 text-xs">ขั้นตอนเชื่อมฐานข้อมูล Firebase ฟรี (ทำครั้งเดียว)</p>
+                        <p>1. เข้า <b>console.firebase.google.com</b> &gt; สร้างโปรเจกต์ใหม่</p>
+                        <p>2. เมนู <b>Build &gt; Authentication</b> &gt; เปิด <b>Email/Password</b> แล้วไปแท็บ <b>Users</b> กดเพิ่มอีเมล+รหัสผ่านของคุณ</p>
+                        <p>3. เมนู <b>Build &gt; Firestore Database</b> &gt; Create database แล้วนำ Rules ด้านล่างไปวางในแท็บ <b>Rules</b> (เปลี่ยนอีเมลเป็นของคุณ)</p>
+                        <p>4. ไปที่ <b>Project Settings</b> &gt; เพิ่ม Web App (&lt;/&gt;) แล้วคัดลอก <b>firebaseConfig</b> มาวางด้านล่าง</p>
+                    </div>
+                    <details class="border border-slate-200 rounded-xl bg-white">
+                        <summary class="px-3.5 py-2.5 cursor-pointer font-semibold text-slate-700 flex items-center justify-between">
+                            <span>ดู/คัดลอก Firestore Security Rules (ล็อกเฉพาะอีเมลคุณ)</span>
+                            <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400"></i>
+                        </summary>
+                        <div class="px-3.5 pb-3 space-y-2 border-t border-slate-100 pt-2">
+                            <pre class="bg-slate-900 text-emerald-300 p-2.5 rounded-lg text-[10px] overflow-x-auto leading-relaxed">${escapeHtml(getFirestoreRulesSnippet())}</pre>
+                            <button type="button" onclick="copyFirestoreRules()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-900 text-white font-medium text-[11px]">
+                                <i data-lucide="copy" class="w-3 h-3"></i> คัดลอก Rules
+                            </button>
+                        </div>
+                    </details>
+                    <div class="space-y-2">
+                        <label class="block text-xs font-semibold text-slate-700">วางโค้ด firebaseConfig (JSON หรือ JS จาก Firebase Console)</label>
+                        <textarea id="cloud-config-input" rows="5" placeholder='const firebaseConfig = {&#10;  apiKey: "AIzaSy...",&#10;  authDomain: "xxx.firebaseapp.com",&#10;  projectId: "xxx",&#10;  appId: "1:xxx:web:xxx"&#10;};' class="w-full px-3 py-2 rounded-xl border border-slate-200 focus:border-teal-500 outline-none text-[11px] font-mono"></textarea>
+                        <p id="cloud-config-error" class="hidden text-xs text-rose-600 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2"></p>
+                    </div>
+                    <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                        ${cloudConfigSource === 'local'
+                            ? `<button type="button" onclick="handleClearCustomConfig()" class="px-3 py-2 rounded-xl text-rose-600 hover:bg-rose-50 font-medium">ล้าง Config</button>`
+                            : `<button type="button" onclick="closeCloudModal()" class="px-3 py-2 rounded-xl text-slate-500 hover:bg-slate-100 font-medium">ไว้ทีหลัง</button>`}
+                        <button type="button" onclick="handleSaveCustomConfig()" class="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-sm font-semibold">บันทึกและเชื่อมต่อ</button>
+                    </div>
+                `;
+            }
+            safeCreateIcons();
+        }
+
+        async function handleSaveCustomConfig() {
+            const raw = document.getElementById('cloud-config-input')?.value || '';
+            const errEl = document.getElementById('cloud-config-error');
+            const parsed = window.CloudDB?.parseConfigInput(raw);
+            if (!parsed) {
+                if (errEl) {
+                    errEl.textContent = 'รูปแบบ firebaseConfig ไม่ถูกต้อง กรุณาตรวจสอบว่ามี apiKey, projectId และ appId ครบครับ';
+                    errEl.classList.remove('hidden');
+                }
+                return;
+            }
+            try {
+                window.CloudDB.saveCustomConfig(parsed);
+                showToast('บันทึก Firebase Config แล้ว กำลังเชื่อมต่อ...');
+                await startCloudSync();
+                renderCloudModalContent();
+            } catch (err) {
+                if (errEl) {
+                    errEl.textContent = err?.message || 'บันทึกการตั้งค่าไม่สำเร็จ';
+                    errEl.classList.remove('hidden');
+                }
+            }
+        }
+
+        function handleClearCustomConfig() {
+            openModal({
+                title: 'ล้างการตั้งค่า Firebase บนเครื่องนี้?',
+                message: 'ระบบจะกลับไปใช้โหมดเก็บข้อมูลในเครื่อง (LocalStorage) ข้อมูลบนคลาวด์ของคุณจะไม่ถูกลบ',
+                confirmText: 'ล้างการตั้งค่า',
+                onConfirm: async () => {
+                    window.CloudDB?.clearCustomConfig();
+                    isCloudConnected = false;
+                    showCloudUserId(null, null);
+                    await startCloudSync();
+                    closeCloudModal();
+                    showToast('ล้างการตั้งค่าคลาวด์บนเครื่องนี้แล้ว', 'info');
+                }
+            });
+        }
+
+        async function handleCloudLogin(e) {
+            e.preventDefault();
+            const email = (document.getElementById('cloud-login-email')?.value || '').trim();
+            const password = document.getElementById('cloud-login-password')?.value || '';
+            const errEl = document.getElementById('cloud-login-error');
+            const submitBtn = document.getElementById('cloud-login-submit');
+            if (errEl) errEl.classList.add('hidden');
+            if (submitBtn) {
+                submitBtn.disabled = true;
+                submitBtn.textContent = 'กำลังเข้าสู่ระบบ...';
+            }
+            try {
+                const localRaw = readLocalDataRaw();
+                if (localRaw && localRaw.patients.length > 0) {
+                    pendingLocalMigrationCheck = true;
+                }
+                await window.CloudDB.signIn(email, password);
+                closeCloudModal();
+                showToast('เข้าสู่ระบบและเชื่อมต่อคลาวด์เรียบร้อย');
+            } catch (err) {
+                pendingLocalMigrationCheck = false;
+                if (errEl) {
+                    errEl.textContent = translateAuthError(err);
+                    errEl.classList.remove('hidden');
+                }
+            } finally {
+                if (submitBtn) {
+                    submitBtn.disabled = false;
+                    submitBtn.textContent = 'เข้าสู่ระบบ & ซิงค์ข้อมูล';
+                }
+            }
+        }
+
+        function handleCloudLogout() {
+            openModal({
+                title: 'ออกจากระบบคลาวด์?',
+                message: 'ระบบจะล้างแคชข้อมูลคนไข้บนเบราว์เซอร์เครื่องนี้เพื่อความปลอดภัย ข้อมูลทั้งหมดยังปลอดภัยอยู่บนคลาวด์ครับ',
+                confirmText: 'ออกจากระบบ',
+                onConfirm: async () => {
+                    const prevUid = cloudUserId;
+                    try {
+                        await window.CloudDB.signOutUser();
+                    } catch (e) {
+                        console.error('Sign out error:', e);
+                    }
+                    clearCloudCache(prevUid);
+                    closeCloudModal();
+                    showToast('ออกจากระบบเรียบร้อยแล้ว', 'info');
+                }
+            });
+        }
+
+        async function uploadLocalDataToCloud() {
+            const localRaw = readLocalDataRaw();
+            if (!localRaw || !isCloudConnected || !window.CloudDB) return;
+            try {
+                updateSaveStatus('กำลังอัปโหลดข้อมูลขึ้นคลาวด์...', 'loading');
+                await window.CloudDB.mergePatients(localRaw.patients, localRaw.taxSettings);
+                clearLocalFallbackData();
+                updateSaveStatus(`ซิงค์คลาวด์แล้ว ${formatSyncTime()} น.`, 'ok');
+                showToast(`อัปโหลดข้อมูล ${localRaw.patients.length} รายขึ้นคลาวด์เรียบร้อย`);
+                renderCloudModalContent('account');
+            } catch (err) {
+                console.error('Merge local to cloud failed:', err);
+                updateSaveStatus('อัปโหลดขึ้นคลาวด์ไม่สำเร็จ', 'error');
+                showToast('อัปโหลดไม่สำเร็จ กรุณาตรวจสอบ Firestore Rules และสิทธิ์อีเมล', 'error');
             }
         }
 
@@ -1663,57 +2340,150 @@
             if (!window.CloudDB) {
                 isCloudLoading = false;
                 isCloudConnected = false;
-                updateSaveStatus('เชื่อมต่อคลาวด์ไม่สำเร็จ (ใช้งานชั่วคราว)', 'error');
+                cloudMode = 'none';
+                const localRaw = readLocalDataRaw();
+                if (localRaw) {
+                    patients = localRaw.patients;
+                    if (localRaw.taxSettings) taxSettings = { ...DEFAULT_TAX_SETTINGS, ...localRaw.taxSettings };
+                }
+                updateSaveStatus(`บันทึกในเครื่อง (LocalStorage)`, 'local');
+                updateCloudBannerAndButtons();
                 refreshActiveViewAfterSync();
                 return;
             }
 
+            isCloudLoading = true;
             updateSaveStatus('กำลังเชื่อมต่อคลาวด์...', 'loading');
-            const result = await window.CloudDB.init({
-                onPatientsUpdate: (items) => {
-                    isCloudLoading = false;
-                    isCloudConnected = true;
-                    patients = items;
-                    updateSaveStatus(`ซิงค์คลาวด์แล้ว ${formatSyncTime()} น.`, 'ok');
-                    refreshActiveViewAfterSync();
-                },
-                onTaxUpdate: (data) => {
-                    if (data && typeof data === 'object') {
-                        taxSettings = { ...DEFAULT_TAX_SETTINGS, ...data };
-                        const activeId = document.activeElement?.id || '';
-                        if (!document.getElementById('view-income').classList.contains('hidden')) {
-                            if (!activeId.startsWith('tax-')) syncTaxInputsFromSettings();
-                            renderIncomeView();
+
+            const handlePatientsUpdate = (items) => {
+                isCloudLoading = false;
+                isCloudConnected = true;
+                patients = items;
+                saveCloudCache(cloudUserId);
+                updateSaveStatus(`ซิงค์คลาวด์แล้ว ${formatSyncTime()} น.`, 'ok');
+                updateCloudBannerAndButtons();
+                refreshActiveViewAfterSync();
+
+                if (pendingLocalMigrationCheck) {
+                    pendingLocalMigrationCheck = false;
+                    const localRaw = readLocalDataRaw();
+                    if (localRaw && localRaw.patients.length > 0) {
+                        if (items.length === 0) {
+                            openModal({
+                                title: 'อัปโหลดข้อมูลในเครื่องขึ้นคลาวด์?',
+                                message: `พบข้อมูลคนไข้ในเครื่องนี้ ${localRaw.patients.length} ราย แต่บัญชีคลาวด์ยังว่างอยู่ ต้องการอัปโหลดขึ้นคลาวด์ทันทีหรือไม่?`,
+                                confirmText: 'อัปโหลดทันที',
+                                confirmClass: 'bg-teal-600 hover:bg-teal-700',
+                                onConfirm: () => uploadLocalDataToCloud()
+                            });
+                        } else {
+                            showToast(`มีข้อมูลในเครื่องอีก ${localRaw.patients.length} ราย กดปุ่มบัญชีคลาวด์เพื่อผสานได้ครับ`, 'info');
                         }
                     }
-                },
-                onError: () => {
-                    isCloudLoading = false;
+                }
+            };
+
+            const handleTaxUpdate = (data) => {
+                if (data && typeof data === 'object') {
+                    taxSettings = { ...DEFAULT_TAX_SETTINGS, ...data };
+                    saveCloudCache(cloudUserId);
+                    const activeId = document.activeElement?.id || '';
+                    if (!document.getElementById('view-income').classList.contains('hidden')) {
+                        if (!activeId.startsWith('tax-')) syncTaxInputsFromSettings();
+                        renderIncomeView();
+                    }
+                }
+            };
+
+            const handleCloudError = (err) => {
+                isCloudLoading = false;
+                const code = err?.code || '';
+                if (code === 'permission-denied') {
+                    updateSaveStatus('ไม่มีสิทธิ์เข้าถึงข้อมูล (ตรวจ Firestore Rules)', 'error');
+                    showToast('ไม่มีสิทธิ์อ่าน/เขียนฐานข้อมูล กรุณาตรวจสอบอีเมลใน Firestore Rules', 'error');
+                } else {
                     updateSaveStatus('ซิงค์คลาวด์มีปัญหา (โปรดสำรอง JSON)', 'error');
                     showToast('เกิดข้อผิดพลาดในการซิงค์ข้อมูลคลาวด์', 'error');
-                    refreshActiveViewAfterSync();
                 }
+                refreshActiveViewAfterSync();
+            };
+
+            const handleAuthStateChange = (state) => {
+                cloudMode = state.mode || cloudMode;
+                cloudConfigSource = state.source || cloudConfigSource;
+                cloudProjectId = state.projectId || cloudProjectId;
+
+                if (state.signedIn) {
+                    isCloudConnected = true;
+                    isCloudLoading = true;
+                    showCloudUserId(state.userId, state.userEmail);
+                    const cached = loadCloudCache(state.userId);
+                    if (cached) {
+                        patients = cached.patients;
+                        if (cached.taxSettings) taxSettings = { ...DEFAULT_TAX_SETTINGS, ...cached.taxSettings };
+                        refreshActiveViewAfterSync();
+                    }
+                    updateSaveStatus('กำลังโหลดข้อมูลจากคลาวด์...', 'loading');
+                } else {
+                    const prevUid = cloudUserId;
+                    clearCloudCache(prevUid);
+                    isCloudConnected = false;
+                    isCloudLoading = false;
+                    currentPatientId = null;
+                    showCloudUserId(null, null);
+                    const localRaw = readLocalDataRaw();
+                    patients = localRaw ? localRaw.patients : [];
+                    taxSettings = localRaw?.taxSettings ? { ...DEFAULT_TAX_SETTINGS, ...localRaw.taxSettings } : { ...DEFAULT_TAX_SETTINGS };
+                    updateSaveStatus('ยังไม่เข้าสู่ระบบ (เก็บในเครื่องชั่วคราว)', 'warn');
+                    updateCloudBannerAndButtons();
+                    navigate('dashboard');
+                }
+            };
+
+            const result = await window.CloudDB.init({
+                onPatientsUpdate: handlePatientsUpdate,
+                onTaxUpdate: handleTaxUpdate,
+                onAuthStateChange: handleAuthStateChange,
+                onError: handleCloudError
             });
 
+            cloudMode = result?.mode || 'none';
+            cloudConfigSource = result?.source || 'none';
+            cloudProjectId = result?.projectId || null;
+
             if (result && result.connected) {
-                showCloudUserId(result.userId);
                 isCloudConnected = true;
-                // Fallback clear loading if snapshot already arrived or takes long
+                showCloudUserId(result.userId, result.userEmail || null);
+                const cached = loadCloudCache(result.userId);
+                if (cached) {
+                    patients = cached.patients;
+                    if (cached.taxSettings) taxSettings = { ...DEFAULT_TAX_SETTINGS, ...cached.taxSettings };
+                    isCloudLoading = false;
+                    refreshActiveViewAfterSync();
+                }
                 setTimeout(() => {
                     if (isCloudLoading) {
                         isCloudLoading = false;
-                        updateSaveStatus(`พร้อมซิงค์คลาวด์แล้ว`, 'ok');
+                        updateSaveStatus('พร้อมซิงค์คลาวด์แล้ว', 'ok');
                         refreshActiveViewAfterSync();
                     }
                 }, 4000);
             } else {
                 isCloudLoading = false;
                 isCloudConnected = false;
-                if (result && result.reason === 'missing_config') {
-                    updateSaveStatus('โหมดชั่วคราว (ยังไม่ได้เชื่อมคลาวด์ — สำรอง JSON)', 'warn');
+                showCloudUserId(null, null);
+                const localRaw = readLocalDataRaw();
+                patients = localRaw ? localRaw.patients : [];
+                taxSettings = localRaw?.taxSettings ? { ...DEFAULT_TAX_SETTINGS, ...localRaw.taxSettings } : { ...DEFAULT_TAX_SETTINGS };
+
+                if (result && result.reason === 'needs_login') {
+                    updateSaveStatus('กรุณาเข้าสู่ระบบคลาวด์ (เก็บในเครื่อง)', 'warn');
+                } else if (result && result.reason === 'missing_config') {
+                    updateSaveStatus('บันทึกในเครื่องแล้ว (LocalStorage)', 'local');
                 } else {
-                    updateSaveStatus('เชื่อมต่อคลาวด์ไม่สำเร็จ (โปรดสำรอง JSON)', 'error');
+                    updateSaveStatus('เชื่อมต่อคลาวด์ไม่สำเร็จ (เก็บในเครื่อง)', 'error');
                 }
+                updateCloudBannerAndButtons();
                 refreshActiveViewAfterSync();
             }
         }
@@ -1725,15 +2495,21 @@
             patient.updatedAt = nowIso;
 
             if (!isCloudConnected || !window.CloudDB) {
-                updateSaveStatus('ยังไม่เชื่อมคลาวด์ — กรุณาส่งออก JSON', 'warn');
+                saveLocalFallbackData();
+                const label = cloudMode === 'external'
+                    ? `บันทึกในเครื่อง ${formatSyncTime()} น. (รอเข้าสู่ระบบ)`
+                    : `บันทึกในเครื่องแล้ว ${formatSyncTime()} น.`;
+                updateSaveStatus(label, cloudMode === 'external' ? 'warn' : 'local');
                 return;
             }
             try {
+                saveCloudCache(cloudUserId);
                 updateSaveStatus('กำลังบันทึกขึ้นคลาวด์...', 'loading');
                 await window.CloudDB.savePatient(patient);
                 updateSaveStatus(`ซิงค์คลาวด์แล้ว ${formatSyncTime()} น.`, 'ok');
             } catch (err) {
                 console.error('Failed to persist patient:', err);
+                saveCloudCache(cloudUserId);
                 updateSaveStatus('บันทึกขึ้นคลาวด์ไม่สำเร็จ', 'error');
                 showToast('บันทึกขึ้นคลาวด์ไม่สำเร็จ กรุณาลองใหม่หรือส่งออก JSON สำรองไว้', 'error');
             }
@@ -1741,10 +2517,12 @@
 
         async function removePatientFromCloud(patientId) {
             if (!isCloudConnected || !window.CloudDB) {
-                updateSaveStatus('ยังไม่เชื่อมคลาวด์ — กรุณาส่งออก JSON', 'warn');
+                saveLocalFallbackData();
+                updateSaveStatus(`บันทึกในเครื่องแล้ว ${formatSyncTime()} น.`, cloudMode === 'external' ? 'warn' : 'local');
                 return;
             }
             try {
+                saveCloudCache(cloudUserId);
                 updateSaveStatus('กำลังลบข้อมูลบนคลาวด์...', 'loading');
                 await window.CloudDB.deletePatient(patientId);
                 updateSaveStatus(`ซิงค์คลาวด์แล้ว ${formatSyncTime()} น.`, 'ok');
@@ -1756,7 +2534,12 @@
         }
 
         function saveTaxSettings() {
-            if (!isCloudConnected || !window.CloudDB) return;
+            if (!isCloudConnected || !window.CloudDB) {
+                saveLocalFallbackData();
+                updateSaveStatus(`บันทึกค่าลดหย่อนในเครื่อง ${formatSyncTime()} น.`, cloudMode === 'external' ? 'warn' : 'local');
+                return;
+            }
+            saveCloudCache(cloudUserId);
             if (taxSaveTimer) clearTimeout(taxSaveTimer);
             taxSaveTimer = setTimeout(async () => {
                 try {
@@ -1988,7 +2771,7 @@
                             <i data-lucide="user-plus" class="w-6 h-6"></i>
                         </div>
                         <p class="text-base font-bold text-slate-700">ยังไม่มีข้อมูลคนไข้ในระบบ</p>
-                        <p class="text-xs text-slate-500 max-w-sm mx-auto">ระบบพร้อมใช้งานจริงแล้ว ข้อมูลที่คุณบันทึกหลังจากนี้จะถูกเก็บไว้ในคลาวด์อัตโนมัติ</p>
+                        <p class="text-xs text-slate-500 max-w-sm mx-auto">${isCloudConnected ? 'ระบบพร้อมใช้งานจริงแล้ว ข้อมูลที่คุณบันทึกจะซิงค์ขึ้นคลาวด์อัตโนมัติ' : 'ข้อมูลจะถูกบันทึกไว้ในเครื่องนี้ทันที และกด "ตั้งค่าคลาวด์ข้ามเครื่อง" เพื่อซิงค์กับมือถือ/คอมเครื่องอื่นได้ครับ'}</p>
                         <button type="button" onclick="openNewPatientForm()" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-sm font-semibold shadow-sm transition-colors">
                             <i data-lucide="user-plus" class="w-4 h-4"></i> เพิ่มคนไข้รายแรก
                         </button>
@@ -3057,6 +3840,7 @@
                             currentPatientId = null;
                             if (isCloudConnected && window.CloudDB) {
                                 try {
+                                    saveCloudCache(cloudUserId);
                                     updateSaveStatus('กำลังนำเข้าข้อมูลขึ้นคลาวด์...', 'loading');
                                     await window.CloudDB.replaceAll(normalized, nextTax);
                                     updateSaveStatus(`ซิงค์คลาวด์แล้ว ${formatSyncTime()} น.`, 'ok');
@@ -3066,6 +3850,9 @@
                                     showToast('อัปโหลดข้อมูลนำเข้าขึ้นคลาวด์ไม่สำเร็จ', 'error');
                                     return;
                                 }
+                            } else {
+                                saveLocalFallbackData();
+                                updateSaveStatus(`บันทึกในเครื่องแล้ว ${formatSyncTime()} น.`, cloudMode === 'external' ? 'warn' : 'local');
                             }
                             navigate('dashboard');
                             showToast(`นำเข้าข้อมูล ${patients.length} รายเรียบร้อย`);

@@ -1393,8 +1393,8 @@
                         return { connected: false, mode: 'none', source: 'none', reason: 'missing_config' };
                     }
 
-                    // Use unique app name when re-initializing external config dynamically
-                    const appName = resolved.mode === 'canvas' ? '[DEFAULT]' : `hv-${currentProjectId}-${Date.now()}`;
+                    // Use a stable app name so Firebase Auth persistence survives page refreshes
+                    const appName = resolved.mode === 'canvas' ? '[DEFAULT]' : `hv-${currentProjectId}`;
                     firebaseApp = initializeApp(resolved.config, appName);
                     db = getFirestore(firebaseApp);
                     auth = getAuth(firebaseApp);

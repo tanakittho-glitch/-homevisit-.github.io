@@ -409,15 +409,23 @@
 
             <!-- Add New Visit / Examination Form -->
             <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4 no-print">
-                <div>
-                    <h3 class="text-base font-bold text-slate-800 flex items-center gap-2">
-                        <i data-lucide="clipboard-plus" class="w-5 h-5 text-teal-600"></i>
-                        บันทึกการตรวจร่างกาย &amp; รายรับรอบใหม่ (New Visit)
-                    </h3>
-                    <p class="text-xs text-slate-500">กรอกผลประเมินความเสี่ยงล้ม การตรวจร่างกาย และรายรับ กราฟจะอัปเดตทันทีหลังกดบันทึก</p>
+                <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-2">
+                    <div>
+                        <h3 id="visit-form-title" class="text-base font-bold text-slate-800 flex items-center gap-2">
+                            <i data-lucide="clipboard-plus" class="w-5 h-5 text-teal-600"></i>
+                            <span>บันทึกการตรวจร่างกาย &amp; รายรับรอบใหม่ (New Visit)</span>
+                        </h3>
+                        <p class="text-xs text-slate-500">ระบบดึงค่าจาก Visit ล่าสุดมาเป็นค่าเริ่มต้นให้อัตโนมัติ สามารถแก้ไขเฉพาะจุดที่เปลี่ยนแปลงได้ทันที</p>
+                    </div>
+                    <button type="button" onclick="clearVisitFormBlank()" class="shrink-0 self-start inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 text-xs font-medium transition-colors">
+                        <i data-lucide="eraser" class="w-3.5 h-3.5"></i> ล้างฟอร์มเปล่า
+                    </button>
                 </div>
 
+                <div id="visit-form-mode-banner" class="hidden rounded-xl px-3.5 py-2.5 text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-2"></div>
+
                 <form id="visit-form" onsubmit="saveVisit(event)" class="space-y-4">
+                    <input type="hidden" id="v-edit-id">
                     <!-- รายการแนะนำอุปกรณ์ช่วยเดิน (ใช้ร่วมกับหลายช่อง) -->
                     <datalist id="assistive-devices-list">
                         <option value="ไม่ใช้ (Independent)">
@@ -509,29 +517,29 @@
                                     <input type="text" id="v-gait-device" list="assistive-devices-list" placeholder="เช่น ไม่ใช้, Walker, Cane" class="w-full px-3 py-2 rounded-lg border border-slate-200 bg-white outline-none text-sm">
                                 </div>
                                 <div>
+                    <!-- Accordion 1: Additional Balance Assessments (Gait Speed 4m & Fall History) -->
+                    <details class="group border border-slate-200 rounded-xl bg-slate-50/50 open:bg-white transition-colors">
+                        <summary class="flex items-center justify-between px-4 py-3 cursor-pointer text-sm font-semibold text-slate-700 select-none">
+                            <span class="flex items-center gap-2"><i data-lucide="scale" class="w-4 h-4 text-teal-600"></i> 1. แบบประเมินการทรงตัวเพิ่มเติม (Gait Speed 4m &amp; ประวัติล้ม)</span>
+                            <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400 group-open:rotate-180 transition-transform"></i>
+                        </summary>
+                        <div class="px-4 pb-4 pt-2 border-t border-slate-100 space-y-4 text-xs">
+                            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                                <div>
+                                    <label class="block font-medium text-slate-600 mb-1">Gait Speed 4m (วินาที)</label>
+                                    <input type="number" id="v-gait-time" step="0.1" min="0" oninput="calcGaitSpeed()" placeholder="เช่น 5.0 วิ" class="w-full px-3 py-2 rounded-lg border border-slate-200 outline-none text-sm">
+                                </div>
+                                <div>
+                                    <label class="block font-medium text-slate-600 mb-1">ความเร็วการเดิน (m/s)</label>
+                                    <input type="number" id="v-gait-speed" step="0.01" readonly placeholder="คำนวณอัตโนมัติ" class="w-full px-3 py-2 rounded-lg border border-slate-200 bg-slate-100 text-slate-700 outline-none text-sm">
+                                </div>
+                                <div>
+                                    <label class="block font-medium text-slate-600 mb-1">Assistive device (Gait Speed 4m)</label>
+                                    <input type="text" id="v-gait-device" list="assistive-devices-list" placeholder="เช่น ไม่ใช้, Walker, Cane" class="w-full px-3 py-2 rounded-lg border border-slate-200 bg-white outline-none text-sm">
+                                </div>
+                                <div>
                                     <label class="block font-medium text-slate-600 mb-1">ประวัติล้ม 6 เดือนที่ผ่านมา (ครั้ง)</label>
                                     <input type="number" id="v-falls-6m" min="0" placeholder="0" class="w-full px-3 py-2 rounded-lg border border-slate-200 outline-none text-sm">
-                                </div>
-                            </div>
-                            <div class="bg-slate-50 p-3 rounded-xl border border-slate-100 space-y-2">
-                                <p class="font-semibold text-slate-700">4-Stage Balance Test (ยืนท่าละ 10 วินาที)</p>
-                                <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
-                                    <div>
-                                        <label class="block text-slate-500 mb-1">1. Feet Together (Side-by-side)</label>
-                                        <input type="text" id="fs-side" placeholder="เช่น 10 วิ / ผ่าน" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white">
-                                    </div>
-                                    <div>
-                                        <label class="block text-slate-500 mb-1">2. Semi-Tandem</label>
-                                        <input type="text" id="fs-semi" placeholder="เช่น 10 วิ / ผ่าน" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white">
-                                    </div>
-                                    <div>
-                                        <label class="block text-slate-500 mb-1">3. Tandem Stance</label>
-                                        <input type="text" id="fs-tandem" placeholder="เช่น 6 วิ / ไม่ผ่าน" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white">
-                                    </div>
-                                    <div>
-                                        <label class="block text-slate-500 mb-1">4. Single-Leg Stance</label>
-                                        <input type="text" id="fs-sls" placeholder="เช่น L 4s / R 3s" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white">
-                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -699,12 +707,12 @@
 
                     <div>
                         <label class="block text-xs font-medium text-slate-600 mb-1">บันทึกการตรวจ / การรักษา / คำแนะนำ (Treatment Note)</label>
-                        <textarea id="v-note" rows="2" placeholder="เช่น Manual therapy, Sit-to-stand 10x3 sets, แนะนำการจัดบ้านกันล้ม..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-teal-500 outline-none text-sm"></textarea>
-                    </div>
-
-                    <div class="flex justify-end">
-                        <button type="submit" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-sm font-semibold shadow-sm transition-colors">
-                            <i data-lucide="save" class="w-4 h-4"></i> บันทึกผลการตรวจ &amp; อัปเดตกราฟ
+                    <div class="flex flex-col-reverse sm:flex-row justify-end gap-2">
+                        <button id="v-cancel-edit-btn" type="button" onclick="cancelEditVisit()" class="hidden w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-sm font-medium transition-colors">
+                            <i data-lucide="x" class="w-4 h-4"></i> ยกเลิกการแก้ไข
+                        </button>
+                        <button id="v-submit-btn" type="submit" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-sm font-semibold shadow-sm transition-colors">
+                            <i data-lucide="save" class="w-4 h-4"></i> <span id="v-submit-text">บันทึกผลการตรวจ &amp; อัปเดตกราฟ</span>
                         </button>
                     </div>
                 </form>
@@ -760,11 +768,18 @@
 
             <!-- Add Exercise Log Form -->
             <div class="bg-white rounded-2xl border border-emerald-200 shadow-sm p-5 space-y-4 no-print">
-                <h3 class="text-base font-bold text-slate-800 flex items-center gap-2">
-                    <i data-lucide="plus-circle" class="w-5 h-5 text-emerald-600"></i>
-                    บันทึกท่าออกกำลังกาย / Treatment ใหม่
-                </h3>
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <h3 id="treatment-form-title" class="text-base font-bold text-slate-800 flex items-center gap-2">
+                        <i data-lucide="plus-circle" class="w-5 h-5 text-emerald-600"></i>
+                        <span>บันทึกท่าออกกำลังกาย / Treatment ใหม่</span>
+                    </h3>
+                    <button type="button" id="btn-copy-last-treatment" onclick="copyLastTreatmentSession()" class="hidden self-start sm:self-auto inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-semibold transition-colors">
+                        <i data-lucide="copy-plus" class="w-3.5 h-3.5"></i> ดึงโปรแกรมฝึกครั้งล่าสุดมาใส่วันนี้
+                    </button>
+                </div>
+                <div id="treatment-form-mode-banner" class="hidden rounded-xl px-3.5 py-2.5 text-xs bg-amber-50 border border-amber-200 text-amber-900 flex flex-col sm:flex-row sm:items-center justify-between gap-2"></div>
                 <form id="treatment-form" onsubmit="saveTreatment(event)" class="space-y-4">
+                    <input type="hidden" id="t-edit-id">
                     <datalist id="exercise-suggestions">
                         <option value="Sit-to-stand">
                         <option value="Mini-squat">
@@ -811,12 +826,12 @@
                         <div class="sm:col-span-2">
                             <label class="block text-xs font-medium text-slate-600 mb-1">หมายเหตุ / คุณภาพการเคลื่อนไหว</label>
                             <input type="text" id="t-note" placeholder="เช่น ควบคุมจังหวะลงได้ดี ไม่ต้องใช้มือช่วยพยุง" class="w-full px-3 py-2 rounded-xl border border-slate-200 focus:border-emerald-500 outline-none text-sm">
-                        </div>
-                    </div>
-
-                    <div class="flex justify-end">
-                        <button type="submit" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold shadow-sm transition-colors">
-                            <i data-lucide="save" class="w-4 h-4"></i> บันทึกท่าออกกำลังกาย
+                    <div class="flex flex-col-reverse sm:flex-row justify-end gap-2">
+                        <button id="t-cancel-edit-btn" type="button" onclick="cancelEditTreatment()" class="hidden w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-sm font-medium transition-colors">
+                            <i data-lucide="x" class="w-4 h-4"></i> ยกเลิกการแก้ไข
+                        </button>
+                        <button id="t-submit-btn" type="submit" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold shadow-sm transition-colors">
+                            <i data-lucide="save" class="w-4 h-4"></i> <span id="t-submit-text">บันทึกท่าออกกำลังกาย</span>
                         </button>
                     </div>
                 </form>
@@ -855,7 +870,7 @@
                                 <th class="px-4 py-3 font-semibold whitespace-nowrap">แรงต้าน / รูปแบบ</th>
                                 <th class="px-4 py-3 font-semibold text-center whitespace-nowrap">RPE</th>
                                 <th class="px-4 py-3 font-semibold min-w-[160px]">หมายเหตุ</th>
-                                <th class="px-4 py-3 font-semibold text-right no-print">ลบ</th>
+                                <th class="px-4 py-3 font-semibold text-right no-print">จัดการ</th>
                             </tr>
                         </thead>
                         <tbody id="treatment-table-body" class="divide-y divide-slate-100"></tbody>
@@ -1582,6 +1597,8 @@
         let monthlyIncomeChart = null;
         let modalCallback = null;
         let editingFeeRef = null;
+        let editingVisitId = null;
+        let editingTreatmentId = null;
         let isCloudLoading = true;
         let isCloudConnected = false;
         let cloudMode = 'none'; // 'canvas' | 'external' | 'none'
@@ -2935,7 +2952,150 @@ service cloud.firestore {
         // --- Patient Detail & Examination ---
         function openPatientDetail(id) {
             currentPatientId = id;
+            editingVisitId = null;
+            editingTreatmentId = null;
             navigate('detail');
+        }
+
+        function updateVisitFormModeUI(mode, metaText = '') {
+            const titleEl = document.getElementById('visit-form-title');
+            const banner = document.getElementById('visit-form-mode-banner');
+            const cancelBtn = document.getElementById('v-cancel-edit-btn');
+            const submitText = document.getElementById('v-submit-text');
+            if (!titleEl || !banner || !cancelBtn || !submitText) return;
+
+            if (mode === 'edit') {
+                titleEl.innerHTML = `<i data-lucide="edit-3" class="w-5 h-5 text-amber-600"></i> <span>แก้ไขข้อมูลการตรวจ &amp; รายรับ (${escapeHtml(metaText)})</span>`;
+                banner.className = 'rounded-xl px-3.5 py-2.5 text-xs bg-amber-50 border border-amber-200 text-amber-900 flex flex-col sm:flex-row sm:items-center justify-between gap-2';
+                banner.innerHTML = `<span>กำลังแก้ไขรายการเดิม <b>วันที่ ${escapeHtml(metaText)}</b> — แก้ไขเสร็จแล้วกด <b>บันทึกการแก้ไข</b> ได้ทันที</span>`;
+                banner.classList.remove('hidden');
+                cancelBtn.classList.remove('hidden');
+                submitText.textContent = 'บันทึกการแก้ไข Visit';
+            } else if (mode === 'carry') {
+                titleEl.innerHTML = `<i data-lucide="clipboard-plus" class="w-5 h-5 text-teal-600"></i> <span>บันทึกการตรวจร่างกาย &amp; รายรับรอบใหม่ (New Visit)</span>`;
+                banner.className = 'rounded-xl px-3.5 py-2.5 text-xs bg-teal-50 border border-teal-200 text-teal-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2';
+                banner.innerHTML = `<span><i data-lucide="copy-check" class="w-3.5 h-3.5 inline mr-1"></i>ดึงข้อมูลการตรวจล่าสุดจาก <b>วันที่ ${escapeHtml(metaText)}</b> มาให้แล้ว (เว้นว่าง BP และ Note ไว้ให้กรอกใหม่)</span>`;
+                banner.classList.remove('hidden');
+                cancelBtn.classList.add('hidden');
+                submitText.textContent = 'บันทึกผลการตรวจ & อัปเดตกราฟ';
+            } else {
+                titleEl.innerHTML = `<i data-lucide="clipboard-plus" class="w-5 h-5 text-teal-600"></i> <span>บันทึกการตรวจร่างกาย &amp; รายรับรอบใหม่ (New Visit)</span>`;
+                banner.classList.add('hidden');
+                banner.innerHTML = '';
+                cancelBtn.classList.add('hidden');
+                submitText.textContent = 'บันทึกผลการตรวจ & อัปเดตกราฟ';
+            }
+            safeCreateIcons();
+        }
+
+        function populateVisitForm(v, isEditMode = false) {
+            const form = document.getElementById('visit-form');
+            if (!form) return;
+            form.reset();
+
+            if (!v) {
+                document.getElementById('v-edit-id').value = '';
+                document.getElementById('v-date').value = todayISO();
+                updateLiveInterpretations();
+                updateVisitFormModeUI('blank');
+                return;
+            }
+
+            document.getElementById('v-edit-id').value = isEditMode ? (v.id || '') : '';
+            document.getElementById('v-date').value = isEditMode ? (v.date || todayISO()) : todayISO();
+            document.getElementById('v-30sts').value = (v.sts30 !== null && v.sts30 !== undefined && v.sts30 !== '') ? v.sts30 : '';
+            document.getElementById('v-tug').value = (v.tug !== null && v.tug !== undefined && v.tug !== '') ? v.tug : '';
+            document.getElementById('v-tug-device').value = v.tugDevice || '';
+            document.getElementById('v-bbs').value = (v.bbs !== null && v.bbs !== undefined && v.bbs !== '') ? v.bbs : '';
+            document.getElementById('v-frt').value = (v.frt !== null && v.frt !== undefined && v.frt !== '') ? v.frt : '';
+            document.getElementById('v-pain').value = (v.pain !== null && v.pain !== undefined && v.pain !== '') ? v.pain : '';
+
+            document.getElementById('v-fee').value = (v.fee !== null && v.fee !== undefined && v.fee !== '') ? v.fee : '';
+            document.getElementById('v-wht').value = (isEditMode || Number(v.wht) > 0) ? (v.wht ?? '') : '';
+            document.getElementById('v-payment-method').value = v.paymentMethod || 'โอนเงิน';
+
+            document.getElementById('v-gait-time').value = (v.gaitTime !== null && v.gaitTime !== undefined && v.gaitTime !== '') ? v.gaitTime : '';
+            document.getElementById('v-gait-speed').value = (v.gaitSpeed !== null && v.gaitSpeed !== undefined && v.gaitSpeed !== '') ? v.gaitSpeed : '';
+            document.getElementById('v-gait-device').value = v.gaitDevice || '';
+            document.getElementById('v-falls-6m').value = (v.falls6m !== null && v.falls6m !== undefined && v.falls6m !== '') ? v.falls6m : '';
+
+            document.getElementById('v-bp-pre').value = isEditMode ? (v.bpPre || '') : '';
+            document.getElementById('v-bp-30m').value = isEditMode ? (v.bp30m || '') : '';
+            document.getElementById('v-bp-post').value = isEditMode ? (v.bpPost || '') : '';
+            document.getElementById('v-device').value = v.device || '';
+            document.getElementById('v-vision').checked = Boolean(v.visionIssue);
+            document.getElementById('v-meds-risk').checked = Boolean(v.medsRisk);
+
+            const sb = v.staticBal || {};
+            document.getElementById('sb-ft-eo').value = sb.feetEO || '';
+            document.getElementById('sb-ft-ec').value = sb.feetEC || '';
+            document.getElementById('sb-semi').value = sb.semi || '';
+            document.getElementById('sb-tandem').value = sb.tandem || '';
+            document.getElementById('sb-sls-l').value = sb.slsL || '';
+            document.getElementById('sb-sls-r').value = sb.slsR || '';
+
+            const dynSet = new Set(Array.isArray(v.dynamicBal) ? v.dynamicBal : []);
+            document.querySelectorAll('input[name="db-check"]').forEach(el => {
+                el.checked = dynSet.has(el.value);
+            });
+            document.getElementById('v-dynamic-device').value = v.dynamicDevice || '';
+
+            document.getElementById('v-rom-note').value = v.romNote || '';
+            const sen = v.sensation || {};
+            document.getElementById('sen-lt').value = sen.lt || '';
+            document.getElementById('sen-pp').value = sen.pp || '';
+            document.getElementById('sen-prop').value = sen.prop || '';
+
+            const gaitSet = new Set(Array.isArray(v.gait) ? v.gait : []);
+            document.querySelectorAll('input[name="gait-check"]').forEach(el => {
+                el.checked = gaitSet.has(el.value);
+            });
+
+            const mmt = v.mmt || {};
+            MMT_MUSCLES.forEach(m => {
+                const key = muscleKey(m);
+                const lEl = document.getElementById(`mmt-l-${key}`);
+                const rEl = document.getElementById(`mmt-r-${key}`);
+                if (lEl) lEl.value = mmt[m]?.l || '';
+                if (rEl) rEl.value = mmt[m]?.r || '';
+            });
+
+            document.getElementById('v-note').value = isEditMode ? (v.note || '') : '';
+            updateLiveInterpretations();
+            updateVisitFormModeUI(isEditMode ? 'edit' : 'carry', formatDateTH(v.date));
+        }
+
+        function resetVisitFormWithCarryForward() {
+            editingVisitId = null;
+            const p = patients.find(x => x.id === currentPatientId);
+            const visits = p ? [...(p.visits || [])].sort((a, b) => new Date(a.date) - new Date(b.date)) : [];
+            if (visits.length > 0) {
+                populateVisitForm(visits[visits.length - 1], false);
+            } else {
+                populateVisitForm(null, false);
+            }
+        }
+
+        function clearVisitFormBlank() {
+            editingVisitId = null;
+            populateVisitForm(null, false);
+            showToast('ล้างฟอร์มเป็นค่าว่างแล้ว', 'info');
+        }
+
+        function editVisit(visitId) {
+            const p = patients.find(x => x.id === currentPatientId);
+            if (!p) return;
+            const v = (p.visits || []).find(x => x.id === visitId);
+            if (!v) return;
+            editingVisitId = visitId;
+            populateVisitForm(v, true);
+            const form = document.getElementById('visit-form');
+            if (form) form.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        function cancelEditVisit() {
+            resetVisitFormWithCarryForward();
+            showToast('ยกเลิกการแก้ไขแล้ว', 'info');
         }
 
         function renderPatientDetail() {
@@ -2954,18 +3114,22 @@ service cloud.firestore {
             document.getElementById('detail-present-hx').textContent = p.presentHx || '-';
             document.getElementById('detail-past-hx').textContent = p.pastHx || '-';
 
-            if (!document.getElementById('v-date').value) {
-                document.getElementById('v-date').value = todayISO();
-            }
-
             const visits = [...(p.visits || [])].sort((a, b) => new Date(a.date) - new Date(b.date));
             document.getElementById('visits-count').textContent = visits.length;
+
+            if (!editingVisitId) {
+                if (visits.length > 0) {
+                    populateVisitForm(visits[visits.length - 1], false);
+                } else {
+                    populateVisitForm(null, false);
+                }
+            }
 
             // Render Latest Physical Examination Summary Card
             const summaryCard = document.getElementById('latest-exam-summary-card');
             const summaryContent = document.getElementById('latest-exam-summary-content');
             const latestExam = [...visits].reverse().find(v =>
-                v.bbs != null || v.frt != null || v.gaitSpeed != null || v.mmt || v.dynamicBal || v.gait || v.device || v.bpPre || v.bp30m || v.bpPost || v.romNote || v.fourStage
+                v.bbs != null || v.frt != null || v.gaitSpeed != null || v.mmt || v.dynamicBal || v.gait || v.device || v.bpPre || v.bp30m || v.bpPost || v.romNote
             );
 
             if (latestExam) {
@@ -2980,9 +3144,6 @@ service cloud.firestore {
                 const bpText = (latestExam.bpPre || latestExam.bp30m || latestExam.bpPost)
                     ? `ก่อน ${escapeHtml(latestExam.bpPre || '-')} | 30 น. ${escapeHtml(latestExam.bp30m || '-')} | หลัง ${escapeHtml(latestExam.bpPost || '-')}`
                     : (latestExam.bpSupine || latestExam.bpStand ? `นอน ${escapeHtml(latestExam.bpSupine || '-')} / ยืน ${escapeHtml(latestExam.bpStand || '-')}` : '-');
-                const fourStageText = latestExam.fourStage
-                    ? `Side: ${escapeHtml(latestExam.fourStage.side || '-')}, Semi: ${escapeHtml(latestExam.fourStage.semi || '-')}, Tandem: ${escapeHtml(latestExam.fourStage.tandem || '-')}, SLS: ${escapeHtml(latestExam.fourStage.sls || '-')}`
-                    : '-';
 
                 summaryContent.innerHTML = `
                     <div class="bg-slate-50 p-3 rounded-xl space-y-1">
@@ -2990,7 +3151,6 @@ service cloud.firestore {
                         <p>BBS: <b>${escapeHtml(latestExam.bbs ?? '-')}</b>/56 | FRT: <b>${escapeHtml(latestExam.frt ?? '-')}</b> ซม.</p>
                         <p>TUG Device: <b>${escapeHtml(latestExam.tugDevice || '-')}</b></p>
                         <p>Gait Speed: <b>${escapeHtml(latestExam.gaitSpeed ?? '-')}</b> m/s (${escapeHtml(latestExam.gaitDevice || '-')})</p>
-                        <p>4-Stage: ${fourStageText}</p>
                         <p>ประวัติล้ม 6 เดือน: <b>${escapeHtml(latestExam.falls6m ?? '-')}</b> ครั้ง</p>
                     </div>
                     <div class="bg-slate-50 p-3 rounded-xl space-y-1">
@@ -3036,6 +3196,9 @@ service cloud.firestore {
                         </td>
                         <td class="px-4 py-3 text-slate-600 text-xs leading-relaxed">${escapeHtml(v.note || '-')}</td>
                         <td class="px-4 py-3 text-right whitespace-nowrap no-print">
+                            <button type="button" onclick="editVisit('${escapeHtml(v.id)}')" class="p-1.5 text-teal-600 hover:bg-teal-50 rounded-lg transition-colors" title="แก้ไขข้อมูลการตรวจ">
+                                <i data-lucide="edit-3" class="w-4 h-4"></i>
+                            </button>
                             <button type="button" onclick="openFeeEditModal('${escapeHtml(p.id)}','${escapeHtml(v.id)}')" class="p-1.5 text-emerald-600 hover:bg-emerald-50 rounded-lg transition-colors" title="แก้ไขรายรับ">
                                 <i data-lucide="banknote" class="w-4 h-4"></i>
                             </button>
@@ -3056,6 +3219,7 @@ service cloud.firestore {
             const p = patients.find(x => x.id === currentPatientId);
             if (!p) return;
 
+            const editId = document.getElementById('v-edit-id').value || editingVisitId;
             const mmt = {};
             MMT_MUSCLES.forEach(m => {
                 const key = muscleKey(m);
@@ -3064,14 +3228,8 @@ service cloud.firestore {
                 if (l || r) mmt[m] = { l, r };
             });
 
-            const fsSide = document.getElementById('fs-side').value.trim();
-            const fsSemi = document.getElementById('fs-semi').value.trim();
-            const fsTandem = document.getElementById('fs-tandem').value.trim();
-            const fsSls = document.getElementById('fs-sls').value.trim();
-            const hasFourStage = Boolean(fsSide || fsSemi || fsTandem || fsSls);
-
             const visit = {
-                id: 'v-' + Date.now(),
+                id: editId || ('v-' + Date.now()),
                 date: document.getElementById('v-date').value,
                 sts30: document.getElementById('v-30sts').value !== '' ? parseInt(document.getElementById('v-30sts').value, 10) : null,
                 tug: document.getElementById('v-tug').value !== '' ? parseFloat(document.getElementById('v-tug').value) : null,
@@ -3086,7 +3244,6 @@ service cloud.firestore {
                 gaitSpeed: document.getElementById('v-gait-speed').value !== '' ? parseFloat(document.getElementById('v-gait-speed').value) : null,
                 gaitDevice: document.getElementById('v-gait-device').value.trim(),
                 falls6m: document.getElementById('v-falls-6m').value !== '' ? parseInt(document.getElementById('v-falls-6m').value, 10) : null,
-                fourStage: hasFourStage ? { side: fsSide, semi: fsSemi, tandem: fsTandem, sls: fsSls } : null,
                 bpPre: document.getElementById('v-bp-pre').value.trim(),
                 bp30m: document.getElementById('v-bp-30m').value.trim(),
                 bpPost: document.getElementById('v-bp-post').value.trim(),
@@ -3115,13 +3272,17 @@ service cloud.firestore {
             };
 
             if (!p.visits) p.visits = [];
-            p.visits.push(visit);
+            if (editId) {
+                const idx = p.visits.findIndex(v => v.id === editId);
+                if (idx !== -1) p.visits[idx] = visit;
+                else p.visits.push(visit);
+                editingVisitId = null;
+                showToast('อัปเดตข้อมูลการตรวจและกราฟเรียบร้อย');
+            } else {
+                p.visits.push(visit);
+                showToast('บันทึกผลการตรวจ รายรับ และอัปเดตกราฟแล้ว');
+            }
             persistPatient(p);
-
-            document.getElementById('visit-form').reset();
-            document.getElementById('v-date').value = todayISO();
-            updateLiveInterpretations();
-            showToast('บันทึกผลการตรวจ รายรับ และอัปเดตกราฟแล้ว');
             renderPatientDetail();
         }
 
@@ -3134,6 +3295,7 @@ service cloud.firestore {
                 confirmText: 'ลบรายการ',
                 onConfirm: () => {
                     p.visits = (p.visits || []).filter(v => v.id !== visitId);
+                    if (editingVisitId === visitId) editingVisitId = null;
                     persistPatient(p);
                     showToast('ลบรายการตรวจแล้ว');
                     renderPatientDetail();
@@ -3272,7 +3434,59 @@ service cloud.firestore {
         // --- Treatment & Exercise Progression ---
         function openTreatmentView() {
             if (!currentPatientId) return;
+            editingTreatmentId = null;
             navigate('treatment');
+        }
+
+        function updateTreatmentFormModeUI(isEditMode, metaText = '') {
+            const titleEl = document.getElementById('treatment-form-title');
+            const banner = document.getElementById('treatment-form-mode-banner');
+            const cancelBtn = document.getElementById('t-cancel-edit-btn');
+            const submitText = document.getElementById('t-submit-text');
+            if (!titleEl || !banner || !cancelBtn || !submitText) return;
+
+            if (isEditMode) {
+                titleEl.innerHTML = `<i data-lucide="edit-3" class="w-5 h-5 text-amber-600"></i> <span>แก้ไขท่าออกกำลังกาย / Treatment</span>`;
+                banner.innerHTML = `<span>กำลังแก้ไข: <b>${escapeHtml(metaText)}</b> — แก้ไขเสร็จแล้วกด <b>บันทึกการแก้ไข</b> ได้ทันที</span>`;
+                banner.classList.remove('hidden');
+                cancelBtn.classList.remove('hidden');
+                submitText.textContent = 'บันทึกการแก้ไข';
+            } else {
+                titleEl.innerHTML = `<i data-lucide="plus-circle" class="w-5 h-5 text-emerald-600"></i> <span>บันทึกท่าออกกำลังกาย / Treatment ใหม่</span>`;
+                banner.classList.add('hidden');
+                banner.innerHTML = '';
+                cancelBtn.classList.add('hidden');
+                submitText.textContent = 'บันทึกท่าออกกำลังกาย';
+            }
+            safeCreateIcons();
+        }
+
+        function editTreatment(treatmentId) {
+            const p = patients.find(x => x.id === currentPatientId);
+            if (!p) return;
+            const t = (p.treatments || []).find(x => x.id === treatmentId);
+            if (!t) return;
+            editingTreatmentId = treatmentId;
+            document.getElementById('t-edit-id').value = t.id;
+            document.getElementById('t-date').value = t.date || todayISO();
+            document.getElementById('t-exercise').value = t.exercise || '';
+            document.getElementById('t-sets').value = t.sets ?? '';
+            document.getElementById('t-reps').value = t.reps ?? '';
+            document.getElementById('t-resistance').value = t.resistance || '';
+            document.getElementById('t-rpe').value = (t.rpe !== null && t.rpe !== undefined) ? t.rpe : '';
+            document.getElementById('t-note').value = t.note || '';
+            updateTreatmentFormModeUI(true, `${t.exercise || '-'} (${formatDateTH(t.date)})`);
+            const form = document.getElementById('treatment-form');
+            if (form) form.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        function cancelEditTreatment() {
+            editingTreatmentId = null;
+            document.getElementById('treatment-form').reset();
+            document.getElementById('t-edit-id').value = '';
+            document.getElementById('t-date').value = todayISO();
+            updateTreatmentFormModeUI(false);
+            showToast('ยกเลิกการแก้ไขแล้ว', 'info');
         }
 
         function renderTreatmentView() {
@@ -3286,9 +3500,21 @@ service cloud.firestore {
             if (!document.getElementById('t-date').value) {
                 document.getElementById('t-date').value = todayISO();
             }
+            if (!editingTreatmentId) {
+                updateTreatmentFormModeUI(false);
+            }
+            document.getElementById('treat-patient-name').textContent = p.name || '-';
+            document.getElementById('treat-patient-meta').textContent = `${p.gender || '-'} • อายุ ${p.age ?? '-'} ปี`;
+            if (!document.getElementById('t-date').value) {
+                document.getElementById('t-date').value = todayISO();
+            }
 
             const list = [...(p.treatments || [])].sort((a, b) => new Date(a.date) - new Date(b.date));
             document.getElementById('treatment-count').textContent = list.length;
+
+            // Show copy-last-session button when previous treatments exist
+            const copyBtn = document.getElementById('btn-copy-last-treatment');
+            if (copyBtn) copyBtn.classList.toggle('hidden', list.length === 0);
 
             // Populate exercise filter dropdown
             const select = document.getElementById('treat-chart-filter');
@@ -3317,7 +3543,10 @@ service cloud.firestore {
                             <td class="px-4 py-3 text-xs text-slate-600">${escapeHtml(t.resistance || '-')}</td>
                             <td class="px-4 py-3 text-center text-xs font-semibold text-amber-600">${t.rpe ? escapeHtml(t.rpe) + '/10' : '-'}</td>
                             <td class="px-4 py-3 text-xs text-slate-600">${escapeHtml(t.note || '-')}</td>
-                            <td class="px-4 py-3 text-right no-print">
+                            <td class="px-4 py-3 text-right whitespace-nowrap no-print">
+                                <button type="button" onclick="editTreatment('${escapeHtml(t.id)}')" class="p-1.5 text-emerald-600 hover:bg-emerald-50 rounded-lg transition-colors" title="แก้ไขรายการ">
+                                    <i data-lucide="edit-3" class="w-4 h-4"></i>
+                                </button>
                                 <button type="button" onclick="deleteTreatment('${escapeHtml(t.id)}')" class="p-1.5 text-rose-500 hover:bg-rose-50 rounded-lg transition-colors" title="ลบรายการ">
                                     <i data-lucide="trash-2" class="w-4 h-4"></i>
                                 </button>
@@ -3336,6 +3565,7 @@ service cloud.firestore {
             const p = patients.find(x => x.id === currentPatientId);
             if (!p) return;
 
+            const editId = document.getElementById('t-edit-id').value || editingTreatmentId;
             const exerciseName = document.getElementById('t-exercise').value.trim();
             if (!exerciseName) {
                 showToast('กรุณาระบุชื่อท่าออกกำลังกาย', 'error');
@@ -3343,7 +3573,7 @@ service cloud.firestore {
             }
 
             const entry = {
-                id: 't-' + Date.now(),
+                id: editId || ('t-' + Date.now()),
                 date: document.getElementById('t-date').value,
                 exercise: exerciseName,
                 sets: parseInt(document.getElementById('t-sets').value, 10) || 0,
@@ -3354,13 +3584,52 @@ service cloud.firestore {
             };
 
             if (!p.treatments) p.treatments = [];
-            p.treatments.push(entry);
+            if (editId) {
+                const idx = p.treatments.findIndex(t => t.id === editId);
+                if (idx !== -1) p.treatments[idx] = entry;
+                else p.treatments.push(entry);
+                editingTreatmentId = null;
+                showToast('อัปเดตท่าออกกำลังกายเรียบร้อย');
+            } else {
+                p.treatments.push(entry);
+                showToast('บันทึกท่าออกกำลังกายเรียบร้อย');
+            }
             persistPatient(p);
 
             document.getElementById('treatment-form').reset();
+            document.getElementById('t-edit-id').value = '';
             document.getElementById('t-date').value = todayISO();
             document.getElementById('treat-chart-filter').value = exerciseName;
-            showToast('บันทึกท่าออกกำลังกายเรียบร้อย');
+            updateTreatmentFormModeUI(false);
+            renderTreatmentView();
+        }
+
+        function copyLastTreatmentSession() {
+            const p = patients.find(x => x.id === currentPatientId);
+            if (!p) return;
+            const list = [...(p.treatments || [])].sort((a, b) => new Date(a.date) - new Date(b.date));
+            if (list.length === 0) {
+                showToast('ยังไม่มีโปรแกรมฝึกครั้งก่อนให้ดึงข้อมูล', 'info');
+                return;
+            }
+            const lastDate = list[list.length - 1].date;
+            const lastSession = list.filter(t => t.date === lastDate);
+            const targetDate = document.getElementById('t-date').value || todayISO();
+            const nowTs = Date.now();
+            const cloned = lastSession.map((t, idx) => ({
+                id: `t-${nowTs}-${idx}`,
+                date: targetDate,
+                exercise: t.exercise || '',
+                sets: Number(t.sets) || 0,
+                reps: Number(t.reps) || 0,
+                resistance: t.resistance || '',
+                rpe: (t.rpe !== null && t.rpe !== undefined) ? t.rpe : null,
+                note: ''
+            }));
+            if (!p.treatments) p.treatments = [];
+            p.treatments.push(...cloned);
+            persistPatient(p);
+            showToast(`ดึงโปรแกรมฝึก ${cloned.length} ท่าจากวันที่ ${formatDateTH(lastDate)} มาใส่วันนี้แล้ว กดปุ่มดินสอเพื่อแก้ไขได้เลย`);
             renderTreatmentView();
         }
 
@@ -3373,6 +3642,13 @@ service cloud.firestore {
                 confirmText: 'ลบรายการ',
                 onConfirm: () => {
                     p.treatments = (p.treatments || []).filter(t => t.id !== treatmentId);
+                    if (editingTreatmentId === treatmentId) {
+                        editingTreatmentId = null;
+                        document.getElementById('treatment-form').reset();
+                        document.getElementById('t-edit-id').value = '';
+                        document.getElementById('t-date').value = todayISO();
+                        updateTreatmentFormModeUI(false);
+                    }
                     persistPatient(p);
                     showToast('ลบบันทึกการฝึกแล้ว');
                     renderTreatmentView();

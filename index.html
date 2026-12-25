@@ -94,6 +94,12 @@
         .toast-item {
             animation: toastIn 0.2s ease-out forwards;
         }
+
+        /* Specialty (Case Type) form helpers */
+        .sp-lb { display: block; color: #64748b; margin-bottom: 0.25rem; font-weight: 500; }
+        .sp-in { width: 100%; padding: 0.375rem 0.625rem; border-radius: 0.5rem; border: 1px solid #e2e8f0; background: #fff; outline: none; font-size: 0.8125rem; }
+        .sp-in:focus { border-color: #14b8a6; }
+        .sp-chip { display: inline-flex; align-items: center; gap: 0.375rem; padding: 0.375rem 0.75rem; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 0.5rem; cursor: pointer; }
     </style>
 </head>
 <body class="min-h-screen overflow-x-hidden">
@@ -292,6 +298,15 @@
                 </div>
 
                 <div class="border-t border-slate-100 pt-5 space-y-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1.5">ประเภทเคส (Case Type) <span class="text-rose-500">*</span></label>
+                        <select id="p-case-type" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white focus:border-teal-500 outline-none text-sm">
+                            <option value="neuro">Neuro (ระบบประสาท)</option>
+                            <option value="ortho">Ortho (กระดูกและกล้ามเนื้อ)</option>
+                            <option value="sport">Sport Rehab (ฟื้นฟูการกีฬา)</option>
+                        </select>
+                        <p class="text-[11px] text-slate-400 mt-1">ใช้กำหนดชุดแบบประเมินเฉพาะทางเริ่มต้นในหน้าบันทึก Visit</p>
+                    </div>
                     <div>
                         <label class="block text-xs font-semibold text-slate-700 mb-1.5">โรคประจำตัว (Underlying Disease)</label>
                         <input type="text" id="p-underlying" placeholder="เช่น HT, DLP, DM type 2, OA knee" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-teal-500 outline-none text-sm">
@@ -493,6 +508,125 @@
                                 <option value="เงินสด">เงินสด</option>
                                 <option value="บริษัท/คลินิกจ่าย">บริษัท/คลินิกจ่าย (50 ทวิ)</option>
                             </select>
+                        </div>
+                    </div>
+
+                    <!-- Specialty Pattern Form (Case Type: Neuro / Ortho / Sport Rehab) -->
+                    <div id="specialty-panel" class="border border-indigo-200 rounded-xl bg-indigo-50/40 p-3.5 space-y-3 text-xs">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                            <p class="text-sm font-semibold text-indigo-900 flex items-center gap-2">
+                                <i data-lucide="layers" class="w-4 h-4 text-indigo-600"></i> แบบประเมินเฉพาะทาง
+                                <span id="sp-case-badge" class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700">Neuro</span>
+                            </p>
+                            <div class="flex gap-1.5">
+                                <button type="button" data-sp-tab="neuro" onclick="switchSpecialtyTab('neuro')" class="sp-tab px-3 py-1.5 rounded-lg font-semibold">Neuro</button>
+                                <button type="button" data-sp-tab="ortho" onclick="switchSpecialtyTab('ortho')" class="sp-tab px-3 py-1.5 rounded-lg font-semibold">Ortho</button>
+                                <button type="button" data-sp-tab="sport" onclick="switchSpecialtyTab('sport')" class="sp-tab px-3 py-1.5 rounded-lg font-semibold">Sport Rehab</button>
+                            </div>
+                        </div>
+
+                        <!-- Neuro Pattern -->
+                        <div data-sp-panel="neuro" class="space-y-3">
+                            <div>
+                                <p class="font-semibold text-slate-700 mb-1.5">Tone / Spasticity (Modified Ashworth Scale)</p>
+                                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                                    <div><label class="sp-lb">UE ซ้าย</label><select data-sp="neuro.masUeL" class="sp-in"><option value="">-</option><option>0</option><option>1</option><option>1+</option><option>2</option><option>3</option><option>4</option></select></div>
+                                    <div><label class="sp-lb">UE ขวา</label><select data-sp="neuro.masUeR" class="sp-in"><option value="">-</option><option>0</option><option>1</option><option>1+</option><option>2</option><option>3</option><option>4</option></select></div>
+                                    <div><label class="sp-lb">LE ซ้าย</label><select data-sp="neuro.masLeL" class="sp-in"><option value="">-</option><option>0</option><option>1</option><option>1+</option><option>2</option><option>3</option><option>4</option></select></div>
+                                    <div><label class="sp-lb">LE ขวา</label><select data-sp="neuro.masLeR" class="sp-in"><option value="">-</option><option>0</option><option>1</option><option>1+</option><option>2</option><option>3</option><option>4</option></select></div>
+                                </div>
+                            </div>
+                            <div>
+                                <p class="font-semibold text-slate-700 mb-1.5">Motor Recovery (Brunnstrom Stage)</p>
+                                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                                    <div><label class="sp-lb">ข้างที่อ่อนแรง</label><select data-sp="neuro.affectedSide" class="sp-in"><option value="">-</option><option>ซ้าย</option><option>ขวา</option><option>ทั้งสองข้าง</option></select></div>
+                                    <div><label class="sp-lb">UE</label><select data-sp="neuro.brunUe" class="sp-in"><option value="">-</option><option>I</option><option>II</option><option>III</option><option>IV</option><option>V</option><option>VI</option></select></div>
+                                    <div><label class="sp-lb">Hand</label><select data-sp="neuro.brunHand" class="sp-in"><option value="">-</option><option>I</option><option>II</option><option>III</option><option>IV</option><option>V</option><option>VI</option></select></div>
+                                    <div><label class="sp-lb">LE</label><select data-sp="neuro.brunLe" class="sp-in"><option value="">-</option><option>I</option><option>II</option><option>III</option><option>IV</option><option>V</option><option>VI</option></select></div>
+                                </div>
+                            </div>
+                            <div>
+                                <p class="font-semibold text-slate-700 mb-1.5">Functional Independence</p>
+                                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                                    <div><label class="sp-lb">Barthel Index (0-100)</label><input type="number" min="0" max="100" step="5" data-sp="neuro.barthel" placeholder="เช่น 65" class="sp-in"></div>
+                                    <div><label class="sp-lb">Bed Mobility</label><select data-sp="neuro.bedMobility" class="sp-in"><option value="">-</option><option>Independent</option><option>Supervision</option><option>Min assist</option><option>Mod assist</option><option>Max assist</option><option>Dependent</option></select></div>
+                                    <div><label class="sp-lb">Transfer</label><select data-sp="neuro.transfer" class="sp-in"><option value="">-</option><option>Independent</option><option>Supervision</option><option>Min assist</option><option>Mod assist</option><option>Max assist</option><option>Dependent</option></select></div>
+                                    <div><label class="sp-lb">Ambulation</label><select data-sp="neuro.ambulation" class="sp-in"><option value="">-</option><option>Independent</option><option>Supervision</option><option>Min assist</option><option>Mod assist</option><option>Max assist</option><option>Non-ambulatory</option></select></div>
+                                </div>
+                            </div>
+                            <div>
+                                <p class="font-semibold text-slate-700 mb-1.5">Neuro Screening</p>
+                                <div class="flex flex-wrap gap-2">
+                                    <label class="sp-chip"><input type="checkbox" data-sp="neuro.neglect" class="rounded text-indigo-600"> Neglect</label>
+                                    <label class="sp-chip"><input type="checkbox" data-sp="neuro.aphasia" class="rounded text-indigo-600"> Aphasia / Dysarthria</label>
+                                    <label class="sp-chip"><input type="checkbox" data-sp="neuro.dysphagia" class="rounded text-indigo-600"> Dysphagia</label>
+                                    <label class="sp-chip"><input type="checkbox" data-sp="neuro.clonus" class="rounded text-indigo-600"> Clonus</label>
+                                    <label class="sp-chip"><input type="checkbox" data-sp="neuro.cognitive" class="rounded text-indigo-600"> Cognitive impairment</label>
+                                    <label class="sp-chip"><input type="checkbox" data-sp="neuro.pusher" class="rounded text-indigo-600"> Pusher syndrome</label>
+                                </div>
+                            </div>
+                            <div><label class="sp-lb">หมายเหตุ Neuro (เช่น Coordination, Synergy pattern, Reflex)</label><textarea rows="2" data-sp="neuro.note" class="sp-in"></textarea></div>
+                        </div>
+
+                        <!-- Ortho Pattern -->
+                        <div data-sp-panel="ortho" class="hidden space-y-3">
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                                <div><label class="sp-lb">บริเวณที่ตรวจ (Region)</label><select data-sp="ortho.region" class="sp-in"><option value="">-</option><option>Cervical</option><option>Thoracic</option><option>Lumbar</option><option>Shoulder</option><option>Elbow</option><option>Wrist/Hand</option><option>Hip</option><option>Knee</option><option>Ankle/Foot</option></select></div>
+                                <div><label class="sp-lb">ข้าง</label><select data-sp="ortho.side" class="sp-in"><option value="">-</option><option>ซ้าย</option><option>ขวา</option><option>ทั้งสองข้าง</option></select></div>
+                                <div><label class="sp-lb">Post-op / Diagnosis</label><input type="text" data-sp="ortho.dx" placeholder="เช่น TKA R (POD 14), Frozen shoulder" class="sp-in"></div>
+                            </div>
+                            <div>
+                                <p class="font-semibold text-slate-700 mb-1.5">ROM (องศา) — AROM / PROM</p>
+                                <div class="overflow-x-auto">
+                                    <table class="w-full min-w-[520px] text-left">
+                                        <thead class="text-slate-500"><tr><th class="py-1 pr-2 font-medium">Motion</th><th class="py-1 px-1 font-medium">AROM L</th><th class="py-1 px-1 font-medium">AROM R</th><th class="py-1 px-1 font-medium">PROM L</th><th class="py-1 px-1 font-medium">PROM R</th><th class="py-1 pl-1 font-medium">End-feel</th></tr></thead>
+                                        <tbody>
+                                            <tr><td class="py-1 pr-2"><input type="text" data-sp="ortho.rom1m" placeholder="เช่น Knee flexion" class="sp-in"></td><td class="px-1"><input type="text" data-sp="ortho.rom1al" class="sp-in"></td><td class="px-1"><input type="text" data-sp="ortho.rom1ar" class="sp-in"></td><td class="px-1"><input type="text" data-sp="ortho.rom1pl" class="sp-in"></td><td class="px-1"><input type="text" data-sp="ortho.rom1pr" class="sp-in"></td><td class="pl-1"><input type="text" data-sp="ortho.rom1ef" class="sp-in"></td></tr>
+                                            <tr><td class="py-1 pr-2"><input type="text" data-sp="ortho.rom2m" placeholder="เช่น Knee extension" class="sp-in"></td><td class="px-1"><input type="text" data-sp="ortho.rom2al" class="sp-in"></td><td class="px-1"><input type="text" data-sp="ortho.rom2ar" class="sp-in"></td><td class="px-1"><input type="text" data-sp="ortho.rom2pl" class="sp-in"></td><td class="px-1"><input type="text" data-sp="ortho.rom2pr" class="sp-in"></td><td class="pl-1"><input type="text" data-sp="ortho.rom2ef" class="sp-in"></td></tr>
+                                            <tr><td class="py-1 pr-2"><input type="text" data-sp="ortho.rom3m" class="sp-in"></td><td class="px-1"><input type="text" data-sp="ortho.rom3al" class="sp-in"></td><td class="px-1"><input type="text" data-sp="ortho.rom3ar" class="sp-in"></td><td class="px-1"><input type="text" data-sp="ortho.rom3pl" class="sp-in"></td><td class="px-1"><input type="text" data-sp="ortho.rom3pr" class="sp-in"></td><td class="pl-1"><input type="text" data-sp="ortho.rom3ef" class="sp-in"></td></tr>
+                                            <tr><td class="py-1 pr-2"><input type="text" data-sp="ortho.rom4m" class="sp-in"></td><td class="px-1"><input type="text" data-sp="ortho.rom4al" class="sp-in"></td><td class="px-1"><input type="text" data-sp="ortho.rom4ar" class="sp-in"></td><td class="px-1"><input type="text" data-sp="ortho.rom4pl" class="sp-in"></td><td class="px-1"><input type="text" data-sp="ortho.rom4pr" class="sp-in"></td><td class="pl-1"><input type="text" data-sp="ortho.rom4ef" class="sp-in"></td></tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                                <div><label class="sp-lb">เส้นรอบวง ซ้าย (ซม.)</label><input type="number" step="0.1" min="0" data-sp="ortho.girthL" class="sp-in"></div>
+                                <div><label class="sp-lb">เส้นรอบวง ขวา (ซม.)</label><input type="number" step="0.1" min="0" data-sp="ortho.girthR" class="sp-in"></div>
+                                <div class="col-span-2"><label class="sp-lb">ตำแหน่งวัด / Swelling</label><input type="text" data-sp="ortho.girthSite" placeholder="เช่น Mid-patella, Figure-of-8 ankle" class="sp-in"></div>
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                <div><label class="sp-lb">Palpation / Tenderness / Trigger point</label><textarea rows="2" data-sp="ortho.palpation" class="sp-in"></textarea></div>
+                                <div><label class="sp-lb">Special Tests (ระบุผล +/-)</label><textarea rows="2" data-sp="ortho.specialTests" placeholder="เช่น Neer (+), Hawkins (+), Lachman (-)" class="sp-in"></textarea></div>
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                                <div><label class="sp-lb">Outcome Measure</label><select data-sp="ortho.outcomeTool" class="sp-in"><option value="">-</option><option>ODI</option><option>NDI</option><option>KOOS</option><option>WOMAC</option><option>LEFS</option><option>QuickDASH</option><option>SPADI</option><option>PSFS</option></select></div>
+                                <div><label class="sp-lb">คะแนน</label><input type="text" data-sp="ortho.outcomeScore" placeholder="เช่น 32%" class="sp-in"></div>
+                                <div><label class="sp-lb">ข้อจำกัดการใช้งานหลัก</label><input type="text" data-sp="ortho.limitation" placeholder="เช่น ขึ้นบันไดลำบาก" class="sp-in"></div>
+                            </div>
+                        </div>
+
+                        <!-- Sport Rehab Pattern -->
+                        <div data-sp-panel="sport" class="hidden space-y-3">
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                                <div><label class="sp-lb">ชนิดกีฬา / ตำแหน่ง</label><input type="text" data-sp="sport.sport" placeholder="เช่น ฟุตบอล / กองหน้า" class="sp-in"></div>
+                                <div><label class="sp-lb">การบาดเจ็บ</label><input type="text" data-sp="sport.injury" placeholder="เช่น ACLR R, Ankle sprain gr.II" class="sp-in"></div>
+                                <div><label class="sp-lb">วันที่บาดเจ็บ / ผ่าตัด</label><input type="date" data-sp="sport.injuryDate" class="sp-in"></div>
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                <div><label class="sp-lb">ระยะการฟื้นฟู (Phase)</label><select data-sp="sport.phase" class="sp-in"><option value="">-</option><option>Acute / Protection</option><option>Sub-acute / Controlled motion</option><option>Strengthening</option><option>Advanced / Plyometric</option><option>Return to Sport</option></select></div>
+                                <div><label class="sp-lb">Return-to-Sport Stage</label><select data-sp="sport.rtsStage" class="sp-in"><option value="">-</option><option>1. Pain-free ROM</option><option>2. Strength</option><option>3. Plyometric / Agility</option><option>4. Sport-specific training</option><option>5. Return to Play</option></select></div>
+                            </div>
+                            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                                <div><label class="sp-lb">RPE (0-10)</label><input type="number" min="0" max="10" step="1" data-sp="sport.rpe" class="sp-in"></div>
+                                <div><label class="sp-lb">Pain ขณะฝึก (0-10)</label><input type="number" min="0" max="10" step="1" data-sp="sport.painDuring" class="sp-in"></div>
+                                <div><label class="sp-lb">Pain 24 ชม. หลังฝึก</label><input type="number" min="0" max="10" step="1" data-sp="sport.pain24h" class="sp-in"></div>
+                                <div><label class="sp-lb">บวม/ตึงหลังฝึก</label><select data-sp="sport.reaction" class="sp-in"><option value="">-</option><option>ไม่มี</option><option>เล็กน้อย</option><option>ปานกลาง</option><option>มาก</option></select></div>
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                <div><label class="sp-lb">Functional / Performance Tests (ค่าซ้าย-ขวา)</label><textarea rows="3" data-sp="sport.functionalTests" placeholder="เช่น Single hop L 120 / R 95 cm, Y-Balance ANT L 62 / R 55 cm" class="sp-in"></textarea></div>
+                                <div><label class="sp-lb">Strength / Endurance</label><textarea rows="3" data-sp="sport.strength" placeholder="เช่น Quad isometric L 30 / R 22 kg, Single-leg squat 10 reps" class="sp-in"></textarea></div>
+                            </div>
+                            <div><label class="sp-lb">เป้าหมาย / เกณฑ์ผ่านไปขั้นถัดไป</label><input type="text" data-sp="sport.goal" placeholder="เช่น Pain ≤ 2/10, วิ่ง 20 นาทีไม่มีอาการ" class="sp-in"></div>
                         </div>
                     </div>
 
@@ -2692,6 +2826,8 @@ service cloud.firestore {
         function openNewPatientForm() {
             document.getElementById('p-id').value = '';
             navigate('add-patient');
+            const ct = document.getElementById('p-case-type');
+            if (ct) ct.value = 'neuro';
         }
 
         function navigate(view) {
@@ -2860,6 +2996,7 @@ service cloud.firestore {
                                 </div>
                                 <div class="min-w-0">
                                     <h3 class="text-base font-bold text-slate-800 truncate">${escapeHtml(p.name)}</h3>
+                                    <div class="mt-0.5">${caseTypeBadgeHtml(p.caseType)}</div>
                                     <p class="text-xs text-slate-500">${escapeHtml(p.gender)} • อายุ ${escapeHtml(p.age)} ปี • เยี่ยมแล้ว ${visits.length} ครั้ง</p>
                                     <p class="text-xs text-teal-700 font-medium mt-1 truncate">${escapeHtml(p.underlying || 'ไม่ระบุโรคประจำตัว')}</p>
                                     ${p.address ? `<p class="text-[11px] text-slate-400 mt-0.5 truncate">${escapeHtml(p.address)}</p>` : ''}
@@ -2889,6 +3026,115 @@ service cloud.firestore {
             }).join('');
         }
 
+        // --- Case Type / Specialty Pattern Forms ---
+        const CASE_TYPES = {
+            neuro: { label: 'Neuro', badge: 'bg-violet-50 text-violet-700' },
+            ortho: { label: 'Ortho', badge: 'bg-sky-50 text-sky-700' },
+            sport: { label: 'Sport Rehab', badge: 'bg-orange-50 text-orange-700' }
+        };
+
+        function normalizeCaseType(t) {
+            return CASE_TYPES[t] ? t : 'neuro';
+        }
+
+        function caseTypeBadgeHtml(t) {
+            const ct = CASE_TYPES[normalizeCaseType(t)];
+            return `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold ${ct.badge}">${ct.label}</span>`;
+        }
+
+        function getCurrentPatientCaseType() {
+            const p = patients.find(x => x.id === currentPatientId);
+            return normalizeCaseType(p && p.caseType);
+        }
+
+        function switchSpecialtyTab(type) {
+            const t = normalizeCaseType(type);
+            document.querySelectorAll('[data-sp-panel]').forEach(el => {
+                el.classList.toggle('hidden', el.getAttribute('data-sp-panel') !== t);
+            });
+            document.querySelectorAll('.sp-tab').forEach(btn => {
+                const active = btn.getAttribute('data-sp-tab') === t;
+                btn.classList.toggle('bg-indigo-600', active);
+                btn.classList.toggle('text-white', active);
+                btn.classList.toggle('bg-white', !active);
+                btn.classList.toggle('text-slate-600', !active);
+                btn.classList.toggle('border', !active);
+                btn.classList.toggle('border-slate-200', !active);
+            });
+            const panel = document.getElementById('specialty-panel');
+            if (panel) panel.dataset.activeType = t;
+            const badge = document.getElementById('sp-case-badge');
+            if (badge) {
+                const isDefault = t === getCurrentPatientCaseType();
+                badge.textContent = CASE_TYPES[t].label + (isDefault ? ' (ประเภทเคสหลัก)' : '');
+            }
+        }
+
+        function collectSpecialtyData() {
+            const data = { type: document.getElementById('specialty-panel')?.dataset.activeType || getCurrentPatientCaseType(), neuro: {}, ortho: {}, sport: {} };
+            let hasValue = false;
+            document.querySelectorAll('[data-sp]').forEach(el => {
+                const [group, key] = el.getAttribute('data-sp').split('.');
+                let val;
+                if (el.type === 'checkbox') val = el.checked;
+                else val = el.value.trim();
+                if (val === '' || val === false) return;
+                data[group][key] = val;
+                hasValue = true;
+            });
+            return hasValue ? data : { type: data.type };
+        }
+
+        function fillSpecialtyData(sp) {
+            const src = sp || {};
+            document.querySelectorAll('[data-sp]').forEach(el => {
+                const [group, key] = el.getAttribute('data-sp').split('.');
+                const val = src[group] ? src[group][key] : undefined;
+                if (el.type === 'checkbox') el.checked = Boolean(val);
+                else el.value = (val !== undefined && val !== null) ? val : '';
+            });
+        }
+
+        function specialtySummaryHtml(sp) {
+            if (!sp) return '';
+            const rows = [];
+            const n = sp.neuro || {}, o = sp.ortho || {}, s = sp.sport || {};
+            const e = escapeHtml;
+            if (Object.keys(n).length) {
+                const flags = ['neglect', 'aphasia', 'dysphagia', 'clonus', 'cognitive', 'pusher'].filter(k => n[k])
+                    .map(k => ({ neglect: 'Neglect', aphasia: 'Aphasia/Dysarthria', dysphagia: 'Dysphagia', clonus: 'Clonus', cognitive: 'Cognitive', pusher: 'Pusher' })[k]);
+                rows.push(`<p class="font-semibold text-violet-700">Neuro</p>`);
+                if (n.masUeL || n.masUeR || n.masLeL || n.masLeR) rows.push(`<p>MAS: UE L ${e(n.masUeL || '-')} / R ${e(n.masUeR || '-')} • LE L ${e(n.masLeL || '-')} / R ${e(n.masLeR || '-')}</p>`);
+                if (n.brunUe || n.brunHand || n.brunLe) rows.push(`<p>Brunnstrom${n.affectedSide ? ` (${e(n.affectedSide)})` : ''}: UE ${e(n.brunUe || '-')} • Hand ${e(n.brunHand || '-')} • LE ${e(n.brunLe || '-')}</p>`);
+                if (n.barthel) rows.push(`<p>Barthel Index: <b>${e(n.barthel)}</b>/100</p>`);
+                if (n.bedMobility || n.transfer || n.ambulation) rows.push(`<p>Bed mobility: ${e(n.bedMobility || '-')} • Transfer: ${e(n.transfer || '-')} • Ambulation: ${e(n.ambulation || '-')}</p>`);
+                if (flags.length) rows.push(`<p>Screening: ${e(flags.join(', '))}</p>`);
+                if (n.note) rows.push(`<p class="whitespace-pre-line">${e(n.note)}</p>`);
+            }
+            if (Object.keys(o).length) {
+                rows.push(`<p class="font-semibold text-sky-700 ${rows.length ? 'pt-1' : ''}">Ortho</p>`);
+                if (o.region || o.side || o.dx) rows.push(`<p>${e([o.region, o.side, o.dx].filter(Boolean).join(' • '))}</p>`);
+                [1, 2, 3, 4].forEach(i => {
+                    if (o[`rom${i}m`]) rows.push(`<p>ROM ${e(o[`rom${i}m`])}: AROM L ${e(o[`rom${i}al`] || '-')} / R ${e(o[`rom${i}ar`] || '-')} • PROM L ${e(o[`rom${i}pl`] || '-')} / R ${e(o[`rom${i}pr`] || '-')}${o[`rom${i}ef`] ? ` • End-feel ${e(o[`rom${i}ef`])}` : ''}</p>`);
+                });
+                if (o.girthL || o.girthR) rows.push(`<p>เส้นรอบวง: L ${e(o.girthL || '-')} / R ${e(o.girthR || '-')} ซม.${o.girthSite ? ` (${e(o.girthSite)})` : ''}</p>`);
+                if (o.palpation) rows.push(`<p>Palpation: ${e(o.palpation)}</p>`);
+                if (o.specialTests) rows.push(`<p>Special tests: ${e(o.specialTests)}</p>`);
+                if (o.outcomeTool || o.outcomeScore) rows.push(`<p>${e(o.outcomeTool || 'Outcome')}: <b>${e(o.outcomeScore || '-')}</b></p>`);
+                if (o.limitation) rows.push(`<p>ข้อจำกัด: ${e(o.limitation)}</p>`);
+            }
+            if (Object.keys(s).length) {
+                rows.push(`<p class="font-semibold text-orange-700 ${rows.length ? 'pt-1' : ''}">Sport Rehab</p>`);
+                if (s.sport || s.injury) rows.push(`<p>${e([s.sport, s.injury].filter(Boolean).join(' • '))}${s.injuryDate ? ` (${e(formatDateTH(s.injuryDate))})` : ''}</p>`);
+                if (s.phase || s.rtsStage) rows.push(`<p>Phase: ${e(s.phase || '-')} • RTS: <b>${e(s.rtsStage || '-')}</b></p>`);
+                if (s.rpe || s.painDuring || s.pain24h || s.reaction) rows.push(`<p>RPE ${e(s.rpe || '-')} • Pain ขณะฝึก ${e(s.painDuring || '-')} • 24 ชม. ${e(s.pain24h || '-')} • บวม/ตึง ${e(s.reaction || '-')}</p>`);
+                if (s.functionalTests) rows.push(`<p class="whitespace-pre-line">Functional: ${e(s.functionalTests)}</p>`);
+                if (s.strength) rows.push(`<p class="whitespace-pre-line">Strength: ${e(s.strength)}</p>`);
+                if (s.goal) rows.push(`<p>เป้าหมาย: ${e(s.goal)}</p>`);
+            }
+            return rows.join('');
+        }
+
         // --- Patient CRUD ---
         function savePatient(e) {
             e.preventDefault();
@@ -2900,6 +3146,7 @@ service cloud.firestore {
                 phone: document.getElementById('p-phone').value.trim(),
                 firstDate: document.getElementById('p-first-date').value || todayISO(),
                 address: document.getElementById('p-address').value.trim(),
+                caseType: normalizeCaseType(document.getElementById('p-case-type').value),
                 underlying: document.getElementById('p-underlying').value.trim(),
                 presentHx: document.getElementById('p-present-hx').value.trim(),
                 pastHx: document.getElementById('p-past-hx').value.trim()
@@ -2948,6 +3195,7 @@ service cloud.firestore {
             document.getElementById('p-phone').value = p.phone || '';
             document.getElementById('p-first-date').value = p.firstDate || todayISO();
             document.getElementById('p-address').value = p.address || '';
+            document.getElementById('p-case-type').value = normalizeCaseType(p.caseType);
             document.getElementById('p-underlying').value = p.underlying || '';
             document.getElementById('p-present-hx').value = p.presentHx || '';
             document.getElementById('p-past-hx').value = p.pastHx || '';
@@ -3020,6 +3268,8 @@ service cloud.firestore {
             if (!v) {
                 document.getElementById('v-edit-id').value = '';
                 document.getElementById('v-date').value = todayISO();
+                fillSpecialtyData(null);
+                switchSpecialtyTab(getCurrentPatientCaseType());
                 updateLiveInterpretations();
                 updateVisitFormModeUI('blank');
                 return;
@@ -3090,6 +3340,10 @@ service cloud.firestore {
                 if (rEl) rEl.value = mmt[m]?.r || '';
             });
 
+            fillSpecialtyData(v.specialty);
+            const patientCaseType = getCurrentPatientCaseType();
+            switchSpecialtyTab(isEditMode ? (v.specialty?.type || patientCaseType) : patientCaseType);
+
             document.getElementById('v-note').value = isEditMode ? (v.note || '') : '';
             updateLiveInterpretations();
             updateVisitFormModeUI(isEditMode ? 'edit' : 'carry', formatDateTH(v.date));
@@ -3136,7 +3390,7 @@ service cloud.firestore {
             }
 
             document.getElementById('detail-name').textContent = p.name || '-';
-            document.getElementById('detail-meta').textContent = `${p.gender || '-'} • อายุ ${p.age ?? '-'} ปี • ${(p.visits || []).length} ครั้งที่เข้าเยี่ยม`;
+            document.getElementById('detail-meta').textContent = `${CASE_TYPES[normalizeCaseType(p.caseType)].label} • ${p.gender || '-'} • อายุ ${p.age ?? '-'} ปี • ${(p.visits || []).length} ครั้งที่เข้าเยี่ยม`;
             document.getElementById('detail-underlying').textContent = p.underlying || 'ไม่ระบุโรคประจำตัว';
             document.getElementById('detail-phone').textContent = p.phone || '-';
             document.getElementById('detail-address').textContent = p.address || '-';
@@ -3159,7 +3413,7 @@ service cloud.firestore {
             const summaryCard = document.getElementById('latest-exam-summary-card');
             const summaryContent = document.getElementById('latest-exam-summary-content');
             const latestExam = [...visits].reverse().find(v =>
-                v.bbs != null || v.frt != null || v.gaitSpeed != null || v.mmt || v.dynamicBal || v.gait || v.device || v.bpPre || v.bp30m || v.bpPost || v.hrPre || v.hr30m || v.hrPost || v.spo2Pre || v.spo230m || v.spo2Post || v.romNote
+                v.bbs != null || v.frt != null || v.gaitSpeed != null || v.mmt || v.dynamicBal || v.gait || v.device || v.bpPre || v.bp30m || v.bpPost || v.hrPre || v.hr30m || v.hrPost || v.spo2Pre || v.spo230m || v.spo2Post || v.romNote || (v.specialty && specialtySummaryHtml(v.specialty))
             );
 
             if (latestExam) {
@@ -3205,6 +3459,11 @@ service cloud.firestore {
                         <p>SpO2 (%): <b>${spo2Text}</b></p>
                         <p>Sensation: LT ${escapeHtml(latestExam.sensation?.lt || '-')}, PP ${escapeHtml(latestExam.sensation?.pp || '-')}, Prop ${escapeHtml(latestExam.sensation?.prop || '-')}</p>
                     </div>
+                    ${specialtySummaryHtml(latestExam.specialty) ? `
+                    <div class="md:col-span-3 bg-indigo-50/60 border border-indigo-100 p-3 rounded-xl space-y-1">
+                        <p class="font-semibold text-indigo-800 flex items-center gap-1.5">แบบประเมินเฉพาะทาง</p>
+                        ${specialtySummaryHtml(latestExam.specialty)}
+                    </div>` : ''}
                 `;
             } else {
                 summaryCard.classList.add('hidden');
@@ -3312,6 +3571,7 @@ service cloud.firestore {
                 },
                 gait: [...document.querySelectorAll('input[name="gait-check"]:checked')].map(el => el.value),
                 mmt: Object.keys(mmt).length ? mmt : null,
+                specialty: collectSpecialtyData(),
                 note: document.getElementById('v-note').value.trim()
             };
 

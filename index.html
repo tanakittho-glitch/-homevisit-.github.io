@@ -496,27 +496,6 @@
                         </div>
                     </div>
 
-                    <!-- Accordion 1: Additional Balance Assessments (4-Stage, Gait Speed 4m & Assistive Device) -->
-                    <details class="group border border-slate-200 rounded-xl bg-slate-50/50 open:bg-white transition-colors">
-                        <summary class="flex items-center justify-between px-4 py-3 cursor-pointer text-sm font-semibold text-slate-700 select-none">
-                            <span class="flex items-center gap-2"><i data-lucide="scale" class="w-4 h-4 text-teal-600"></i> 1. แบบประเมินการทรงตัวเพิ่มเติม (4-Stage Balance, Gait Speed 4m)</span>
-                            <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400 group-open:rotate-180 transition-transform"></i>
-                        </summary>
-                        <div class="px-4 pb-4 pt-2 border-t border-slate-100 space-y-4 text-xs">
-                            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-                                <div>
-                                    <label class="block font-medium text-slate-600 mb-1">Gait Speed 4m (วินาที)</label>
-                                    <input type="number" id="v-gait-time" step="0.1" min="0" oninput="calcGaitSpeed()" placeholder="เช่น 5.0 วิ" class="w-full px-3 py-2 rounded-lg border border-slate-200 outline-none text-sm">
-                                </div>
-                                <div>
-                                    <label class="block font-medium text-slate-600 mb-1">ความเร็วการเดิน (m/s)</label>
-                                    <input type="number" id="v-gait-speed" step="0.01" readonly placeholder="คำนวณอัตโนมัติ" class="w-full px-3 py-2 rounded-lg border border-slate-200 bg-slate-100 text-slate-700 outline-none text-sm">
-                                </div>
-                                <div>
-                                    <label class="block font-medium text-slate-600 mb-1">Assistive device (Gait Speed 4m)</label>
-                                    <input type="text" id="v-gait-device" list="assistive-devices-list" placeholder="เช่น ไม่ใช้, Walker, Cane" class="w-full px-3 py-2 rounded-lg border border-slate-200 bg-white outline-none text-sm">
-                                </div>
-                                <div>
                     <!-- Accordion 1: Additional Balance Assessments (Gait Speed 4m & Fall History) -->
                     <details class="group border border-slate-200 rounded-xl bg-slate-50/50 open:bg-white transition-colors">
                         <summary class="flex items-center justify-between px-4 py-3 cursor-pointer text-sm font-semibold text-slate-700 select-none">
@@ -626,20 +605,61 @@
                             <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400 group-open:rotate-180 transition-transform"></i>
                         </summary>
                         <div class="px-4 pb-4 pt-3 border-t border-slate-100 space-y-4 text-xs">
-                            <!-- Vitals (BP) & Red Flags -->
+                            <!-- Vitals (BP, HR, SpO2) & Red Flags -->
+                            <div class="grid grid-cols-1 lg:grid-cols-3 gap-3">
+                                <div class="bg-slate-50/80 border border-slate-200 rounded-xl p-3 space-y-2">
+                                    <p class="font-semibold text-slate-700">ก่อนออกกำลังกาย</p>
+                                    <div class="grid grid-cols-3 gap-2">
+                                        <div>
+                                            <label class="block font-medium text-slate-600 mb-1">BP (mmHg)</label>
+                                            <input type="text" id="v-bp-pre" placeholder="126/78" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white">
+                                        </div>
+                                        <div>
+                                            <label class="block font-medium text-slate-600 mb-1">HR (bpm)</label>
+                                            <input type="number" id="v-hr-pre" min="0" max="300" step="1" placeholder="72" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white">
+                                        </div>
+                                        <div>
+                                            <label class="block font-medium text-slate-600 mb-1">SpO2 (%)</label>
+                                            <input type="number" id="v-spo2-pre" min="0" max="100" step="1" placeholder="98" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white">
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="bg-slate-50/80 border border-slate-200 rounded-xl p-3 space-y-2">
+                                    <p class="font-semibold text-slate-700">ขณะออกกำลังกาย 30 นาที</p>
+                                    <div class="grid grid-cols-3 gap-2">
+                                        <div>
+                                            <label class="block font-medium text-slate-600 mb-1">BP (mmHg)</label>
+                                            <input type="text" id="v-bp-30m" placeholder="138/82" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white">
+                                        </div>
+                                        <div>
+                                            <label class="block font-medium text-slate-600 mb-1">HR (bpm)</label>
+                                            <input type="number" id="v-hr-30m" min="0" max="300" step="1" placeholder="105" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white">
+                                        </div>
+                                        <div>
+                                            <label class="block font-medium text-slate-600 mb-1">SpO2 (%)</label>
+                                            <input type="number" id="v-spo2-30m" min="0" max="100" step="1" placeholder="97" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white">
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="bg-slate-50/80 border border-slate-200 rounded-xl p-3 space-y-2">
+                                    <p class="font-semibold text-slate-700">หลังออกกำลังกาย</p>
+                                    <div class="grid grid-cols-3 gap-2">
+                                        <div>
+                                            <label class="block font-medium text-slate-600 mb-1">BP (mmHg)</label>
+                                            <input type="text" id="v-bp-post" placeholder="122/76" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white">
+                                        </div>
+                                        <div>
+                                            <label class="block font-medium text-slate-600 mb-1">HR (bpm)</label>
+                                            <input type="number" id="v-hr-post" min="0" max="300" step="1" placeholder="76" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white">
+                                        </div>
+                                        <div>
+                                            <label class="block font-medium text-slate-600 mb-1">SpO2 (%)</label>
+                                            <input type="number" id="v-spo2-post" min="0" max="100" step="1" placeholder="98" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white">
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
                             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-                                <div>
-                                    <label class="block font-medium text-slate-600 mb-1">BP ก่อนออกกำลังกาย (mmHg)</label>
-                                    <input type="text" id="v-bp-pre" placeholder="เช่น 126/78" class="w-full px-3 py-1.5 rounded-lg border border-slate-200 bg-white">
-                                </div>
-                                <div>
-                                    <label class="block font-medium text-slate-600 mb-1">BP ขณะออกกำลังกาย 30 นาที (mmHg)</label>
-                                    <input type="text" id="v-bp-30m" placeholder="เช่น 138/82" class="w-full px-3 py-1.5 rounded-lg border border-slate-200 bg-white">
-                                </div>
-                                <div>
-                                    <label class="block font-medium text-slate-600 mb-1">BP หลังออกกำลังกาย (mmHg)</label>
-                                    <input type="text" id="v-bp-post" placeholder="เช่น 122/76" class="w-full px-3 py-1.5 rounded-lg border border-slate-200 bg-white">
-                                </div>
                                 <div>
                                     <label class="block font-medium text-slate-600 mb-1">อุปกรณ์ช่วยเดินหลัก (ในชีวิตประจำวัน)</label>
                                     <input type="text" id="v-device" list="assistive-devices-list" placeholder="เช่น ไม่ใช้, Cane, Walker" class="w-full px-3 py-1.5 rounded-lg border border-slate-200 bg-white">
@@ -2978,7 +2998,7 @@ service cloud.firestore {
             } else if (mode === 'carry') {
                 titleEl.innerHTML = `<i data-lucide="clipboard-plus" class="w-5 h-5 text-teal-600"></i> <span>บันทึกการตรวจร่างกาย &amp; รายรับรอบใหม่ (New Visit)</span>`;
                 banner.className = 'rounded-xl px-3.5 py-2.5 text-xs bg-teal-50 border border-teal-200 text-teal-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2';
-                banner.innerHTML = `<span><i data-lucide="copy-check" class="w-3.5 h-3.5 inline mr-1"></i>ดึงข้อมูลการตรวจล่าสุดจาก <b>วันที่ ${escapeHtml(metaText)}</b> มาให้แล้ว (เว้นว่าง BP และ Note ไว้ให้กรอกใหม่)</span>`;
+                banner.innerHTML = `<span><i data-lucide="copy-check" class="w-3.5 h-3.5 inline mr-1"></i>ดึงข้อมูลการตรวจล่าสุดจาก <b>วันที่ ${escapeHtml(metaText)}</b> มาให้แล้ว (เว้นว่าง BP, HR, SpO2 และ Note ไว้ให้กรอกใหม่)</span>`;
                 banner.classList.remove('hidden');
                 cancelBtn.classList.add('hidden');
                 submitText.textContent = 'บันทึกผลการตรวจ & อัปเดตกราฟ';
@@ -3026,6 +3046,12 @@ service cloud.firestore {
             document.getElementById('v-bp-pre').value = isEditMode ? (v.bpPre || '') : '';
             document.getElementById('v-bp-30m').value = isEditMode ? (v.bp30m || '') : '';
             document.getElementById('v-bp-post').value = isEditMode ? (v.bpPost || '') : '';
+            document.getElementById('v-hr-pre').value = isEditMode ? (v.hrPre ?? '') : '';
+            document.getElementById('v-hr-30m').value = isEditMode ? (v.hr30m ?? '') : '';
+            document.getElementById('v-hr-post').value = isEditMode ? (v.hrPost ?? '') : '';
+            document.getElementById('v-spo2-pre').value = isEditMode ? (v.spo2Pre ?? '') : '';
+            document.getElementById('v-spo2-30m').value = isEditMode ? (v.spo230m ?? '') : '';
+            document.getElementById('v-spo2-post').value = isEditMode ? (v.spo2Post ?? '') : '';
             document.getElementById('v-device').value = v.device || '';
             document.getElementById('v-vision').checked = Boolean(v.visionIssue);
             document.getElementById('v-meds-risk').checked = Boolean(v.medsRisk);
@@ -3133,7 +3159,7 @@ service cloud.firestore {
             const summaryCard = document.getElementById('latest-exam-summary-card');
             const summaryContent = document.getElementById('latest-exam-summary-content');
             const latestExam = [...visits].reverse().find(v =>
-                v.bbs != null || v.frt != null || v.gaitSpeed != null || v.mmt || v.dynamicBal || v.gait || v.device || v.bpPre || v.bp30m || v.bpPost || v.romNote
+                v.bbs != null || v.frt != null || v.gaitSpeed != null || v.mmt || v.dynamicBal || v.gait || v.device || v.bpPre || v.bp30m || v.bpPost || v.hrPre || v.hr30m || v.hrPost || v.spo2Pre || v.spo230m || v.spo2Post || v.romNote
             );
 
             if (latestExam) {
@@ -3148,6 +3174,12 @@ service cloud.firestore {
                 const bpText = (latestExam.bpPre || latestExam.bp30m || latestExam.bpPost)
                     ? `ก่อน ${escapeHtml(latestExam.bpPre || '-')} | 30 น. ${escapeHtml(latestExam.bp30m || '-')} | หลัง ${escapeHtml(latestExam.bpPost || '-')}`
                     : (latestExam.bpSupine || latestExam.bpStand ? `นอน ${escapeHtml(latestExam.bpSupine || '-')} / ยืน ${escapeHtml(latestExam.bpStand || '-')}` : '-');
+                const hrText = (latestExam.hrPre || latestExam.hr30m || latestExam.hrPost)
+                    ? `ก่อน ${escapeHtml(latestExam.hrPre || '-')} | 30 น. ${escapeHtml(latestExam.hr30m || '-')} | หลัง ${escapeHtml(latestExam.hrPost || '-')}`
+                    : '-';
+                const spo2Text = (latestExam.spo2Pre || latestExam.spo230m || latestExam.spo2Post)
+                    ? `ก่อน ${escapeHtml(latestExam.spo2Pre || '-')} | 30 น. ${escapeHtml(latestExam.spo230m || '-')} | หลัง ${escapeHtml(latestExam.spo2Post || '-')}`
+                    : '-';
 
                 summaryContent.innerHTML = `
                     <div class="bg-slate-50 p-3 rounded-xl space-y-1">
@@ -3169,6 +3201,8 @@ service cloud.firestore {
                         <p class="leading-relaxed">${mmtText}</p>
                         <p>ROM &amp; Flexibility: ${romSummary}</p>
                         <p>BP (mmHg): <b>${bpText}</b></p>
+                        <p>HR (bpm): <b>${hrText}</b></p>
+                        <p>SpO2 (%): <b>${spo2Text}</b></p>
                         <p>Sensation: LT ${escapeHtml(latestExam.sensation?.lt || '-')}, PP ${escapeHtml(latestExam.sensation?.pp || '-')}, Prop ${escapeHtml(latestExam.sensation?.prop || '-')}</p>
                     </div>
                 `;
@@ -3251,6 +3285,12 @@ service cloud.firestore {
                 bpPre: document.getElementById('v-bp-pre').value.trim(),
                 bp30m: document.getElementById('v-bp-30m').value.trim(),
                 bpPost: document.getElementById('v-bp-post').value.trim(),
+                hrPre: document.getElementById('v-hr-pre').value.trim(),
+                hr30m: document.getElementById('v-hr-30m').value.trim(),
+                hrPost: document.getElementById('v-hr-post').value.trim(),
+                spo2Pre: document.getElementById('v-spo2-pre').value.trim(),
+                spo230m: document.getElementById('v-spo2-30m').value.trim(),
+                spo2Post: document.getElementById('v-spo2-post').value.trim(),
                 device: document.getElementById('v-device').value.trim(),
                 visionIssue: document.getElementById('v-vision').checked,
                 medsRisk: document.getElementById('v-meds-risk').checked,
@@ -4144,13 +4184,13 @@ service cloud.firestore {
         }
 
         function exportCSV() {
-            let csv = '\uFEFFชื่อ-นามสกุล,อายุ,เพศ,โรคประจำตัว,วันที่ตรวจ,30STS (ครั้ง),TUG (วินาที),TUG Assistive Device,BBS,FRT (ซม.),Gait Speed (m/s),Gait Assistive Device,BP ก่อนออกกำลังกาย,BP 30 นาที,BP หลังออกกำลังกาย,ROM & ความยืดหยุ่น,Pain Score,รายรับ (บาท),หัก ณ ที่จ่าย (บาท),บันทึกการตรวจ\n';
+            let csv = '\uFEFFชื่อ-นามสกุล,อายุ,เพศ,โรคประจำตัว,วันที่ตรวจ,30STS (ครั้ง),TUG (วินาที),TUG Assistive Device,BBS,FRT (ซม.),Gait Speed (m/s),Gait Assistive Device,BP ก่อนออกกำลังกาย,HR ก่อนออกกำลังกาย (bpm),SpO2 ก่อนออกกำลังกาย (%),BP 30 นาที,HR 30 นาที (bpm),SpO2 30 นาที (%),BP หลังออกกำลังกาย,HR หลังออกกำลังกาย (bpm),SpO2 หลังออกกำลังกาย (%),ROM & ความยืดหยุ่น,Pain Score,รายรับ (บาท),หัก ณ ที่จ่าย (บาท),บันทึกการตรวจ\n';
             patients.forEach(p => {
                 if (!p.visits || p.visits.length === 0) {
-                    csv += `${csvCell(p.name)},${p.age ?? ''},${csvCell(p.gender)},${csvCell(p.underlying)},,,,,,,,,,,,,,,,\n`;
+                    csv += `${csvCell(p.name)},${p.age ?? ''},${csvCell(p.gender)},${csvCell(p.underlying)},,,,,,,,,,,,,,,,,,,,,,\n`;
                 } else {
                     p.visits.forEach(v => {
-                        csv += `${csvCell(p.name)},${p.age ?? ''},${csvCell(p.gender)},${csvCell(p.underlying)},${csvCell(v.date)},${v.sts30 ?? ''},${v.tug ?? ''},${csvCell(v.tugDevice)},${v.bbs ?? ''},${v.frt ?? ''},${v.gaitSpeed ?? ''},${csvCell(v.gaitDevice)},${csvCell(v.bpPre)},${csvCell(v.bp30m)},${csvCell(v.bpPost)},${csvCell(v.romNote)},${v.pain ?? ''},${v.fee ?? 0},${v.wht ?? 0},${csvCell(v.note)}\n`;
+                        csv += `${csvCell(p.name)},${p.age ?? ''},${csvCell(p.gender)},${csvCell(p.underlying)},${csvCell(v.date)},${v.sts30 ?? ''},${v.tug ?? ''},${csvCell(v.tugDevice)},${v.bbs ?? ''},${v.frt ?? ''},${v.gaitSpeed ?? ''},${csvCell(v.gaitDevice)},${csvCell(v.bpPre)},${csvCell(v.hrPre)},${csvCell(v.spo2Pre)},${csvCell(v.bp30m)},${csvCell(v.hr30m)},${csvCell(v.spo230m)},${csvCell(v.bpPost)},${csvCell(v.hrPost)},${csvCell(v.spo2Post)},${csvCell(v.romNote)},${v.pain ?? ''},${v.fee ?? 0},${v.wht ?? 0},${csvCell(v.note)}\n`;
                     });
                 }
             });

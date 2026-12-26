@@ -263,7 +263,7 @@
             <div class="flex items-center justify-between gap-3">
                 <div>
                     <h2 id="patient-form-title" class="text-2xl font-bold text-slate-800">เพิ่มคนไข้ใหม่</h2>
-                    <p class="text-sm text-slate-500">กรอกข้อมูลทั่วไป โรคประจำตัว และประวัติทางการแพทย์</p>
+                    <p class="text-sm text-slate-500">กรอกข้อมูลล่วงหน้าก่อนไปเยี่ยมจริงได้ (บังคับกรอกเฉพาะชื่อ-นามสกุล)</p>
                 </div>
                 <button type="button" onclick="navigate('dashboard')" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 text-sm font-medium transition-colors">
                     <i data-lucide="arrow-left" class="w-4 h-4"></i> กลับ
@@ -279,12 +279,12 @@
                         <input type="text" id="p-name" required placeholder="เช่น นายสมศักดิ์ พัฒนา" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15 outline-none text-sm">
                     </div>
                     <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1.5">อายุ (ปี) <span class="text-rose-500">*</span></label>
-                        <input type="number" id="p-age" required min="0" max="130" placeholder="เช่น 72" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-blue-500 outline-none text-sm">
+                        <label class="block text-xs font-semibold text-slate-700 mb-1.5">อายุ (ปี)</label>
+                        <input type="number" id="p-age" min="0" max="130" placeholder="เช่น 72 (เว้นว่างได้)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-blue-500 outline-none text-sm">
                     </div>
                     <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1.5">เพศ <span class="text-rose-500">*</span></label>
-                        <select id="p-gender" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white focus:border-blue-500 outline-none text-sm">
+                        <label class="block text-xs font-semibold text-slate-700 mb-1.5">เพศ</label>
+                        <select id="p-gender" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white focus:border-blue-500 outline-none text-sm">
                             <option value="ชาย">ชาย</option>
                             <option value="หญิง">หญิง</option>
                             <option value="อื่นๆ">อื่นๆ</option>
@@ -295,7 +295,7 @@
                         <input type="tel" id="p-phone" placeholder="เช่น 081-234-5678" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-blue-500 outline-none text-sm">
                     </div>
                     <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1.5">วันที่เข้าเยี่ยมครั้งแรก</label>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1.5">วันนัดเยี่ยมครั้งแรก <span class="text-slate-400 font-normal">(ถ้ามี)</span></label>
                         <input type="date" id="p-first-date" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-blue-500 outline-none text-sm">
                     </div>
                     <div class="sm:col-span-2">
@@ -3154,7 +3154,7 @@ service cloud.firestore {
                 if (!document.getElementById('p-id').value) {
                     document.getElementById('patient-form-title').textContent = 'เพิ่มคนไข้ใหม่';
                     document.getElementById('patient-form').reset();
-                    document.getElementById('p-first-date').value = todayISO();
+                    document.getElementById('p-first-date').value = '';
                 }
             } else if (view === 'detail') {
                 document.getElementById('view-detail').classList.remove('hidden');
@@ -3219,7 +3219,12 @@ service cloud.firestore {
             const completed = {};
             const scheduled = {};
             patients.forEach(p => {
-                (p.visits || []).forEach(v => {
+                const vList = p.visits || [];
+                if (vList.length === 0 && p.firstDate) {
+                    if (!scheduled[p.firstDate]) scheduled[p.firstDate] = [];
+                    scheduled[p.firstDate].push({ patient: p, visit: { date: p.firstDate, isFirstVisit: true } });
+                }
+                vList.forEach(v => {
                     if (v.date) {
                         if (!completed[v.date]) completed[v.date] = [];
                         completed[v.date].push({ patient: p, visit: v });
@@ -3436,15 +3441,21 @@ service cloud.firestore {
             today.setHours(0, 0, 0, 0);
             const items = [];
             patients.forEach(p => {
-                if (!p.visits || p.visits.length === 0) return;
-                const sorted = [...p.visits].sort((a, b) => new Date(b.date) - new Date(a.date));
-                const latestWithNext = sorted.find(v => v.nextVisitDate);
-                if (!latestWithNext || !latestWithNext.nextVisitDate) return;
-                const nd = new Date(latestWithNext.nextVisitDate + 'T00:00:00');
+                const vList = p.visits || [];
+                let nextDate = '';
+                if (vList.length === 0) {
+                    if (p.firstDate) nextDate = p.firstDate;
+                } else {
+                    const sorted = [...vList].sort((a, b) => new Date(b.date) - new Date(a.date));
+                    const latestWithNext = sorted.find(v => v.nextVisitDate);
+                    if (latestWithNext && latestWithNext.nextVisitDate) nextDate = latestWithNext.nextVisitDate;
+                }
+                if (!nextDate) return;
+                const nd = new Date(nextDate + 'T00:00:00');
                 if (isNaN(nd.getTime())) return;
                 const diffDays = Math.round((nd - today) / 86400000);
                 if (diffDays <= 7) {
-                    items.push({ patient: p, nextDate: latestWithNext.nextVisitDate, diffDays });
+                    items.push({ patient: p, nextDate, diffDays });
                 }
             });
             items.sort((a, b) => a.diffDays - b.diffDays);
@@ -3572,8 +3583,9 @@ service cloud.firestore {
                                     <div class="flex items-center gap-2 flex-wrap">
                                         <h3 class="text-sm font-semibold text-slate-800 truncate">${escapeHtml(p.name)}</h3>
                                         ${caseTypeBadgeHtml(p.caseType)}
+                                        ${visits.length === 0 ? `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium bg-amber-50 text-amber-700 border border-amber-200/80">รอเยี่ยมครั้งแรก</span>` : ''}
                                     </div>
-                                    <p class="text-xs text-slate-500 mt-0.5">${escapeHtml(p.gender)} • ${escapeHtml(p.age)} ปี • เยี่ยม ${visits.length} ครั้ง</p>
+                                    <p class="text-xs text-slate-500 mt-0.5">${escapeHtml(p.gender || '-')} • ${p.age !== null && p.age !== undefined && p.age !== '' ? escapeHtml(p.age) + ' ปี' : 'ไม่ระบุอายุ'} • ${visits.length === 0 ? (p.firstDate ? `นัด ${formatDateTH(p.firstDate)}` : 'ยังไม่นัดวันเยี่ยม') : `เยี่ยม ${visits.length} ครั้ง`}</p>
                                     <p class="text-xs text-slate-600 mt-1 truncate">${escapeHtml(p.underlying || 'ไม่ระบุโรคประจำตัว')}</p>
                                 </div>
                             </div>
@@ -3830,12 +3842,13 @@ service cloud.firestore {
         function savePatient(e) {
             e.preventDefault();
             const existingId = document.getElementById('p-id').value;
+            const rawAge = document.getElementById('p-age').value.trim();
             const payload = {
                 name: document.getElementById('p-name').value.trim(),
-                age: parseInt(document.getElementById('p-age').value, 10) || 0,
+                age: rawAge !== '' ? (parseInt(rawAge, 10) || 0) : null,
                 gender: document.getElementById('p-gender').value,
                 phone: document.getElementById('p-phone').value.trim(),
-                firstDate: document.getElementById('p-first-date').value || todayISO(),
+                firstDate: document.getElementById('p-first-date').value || '',
                 address: document.getElementById('p-address').value.trim(),
                 caseType: normalizeCaseType(document.getElementById('p-case-type').value),
                 underlying: document.getElementById('p-underlying').value.trim(),
@@ -3884,7 +3897,7 @@ service cloud.firestore {
             document.getElementById('p-age').value = p.age ?? '';
             document.getElementById('p-gender').value = p.gender || 'ชาย';
             document.getElementById('p-phone').value = p.phone || '';
-            document.getElementById('p-first-date').value = p.firstDate || todayISO();
+            document.getElementById('p-first-date').value = p.firstDate || '';
             document.getElementById('p-address').value = p.address || '';
             document.getElementById('p-case-type').value = normalizeCaseType(p.caseType);
             document.getElementById('p-underlying').value = p.underlying || '';
@@ -4238,7 +4251,12 @@ service cloud.firestore {
             }
 
             document.getElementById('detail-name').textContent = p.name || '-';
-            document.getElementById('detail-meta').textContent = `${CASE_TYPES[normalizeCaseType(p.caseType)].label} • ${p.gender || '-'} • อายุ ${p.age ?? '-'} ปี • ${(p.visits || []).length} ครั้งที่เข้าเยี่ยม`;
+            const vCount = (p.visits || []).length;
+            const ageText = (p.age !== null && p.age !== undefined && p.age !== '') ? `อายุ ${p.age} ปี` : 'ไม่ระบุอายุ';
+            const visitText = vCount === 0
+                ? (p.firstDate ? `รอเยี่ยมครั้งแรก (${formatDateTH(p.firstDate)})` : 'รอเยี่ยมครั้งแรก')
+                : `${vCount} ครั้งที่เข้าเยี่ยม`;
+            document.getElementById('detail-meta').textContent = `${CASE_TYPES[normalizeCaseType(p.caseType)].label} • ${p.gender || '-'} • ${ageText} • ${visitText}`;
             document.getElementById('detail-underlying').textContent = p.underlying || 'ไม่ระบุโรคประจำตัว';
             document.getElementById('detail-phone').textContent = p.phone || '-';
             document.getElementById('detail-address').textContent = p.address || '-';

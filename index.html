@@ -1254,25 +1254,26 @@
             <div id="cal-month-stats" class="grid grid-cols-3 gap-3"></div>
 
             <!-- Calendar Grid Card -->
-            <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden">
-                <div class="grid grid-cols-7 bg-slate-50 border-b border-slate-200 text-center text-[11px] font-semibold text-slate-500 py-2.5">
-                    <div class="text-rose-500">อา.</div>
+            <div class="bg-white rounded-2xl border border-blue-200 shadow-sm overflow-hidden">
+                <div class="grid grid-cols-7 bg-blue-600 text-center text-xs font-semibold text-white py-3">
+                    <div class="text-rose-200">อา.</div>
                     <div>จ.</div>
                     <div>อ.</div>
                     <div>พ.</div>
                     <div>พฤ.</div>
                     <div>ศ.</div>
-                    <div class="text-blue-600">ส.</div>
+                    <div class="text-sky-200">ส.</div>
                 </div>
-                <div id="cal-grid" class="grid grid-cols-7 divide-x divide-y divide-slate-100"></div>
-                <div class="px-4 py-2.5 bg-slate-50/60 border-t border-slate-100 flex flex-wrap items-center gap-4 text-[11px] text-slate-500">
-                    <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-emerald-500 inline-block"></span> เยี่ยมแล้ว</span>
-                    <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-blue-500 inline-block"></span> นัดครั้งถัดไป</span>
+                <div id="cal-grid" class="grid grid-cols-7 divide-x divide-y divide-slate-200"></div>
+                <div class="px-4 py-2.5 bg-blue-50/70 border-t border-blue-100 flex flex-wrap items-center gap-4 text-xs font-medium text-slate-600">
+                    <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald-600 inline-block"></span> เยี่ยมแล้ว</span>
+                    <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-blue-600 inline-block"></span> นัดครั้งถัดไป</span>
+                    <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full ring-2 ring-blue-500 bg-blue-100 inline-block"></span> วันที่เลือก</span>
                 </div>
             </div>
 
             <!-- Selected Day Detail Panel -->
-            <div id="cal-day-detail" class="bg-white rounded-2xl border border-slate-200 p-5 space-y-3"></div>
+            <div id="cal-day-detail" class="bg-white rounded-2xl border border-blue-200 shadow-sm p-5 space-y-3"></div>
         </section>
 
         <!-- VIEW 5: INCOME & TAX CALCULATOR -->
@@ -3258,17 +3259,17 @@ service cloud.firestore {
             });
 
             stats.innerHTML = `
-                <div class="bg-white p-3.5 rounded-2xl border border-slate-200">
-                    <p class="text-[11px] text-slate-500 font-medium">เยี่ยมแล้ว</p>
-                    <p class="text-xl font-bold text-emerald-600 mt-0.5">${monthDoneCount} <span class="text-xs font-normal text-slate-500">ครั้ง</span></p>
+                <div class="bg-emerald-50/80 p-3.5 rounded-2xl border border-emerald-200">
+                    <p class="text-[11px] text-emerald-700 font-semibold">เยี่ยมแล้ว</p>
+                    <p class="text-xl font-bold text-emerald-700 mt-0.5">${monthDoneCount} <span class="text-xs font-normal text-emerald-600">ครั้ง</span></p>
                 </div>
-                <div class="bg-white p-3.5 rounded-2xl border border-slate-200">
-                    <p class="text-[11px] text-slate-500 font-medium">นัดหมายเดือนนี้</p>
-                    <p class="text-xl font-bold text-blue-600 mt-0.5">${monthSchedCount} <span class="text-xs font-normal text-slate-500">นัด</span></p>
+                <div class="bg-blue-50/80 p-3.5 rounded-2xl border border-blue-200">
+                    <p class="text-[11px] text-blue-700 font-semibold">นัดหมายเดือนนี้</p>
+                    <p class="text-xl font-bold text-blue-700 mt-0.5">${monthSchedCount} <span class="text-xs font-normal text-blue-600">นัด</span></p>
                 </div>
-                <div class="bg-white p-3.5 rounded-2xl border border-slate-200">
-                    <p class="text-[11px] text-slate-500 font-medium">รายรับเดือนนี้</p>
-                    <p class="text-xl font-bold text-slate-800 mt-0.5">${formatMoney(monthIncome)} <span class="text-xs font-normal text-slate-500">฿</span></p>
+                <div class="bg-amber-50/80 p-3.5 rounded-2xl border border-amber-200">
+                    <p class="text-[11px] text-amber-700 font-semibold">รายรับเดือนนี้</p>
+                    <p class="text-xl font-bold text-amber-700 mt-0.5">${formatMoney(monthIncome)} <span class="text-xs font-normal text-amber-600">฿</span></p>
                 </div>
             `;
 
@@ -3278,7 +3279,7 @@ service cloud.firestore {
             const cells = [];
 
             for (let i = 0; i < firstDay; i++) {
-                cells.push(`<div class="min-h-[58px] md:min-h-[92px] bg-slate-50/50"></div>`);
+                cells.push(`<div class="min-h-[58px] md:min-h-[92px] bg-slate-50"></div>`);
             }
 
             for (let d = 1; d <= daysInMonth; d++) {
@@ -3289,30 +3290,38 @@ service cloud.firestore {
                 const isSelected = dateStr === calSelectedDate;
 
                 const numCls = isToday
-                    ? 'bg-blue-600 text-white'
+                    ? 'bg-blue-600 text-white shadow-sm'
                     : isSelected
-                        ? 'bg-blue-100 text-blue-800'
+                        ? 'bg-blue-600/15 text-blue-800'
                         : 'text-slate-700';
 
+                const cellBg = isSelected
+                    ? 'bg-blue-100/70 ring-2 ring-inset ring-blue-500'
+                    : isToday
+                        ? 'bg-blue-50/80'
+                        : (doneList.length || schedList.length)
+                            ? 'bg-slate-50/50'
+                            : 'bg-white';
+
                 const desktopItems = [
-                    ...doneList.slice(0, 2).map(it => `<div class="truncate px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 text-[10px] font-medium">${escapeHtml(it.patient.name)}</div>`),
-                    ...schedList.slice(0, 2).map(it => `<div class="truncate px-1.5 py-0.5 rounded bg-blue-50 text-blue-700 text-[10px] font-medium">นัด: ${escapeHtml(it.patient.name)}</div>`)
+                    ...doneList.slice(0, 2).map(it => `<div class="truncate px-1.5 py-0.5 rounded-md bg-emerald-600 text-white text-[10px] font-medium shadow-xs">${escapeHtml(it.patient.name)}</div>`),
+                    ...schedList.slice(0, 2).map(it => `<div class="truncate px-1.5 py-0.5 rounded-md bg-blue-600 text-white text-[10px] font-medium shadow-xs">นัด: ${escapeHtml(it.patient.name)}</div>`)
                 ];
                 const extraCount = (doneList.length + schedList.length) - desktopItems.length;
                 if (extraCount > 0) {
-                    desktopItems.push(`<div class="text-[10px] text-slate-400 px-1">+${extraCount}</div>`);
+                    desktopItems.push(`<div class="text-[10px] font-semibold text-slate-500 px-1">+${extraCount} รายการ</div>`);
                 }
 
                 const mobileDots = [
-                    doneList.length ? `<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>` : '',
-                    schedList.length ? `<span class="w-1.5 h-1.5 rounded-full bg-blue-500"></span>` : ''
+                    doneList.length ? `<span class="w-2 h-2 rounded-full bg-emerald-600"></span>` : '',
+                    schedList.length ? `<span class="w-2 h-2 rounded-full bg-blue-600"></span>` : ''
                 ].join('');
 
                 cells.push(`
-                    <button type="button" onclick="selectCalendarDate('${dateStr}')" class="min-h-[58px] md:min-h-[92px] p-1.5 text-left flex flex-col gap-1 transition-colors hover:bg-blue-50/40 ${isSelected ? 'bg-blue-50/60 ring-1 ring-inset ring-blue-300' : 'bg-white'}">
-                        <span class="inline-flex items-center justify-center w-6 h-6 rounded-full text-xs font-semibold ${numCls}">${d}</span>
-                        <div class="hidden md:flex flex-col gap-0.5 w-full min-w-0">${desktopItems.join('')}</div>
-                        <div class="flex md:hidden items-center justify-center gap-1 mt-auto pb-0.5">${mobileDots}</div>
+                    <button type="button" onclick="selectCalendarDate('${dateStr}')" class="min-h-[58px] md:min-h-[92px] p-1.5 text-left flex flex-col gap-1 transition-colors hover:bg-blue-50 ${cellBg}">
+                        <span class="inline-flex items-center justify-center w-6 h-6 rounded-full text-xs font-bold ${numCls}">${d}</span>
+                        <div class="hidden md:flex flex-col gap-1 w-full min-w-0">${desktopItems.join('')}</div>
+                        <div class="flex md:hidden items-center justify-center gap-1.5 mt-auto pb-0.5">${mobileDots}</div>
                     </button>
                 `);
             }
@@ -3320,7 +3329,7 @@ service cloud.firestore {
             const totalCells = firstDay + daysInMonth;
             const rem = totalCells % 7 === 0 ? 0 : 7 - (totalCells % 7);
             for (let i = 0; i < rem; i++) {
-                cells.push(`<div class="min-h-[58px] md:min-h-[92px] bg-slate-50/50"></div>`);
+                cells.push(`<div class="min-h-[58px] md:min-h-[92px] bg-slate-50"></div>`);
             }
 
             grid.innerHTML = cells.join('');
@@ -3343,32 +3352,32 @@ service cloud.firestore {
             const rows = [];
             schedList.forEach(it => {
                 rows.push(`
-                    <button type="button" onclick="openPatientDetail('${escapeHtml(it.patient.id)}')" class="w-full text-left flex items-center justify-between gap-3 p-3 rounded-xl border border-blue-100 bg-blue-50/40 hover:border-blue-300 transition-colors">
+                    <button type="button" onclick="openPatientDetail('${escapeHtml(it.patient.id)}')" class="w-full text-left flex items-center justify-between gap-3 p-3 rounded-xl border border-blue-200 border-l-4 border-l-blue-600 bg-blue-50/70 hover:bg-blue-100/60 transition-colors">
                         <div class="min-w-0">
                             <div class="flex items-center gap-2 flex-wrap">
                                 <span class="text-sm font-semibold text-slate-800 truncate">${escapeHtml(it.patient.name)}</span>
                                 ${caseTypeBadgeHtml(it.patient.caseType)}
-                                <span class="text-[10px] font-medium px-2 py-0.5 rounded-full bg-blue-100 text-blue-700">นัดหมาย</span>
+                                <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-blue-600 text-white">นัดหมาย</span>
                             </div>
-                            <p class="text-xs text-slate-500 truncate mt-0.5">${escapeHtml(it.patient.address || it.patient.underlying || 'กดดูรายละเอียดคนไข้')}</p>
+                            <p class="text-xs text-slate-600 truncate mt-0.5">${escapeHtml(it.patient.address || it.patient.underlying || 'กดดูรายละเอียดคนไข้')}</p>
                         </div>
-                        <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400 shrink-0"></i>
+                        <i data-lucide="chevron-right" class="w-4 h-4 text-blue-500 shrink-0"></i>
                     </button>
                 `);
             });
             doneList.forEach(it => {
                 const fee = Number(it.visit.fee) || 0;
                 rows.push(`
-                    <button type="button" onclick="openPatientDetail('${escapeHtml(it.patient.id)}')" class="w-full text-left flex items-center justify-between gap-3 p-3 rounded-xl border border-slate-200 bg-white hover:border-blue-300 transition-colors">
+                    <button type="button" onclick="openPatientDetail('${escapeHtml(it.patient.id)}')" class="w-full text-left flex items-center justify-between gap-3 p-3 rounded-xl border border-emerald-200 border-l-4 border-l-emerald-500 bg-emerald-50/50 hover:bg-emerald-100/50 transition-colors">
                         <div class="min-w-0">
                             <div class="flex items-center gap-2 flex-wrap">
                                 <span class="text-sm font-semibold text-slate-800 truncate">${escapeHtml(it.patient.name)}</span>
                                 ${caseTypeBadgeHtml(it.patient.caseType)}
-                                <span class="text-[10px] font-medium px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700">เยี่ยมแล้ว</span>
+                                <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-600 text-white">เยี่ยมแล้ว</span>
                             </div>
-                            <p class="text-xs text-slate-500 truncate mt-0.5">${fee > 0 ? `รายรับ ${formatMoney(fee)} บาท • ` : ''}${escapeHtml(it.visit.note || it.patient.underlying || 'กดดูรายละเอียดคนไข้')}</p>
+                            <p class="text-xs text-slate-600 truncate mt-0.5">${fee > 0 ? `รายรับ ${formatMoney(fee)} บาท • ` : ''}${escapeHtml(it.visit.note || it.patient.underlying || 'กดดูรายละเอียดคนไข้')}</p>
                         </div>
-                        <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400 shrink-0"></i>
+                        <i data-lucide="chevron-right" class="w-4 h-4 text-emerald-500 shrink-0"></i>
                     </button>
                 `);
             });

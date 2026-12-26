@@ -229,7 +229,13 @@
                     <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
                     <input id="search-input" type="text" oninput="renderPatientList()" placeholder="ค้นหาชื่อคนไข้, โรคประจำตัว, เบอร์โทร หรือที่อยู่..." class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15 outline-none text-sm transition-all">
                 </div>
-                <div class="flex items-center gap-2">
+                <div class="flex flex-wrap sm:flex-nowrap items-center gap-2">
+                    <select id="filter-case-type" onchange="renderPatientList()" class="flex-1 sm:flex-none px-3 py-2.5 rounded-xl border border-slate-200 bg-white text-sm text-slate-700 outline-none focus:border-blue-500">
+                        <option value="all">ทุกประเภทเคส</option>
+                        <option value="neuro">Neuro</option>
+                        <option value="ortho">Ortho</option>
+                        <option value="sport">Sport Rehab</option>
+                    </select>
                     <select id="filter-risk" onchange="renderPatientList()" class="flex-1 sm:flex-none px-3 py-2.5 rounded-xl border border-slate-200 bg-white text-sm text-slate-700 outline-none focus:border-blue-500">
                         <option value="all">ทุกกลุ่มความเสี่ยง</option>
                         <option value="high">เสี่ยงหกล้ม (TUG &gt; 12s)</option>
@@ -462,6 +468,41 @@
                         <option value="AFO / อุปกรณ์พยุงข้อเท้า">
                         <option value="Wheelchair">
                     </datalist>
+
+                    <!-- Built-in Clinical Timer Gadget (30STS / TUG / Gait Speed 4m) -->
+                    <details id="timer-gadget" class="group border border-slate-200 rounded-xl bg-slate-50/60 open:bg-white transition-colors">
+                        <summary class="flex items-center justify-between px-4 py-2.5 cursor-pointer text-xs font-medium text-slate-700 select-none">
+                            <span class="flex items-center gap-2">
+                                <i data-lucide="timer" class="w-4 h-4 text-blue-600"></i> นาฬิกาจับเวลาในฟอร์ม (30STS / TUG / Gait Speed)
+                            </span>
+                            <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400 group-open:rotate-180 transition-transform"></i>
+                        </summary>
+                        <div class="px-4 pb-3.5 pt-2.5 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <div class="space-y-2">
+                                <div class="flex flex-wrap gap-1.5 text-[11px]">
+                                    <button type="button" data-timer-mode="30sts" onclick="setTimerMode('30sts')" class="timer-mode-btn px-2.5 py-1 rounded-lg font-medium bg-blue-600 text-white transition-colors">30STS (30s)</button>
+                                    <button type="button" data-timer-mode="tug" onclick="setTimerMode('tug')" class="timer-mode-btn px-2.5 py-1 rounded-lg font-medium bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 transition-colors">TUG</button>
+                                    <button type="button" data-timer-mode="gait" onclick="setTimerMode('gait')" class="timer-mode-btn px-2.5 py-1 rounded-lg font-medium bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 transition-colors">Gait Speed 4m</button>
+                                </div>
+                                <div class="flex items-baseline gap-2">
+                                    <span id="timer-display" class="font-mono tabular-nums text-3xl font-semibold text-slate-800 tracking-tight">30.0</span>
+                                    <span class="text-xs text-slate-400">วินาที</span>
+                                    <span id="timer-status-hint" class="text-[11px] text-slate-500">นับถอยหลัง 30 วินาที</span>
+                                </div>
+                            </div>
+                            <div class="flex flex-wrap gap-2 text-xs">
+                                <button type="button" id="timer-toggle-btn" onclick="toggleTimer()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-medium transition-colors">
+                                    <i data-lucide="play" class="w-3.5 h-3.5"></i> เริ่ม
+                                </button>
+                                <button type="button" onclick="resetTimer()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-slate-600 font-medium transition-colors">
+                                    <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> รีเซ็ต
+                                </button>
+                                <button type="button" id="timer-apply-btn" onclick="applyTimerValue()" class="hidden inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-blue-50 hover:bg-blue-100 border border-blue-200 text-blue-700 font-medium transition-colors">
+                                    <i data-lucide="check" class="w-3.5 h-3.5"></i> นำค่าลงช่อง
+                                </button>
+                            </div>
+                        </div>
+                    </details>
 
                     <!-- Core Metrics -->
                     <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
@@ -870,8 +911,16 @@
                         </div>
                     </details>
 
-                    <div>
-                        <label class="block text-xs font-medium text-slate-600 mb-1">บันทึกการตรวจ / การรักษา / คำแนะนำ (Treatment Note)</label>
+                    <div class="space-y-2">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5">
+                            <label class="block text-xs font-medium text-slate-600">บันทึกการตรวจ / การรักษา / คำแนะนำ (Treatment Note)</label>
+                            <div class="flex flex-wrap gap-1.5 text-[11px]">
+                                <button type="button" onclick="appendQuickNote('ตอบสนองดี ไม่มีอาการวิงเวียนหรือเหนื่อยผิดปกติ')" class="px-2 py-0.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-blue-50 hover:border-blue-200 text-slate-600 hover:text-blue-700 transition-colors">+ ตอบสนองดี</button>
+                                <button type="button" onclick="appendQuickNote('แนะนำ Home exercise program และทบทวนท่าทางปลอดภัย')" class="px-2 py-0.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-blue-50 hover:border-blue-200 text-slate-600 hover:text-blue-700 transition-colors">+ แนะนำ HEP</button>
+                                <button type="button" onclick="appendQuickNote('แผนครั้งถัดไป: ปรับเพิ่มความหนัก/จำนวนครั้งตามความทนทาน')" class="px-2 py-0.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-blue-50 hover:border-blue-200 text-slate-600 hover:text-blue-700 transition-colors">+ เพิ่มความหนัก</button>
+                                <button type="button" onclick="appendQuickNote('เฝ้าระวังความเสี่ยงหกล้ม แนะนำผู้ดูแลช่วยพยุงช่วงยืน/เดิน')" class="px-2 py-0.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-blue-50 hover:border-blue-200 text-slate-600 hover:text-blue-700 transition-colors">+ เฝ้าระวังล้ม</button>
+                            </div>
+                        </div>
                         <textarea id="v-note" rows="3" placeholder="สรุปการตอบสนองของคนไข้ การรักษาที่ให้ในวันนี้ และแผนติดตามครั้งถัดไป..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-blue-500 outline-none text-sm"></textarea>
                     </div>
                     <div class="flex flex-col-reverse sm:flex-row justify-end gap-2">
@@ -2997,12 +3046,15 @@ service cloud.firestore {
 
         function clearFilters() {
             document.getElementById('search-input').value = '';
+            const ctFilter = document.getElementById('filter-case-type');
+            if (ctFilter) ctFilter.value = 'all';
             document.getElementById('filter-risk').value = 'all';
             renderPatientList();
         }
 
         function renderPatientList() {
             const q = (document.getElementById('search-input').value || '').trim().toLowerCase();
+            const caseTypeFilter = document.getElementById('filter-case-type')?.value || 'all';
             const riskFilter = document.getElementById('filter-risk').value || 'all';
             const grid = document.getElementById('patients-grid');
 
@@ -3036,6 +3088,7 @@ service cloud.firestore {
             }
 
             const filtered = patients.filter(p => {
+                if (caseTypeFilter !== 'all' && normalizeCaseType(p.caseType) !== caseTypeFilter) return false;
                 const hay = [p.name, p.underlying, p.phone, p.address, p.presentHx].join(' ').toLowerCase();
                 if (q && !hay.includes(q)) return false;
 
@@ -3295,6 +3348,137 @@ service cloud.firestore {
                     navigate('dashboard');
                 }
             });
+        }
+
+        // --- Built-in Clinical Timer Gadget & Quick Notes ---
+        let timerMode = '30sts';
+        let timerRunning = false;
+        let timerIntervalId = null;
+        let timerStartMs = 0;
+        let timerElapsedMs = 0;
+
+        function playTimerBeep() {
+            try {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                if (!AudioCtx) return;
+                const ctx = new AudioCtx();
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.value = 660;
+                gain.gain.value = 0.08;
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start();
+                setTimeout(() => { osc.stop(); ctx.close(); }, 300);
+            } catch (_) {}
+        }
+
+        function updateTimerUI() {
+            const display = document.getElementById('timer-display');
+            const hint = document.getElementById('timer-status-hint');
+            const toggleBtn = document.getElementById('timer-toggle-btn');
+            const applyBtn = document.getElementById('timer-apply-btn');
+            if (!display || !toggleBtn || !applyBtn) return;
+
+            if (timerMode === '30sts') {
+                const remain = Math.max(0, 30 - timerElapsedMs / 1000);
+                display.textContent = remain.toFixed(1);
+                if (hint) hint.textContent = remain === 0 ? 'ครบ 30 วินาทีแล้ว!' : 'นับถอยหลัง 30 วินาที';
+                applyBtn.classList.add('hidden');
+            } else {
+                const sec = timerElapsedMs / 1000;
+                display.textContent = sec.toFixed(1);
+                if (hint) hint.textContent = timerMode === 'tug' ? 'จับเวลา TUG' : 'จับเวลาเดิน 4 เมตร';
+                applyBtn.classList.toggle('hidden', sec <= 0 || timerRunning);
+            }
+
+            toggleBtn.innerHTML = timerRunning
+                ? `<i data-lucide="pause" class="w-3.5 h-3.5"></i> หยุด`
+                : `<i data-lucide="play" class="w-3.5 h-3.5"></i> ${timerElapsedMs > 0 ? 'ต่อ' : 'เริ่ม'}`;
+            safeCreateIcons();
+        }
+
+        function setTimerMode(mode) {
+            timerMode = mode;
+            resetTimer();
+            document.querySelectorAll('.timer-mode-btn').forEach(btn => {
+                const active = btn.getAttribute('data-timer-mode') === mode;
+                btn.classList.toggle('bg-blue-600', active);
+                btn.classList.toggle('text-white', active);
+                btn.classList.toggle('bg-white', !active);
+                btn.classList.toggle('border', !active);
+                btn.classList.toggle('border-slate-200', !active);
+                btn.classList.toggle('text-slate-600', !active);
+            });
+            updateTimerUI();
+        }
+
+        function toggleTimer() {
+            if (timerRunning) {
+                clearInterval(timerIntervalId);
+                timerIntervalId = null;
+                timerElapsedMs += Date.now() - timerStartMs;
+                timerRunning = false;
+                updateTimerUI();
+                return;
+            }
+            if (timerMode === '30sts' && timerElapsedMs >= 30000) timerElapsedMs = 0;
+            timerStartMs = Date.now();
+            timerRunning = true;
+            timerIntervalId = setInterval(() => {
+                const total = timerElapsedMs + (Date.now() - timerStartMs);
+                if (timerMode === '30sts' && total >= 30000) {
+                    clearInterval(timerIntervalId);
+                    timerIntervalId = null;
+                    timerElapsedMs = 30000;
+                    timerRunning = false;
+                    playTimerBeep();
+                    showToast('ครบ 30 วินาทีแล้ว กรอกจำนวนครั้งลงช่อง 30STS ได้เลย');
+                    const stsInput = document.getElementById('v-30sts');
+                    if (stsInput) stsInput.focus();
+                    updateTimerUI();
+                    return;
+                }
+                const display = document.getElementById('timer-display');
+                if (display) {
+                    const shown = timerMode === '30sts' ? Math.max(0, 30 - total / 1000) : total / 1000;
+                    display.textContent = shown.toFixed(1);
+                }
+            }, 100);
+            updateTimerUI();
+        }
+
+        function resetTimer() {
+            if (timerIntervalId) {
+                clearInterval(timerIntervalId);
+                timerIntervalId = null;
+            }
+            timerRunning = false;
+            timerElapsedMs = 0;
+            updateTimerUI();
+        }
+
+        function applyTimerValue() {
+            const val = (timerElapsedMs / 1000).toFixed(1);
+            if (timerMode === 'tug') {
+                const el = document.getElementById('v-tug');
+                if (el) { el.value = val; updateLiveInterpretations(); }
+                showToast(`นำค่า TUG ${val} วินาที ลงช่องเรียบร้อย`);
+            } else if (timerMode === 'gait') {
+                const el = document.getElementById('v-gait-time');
+                if (el) { el.value = val; calcGaitSpeed(); }
+                showToast(`นำค่า Gait Speed 4m ${val} วินาที ลงช่องเรียบร้อย`);
+            }
+        }
+
+        function appendQuickNote(text) {
+            const noteEl = document.getElementById('v-note');
+            if (!noteEl) return;
+            const current = noteEl.value.trim();
+            if (current.includes(text)) return;
+            noteEl.value = current ? `${current}\n- ${text}` : `- ${text}`;
+            noteEl.focus();
         }
 
         // --- Patient Detail & Examination ---

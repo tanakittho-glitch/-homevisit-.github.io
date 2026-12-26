@@ -169,6 +169,9 @@
             <button id="nav-add-patient" type="button" onclick="openNewPatientForm()" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 transition-colors">
                 <i data-lucide="user-plus" class="w-4 h-4"></i> เพิ่มคนไข้ใหม่
             </button>
+            <button id="nav-calendar" type="button" onclick="navigate('calendar')" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 transition-colors">
+                <i data-lucide="calendar" class="w-4 h-4"></i> ปฏิทินเยี่ยมบ้าน
+            </button>
             <button id="nav-income" type="button" onclick="navigate('income')" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 transition-colors">
                 <i data-lucide="wallet" class="w-4 h-4"></i> รายรับ &amp; ภาษี
             </button>
@@ -1222,6 +1225,54 @@
                     </table>
                 </div>
             </div>
+        </section>
+
+        <!-- VIEW 4.5: MONTHLY VISIT CALENDAR -->
+        <section id="view-calendar" class="hidden space-y-5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                    <h2 class="text-2xl font-bold text-slate-800">ปฏิทินคิวเยี่ยมบ้าน</h2>
+                    <p class="text-sm text-slate-500">ดูประวัติที่เยี่ยมแล้วและวันนัดครั้งถัดไปแบบรายเดือน</p>
+                </div>
+                <div class="flex items-center gap-2 no-print">
+                    <button type="button" onclick="goToTodayCalendar()" class="px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-medium transition-colors">
+                        วันนี้
+                    </button>
+                    <div class="inline-flex items-center rounded-xl border border-slate-200 bg-white overflow-hidden">
+                        <button type="button" onclick="changeCalendarMonth(-1)" class="p-2 text-slate-600 hover:bg-slate-50 transition-colors" aria-label="เดือนก่อนหน้า">
+                            <i data-lucide="chevron-left" class="w-4 h-4"></i>
+                        </button>
+                        <span id="cal-month-label" class="px-3 text-sm font-semibold text-slate-800 min-w-[130px] text-center whitespace-nowrap">-</span>
+                        <button type="button" onclick="changeCalendarMonth(1)" class="p-2 text-slate-600 hover:bg-slate-50 transition-colors" aria-label="เดือนถัดไป">
+                            <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Month Summary Strip -->
+            <div id="cal-month-stats" class="grid grid-cols-3 gap-3"></div>
+
+            <!-- Calendar Grid Card -->
+            <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden">
+                <div class="grid grid-cols-7 bg-slate-50 border-b border-slate-200 text-center text-[11px] font-semibold text-slate-500 py-2.5">
+                    <div class="text-rose-500">อา.</div>
+                    <div>จ.</div>
+                    <div>อ.</div>
+                    <div>พ.</div>
+                    <div>พฤ.</div>
+                    <div>ศ.</div>
+                    <div class="text-blue-600">ส.</div>
+                </div>
+                <div id="cal-grid" class="grid grid-cols-7 divide-x divide-y divide-slate-100"></div>
+                <div class="px-4 py-2.5 bg-slate-50/60 border-t border-slate-100 flex flex-wrap items-center gap-4 text-[11px] text-slate-500">
+                    <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-emerald-500 inline-block"></span> เยี่ยมแล้ว</span>
+                    <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-blue-500 inline-block"></span> นัดครั้งถัดไป</span>
+                </div>
+            </div>
+
+            <!-- Selected Day Detail Panel -->
+            <div id="cal-day-detail" class="bg-white rounded-2xl border border-slate-200 p-5 space-y-3"></div>
         </section>
 
         <!-- VIEW 5: INCOME & TAX CALCULATOR -->
@@ -3080,7 +3131,7 @@ service cloud.firestore {
         function navigate(view) {
             toggleSidebar(false);
 
-            const viewIds = ['view-dashboard', 'view-add-patient', 'view-detail', 'view-treatment', 'view-income'];
+            const viewIds = ['view-dashboard', 'view-add-patient', 'view-detail', 'view-treatment', 'view-calendar', 'view-income'];
             viewIds.forEach(id => document.getElementById(id).classList.add('hidden'));
 
             document.querySelectorAll('.nav-btn').forEach(btn => {
@@ -3110,6 +3161,14 @@ service cloud.firestore {
             } else if (view === 'treatment') {
                 document.getElementById('view-treatment').classList.remove('hidden');
                 renderTreatmentView();
+            } else if (view === 'calendar') {
+                document.getElementById('view-calendar').classList.remove('hidden');
+                const btn = document.getElementById('nav-calendar');
+                if (btn) {
+                    btn.classList.add('bg-blue-50', 'text-blue-700');
+                    btn.classList.remove('text-slate-600');
+                }
+                renderCalendarView();
             } else if (view === 'income') {
                 document.getElementById('view-income').classList.remove('hidden');
                 const btn = document.getElementById('nav-income');
@@ -3122,6 +3181,202 @@ service cloud.firestore {
 
             safeCreateIcons();
             window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // --- Monthly Visit Calendar View ---
+        const CAL_MONTH_NAMES_TH = ['มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน', 'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'];
+        let calYear = new Date().getFullYear();
+        let calMonth = new Date().getMonth();
+        let calSelectedDate = todayISO();
+
+        function calDateKey(y, m, d) {
+            return `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+        }
+
+        function changeCalendarMonth(delta) {
+            calMonth += delta;
+            if (calMonth < 0) { calMonth = 11; calYear -= 1; }
+            else if (calMonth > 11) { calMonth = 0; calYear += 1; }
+            calSelectedDate = calDateKey(calYear, calMonth, 1);
+            renderCalendarView();
+        }
+
+        function goToTodayCalendar() {
+            const now = new Date();
+            calYear = now.getFullYear();
+            calMonth = now.getMonth();
+            calSelectedDate = todayISO();
+            renderCalendarView();
+        }
+
+        function selectCalendarDate(dateStr) {
+            calSelectedDate = dateStr;
+            renderCalendarView();
+        }
+
+        function collectCalendarEvents() {
+            const completed = {};
+            const scheduled = {};
+            patients.forEach(p => {
+                (p.visits || []).forEach(v => {
+                    if (v.date) {
+                        if (!completed[v.date]) completed[v.date] = [];
+                        completed[v.date].push({ patient: p, visit: v });
+                    }
+                    if (v.nextVisitDate) {
+                        if (!scheduled[v.nextVisitDate]) scheduled[v.nextVisitDate] = [];
+                        scheduled[v.nextVisitDate].push({ patient: p, visit: v });
+                    }
+                });
+            });
+            return { completed, scheduled };
+        }
+
+        function renderCalendarView() {
+            const label = document.getElementById('cal-month-label');
+            const stats = document.getElementById('cal-month-stats');
+            const grid = document.getElementById('cal-grid');
+            if (!label || !stats || !grid) return;
+
+            label.textContent = `${CAL_MONTH_NAMES_TH[calMonth]} ${calYear + 543}`;
+
+            const { completed, scheduled } = collectCalendarEvents();
+            const monthPrefix = `${calYear}-${String(calMonth + 1).padStart(2, '0')}-`;
+
+            let monthDoneCount = 0;
+            let monthSchedCount = 0;
+            let monthIncome = 0;
+
+            Object.entries(completed).forEach(([d, arr]) => {
+                if (d.startsWith(monthPrefix)) {
+                    monthDoneCount += arr.length;
+                    arr.forEach(it => { monthIncome += Number(it.visit.fee) || 0; });
+                }
+            });
+            Object.entries(scheduled).forEach(([d, arr]) => {
+                if (d.startsWith(monthPrefix)) monthSchedCount += arr.length;
+            });
+
+            stats.innerHTML = `
+                <div class="bg-white p-3.5 rounded-2xl border border-slate-200">
+                    <p class="text-[11px] text-slate-500 font-medium">เยี่ยมแล้ว</p>
+                    <p class="text-xl font-bold text-emerald-600 mt-0.5">${monthDoneCount} <span class="text-xs font-normal text-slate-500">ครั้ง</span></p>
+                </div>
+                <div class="bg-white p-3.5 rounded-2xl border border-slate-200">
+                    <p class="text-[11px] text-slate-500 font-medium">นัดหมายเดือนนี้</p>
+                    <p class="text-xl font-bold text-blue-600 mt-0.5">${monthSchedCount} <span class="text-xs font-normal text-slate-500">นัด</span></p>
+                </div>
+                <div class="bg-white p-3.5 rounded-2xl border border-slate-200">
+                    <p class="text-[11px] text-slate-500 font-medium">รายรับเดือนนี้</p>
+                    <p class="text-xl font-bold text-slate-800 mt-0.5">${formatMoney(monthIncome)} <span class="text-xs font-normal text-slate-500">฿</span></p>
+                </div>
+            `;
+
+            const firstDay = new Date(calYear, calMonth, 1).getDay();
+            const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+            const todayStr = todayISO();
+            const cells = [];
+
+            for (let i = 0; i < firstDay; i++) {
+                cells.push(`<div class="min-h-[58px] md:min-h-[92px] bg-slate-50/50"></div>`);
+            }
+
+            for (let d = 1; d <= daysInMonth; d++) {
+                const dateStr = calDateKey(calYear, calMonth, d);
+                const doneList = completed[dateStr] || [];
+                const schedList = scheduled[dateStr] || [];
+                const isToday = dateStr === todayStr;
+                const isSelected = dateStr === calSelectedDate;
+
+                const numCls = isToday
+                    ? 'bg-blue-600 text-white'
+                    : isSelected
+                        ? 'bg-blue-100 text-blue-800'
+                        : 'text-slate-700';
+
+                const desktopItems = [
+                    ...doneList.slice(0, 2).map(it => `<div class="truncate px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 text-[10px] font-medium">${escapeHtml(it.patient.name)}</div>`),
+                    ...schedList.slice(0, 2).map(it => `<div class="truncate px-1.5 py-0.5 rounded bg-blue-50 text-blue-700 text-[10px] font-medium">นัด: ${escapeHtml(it.patient.name)}</div>`)
+                ];
+                const extraCount = (doneList.length + schedList.length) - desktopItems.length;
+                if (extraCount > 0) {
+                    desktopItems.push(`<div class="text-[10px] text-slate-400 px-1">+${extraCount}</div>`);
+                }
+
+                const mobileDots = [
+                    doneList.length ? `<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>` : '',
+                    schedList.length ? `<span class="w-1.5 h-1.5 rounded-full bg-blue-500"></span>` : ''
+                ].join('');
+
+                cells.push(`
+                    <button type="button" onclick="selectCalendarDate('${dateStr}')" class="min-h-[58px] md:min-h-[92px] p-1.5 text-left flex flex-col gap-1 transition-colors hover:bg-blue-50/40 ${isSelected ? 'bg-blue-50/60 ring-1 ring-inset ring-blue-300' : 'bg-white'}">
+                        <span class="inline-flex items-center justify-center w-6 h-6 rounded-full text-xs font-semibold ${numCls}">${d}</span>
+                        <div class="hidden md:flex flex-col gap-0.5 w-full min-w-0">${desktopItems.join('')}</div>
+                        <div class="flex md:hidden items-center justify-center gap-1 mt-auto pb-0.5">${mobileDots}</div>
+                    </button>
+                `);
+            }
+
+            const totalCells = firstDay + daysInMonth;
+            const rem = totalCells % 7 === 0 ? 0 : 7 - (totalCells % 7);
+            for (let i = 0; i < rem; i++) {
+                cells.push(`<div class="min-h-[58px] md:min-h-[92px] bg-slate-50/50"></div>`);
+            }
+
+            grid.innerHTML = cells.join('');
+            renderCalendarDayDetail(completed[calSelectedDate] || [], scheduled[calSelectedDate] || []);
+            safeCreateIcons();
+        }
+
+        function renderCalendarDayDetail(doneList, schedList) {
+            const box = document.getElementById('cal-day-detail');
+            if (!box) return;
+            const title = `รายการวันที่ ${formatDateTH(calSelectedDate)}`;
+            if (doneList.length === 0 && schedList.length === 0) {
+                box.innerHTML = `
+                    <h3 class="text-sm font-semibold text-slate-800">${title}</h3>
+                    <p class="text-xs text-slate-400">ไม่มีประวัติการเยี่ยมหรือนัดหมายในวันนี้</p>
+                `;
+                return;
+            }
+
+            const rows = [];
+            schedList.forEach(it => {
+                rows.push(`
+                    <button type="button" onclick="openPatientDetail('${escapeHtml(it.patient.id)}')" class="w-full text-left flex items-center justify-between gap-3 p-3 rounded-xl border border-blue-100 bg-blue-50/40 hover:border-blue-300 transition-colors">
+                        <div class="min-w-0">
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <span class="text-sm font-semibold text-slate-800 truncate">${escapeHtml(it.patient.name)}</span>
+                                ${caseTypeBadgeHtml(it.patient.caseType)}
+                                <span class="text-[10px] font-medium px-2 py-0.5 rounded-full bg-blue-100 text-blue-700">นัดหมาย</span>
+                            </div>
+                            <p class="text-xs text-slate-500 truncate mt-0.5">${escapeHtml(it.patient.address || it.patient.underlying || 'กดดูรายละเอียดคนไข้')}</p>
+                        </div>
+                        <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400 shrink-0"></i>
+                    </button>
+                `);
+            });
+            doneList.forEach(it => {
+                const fee = Number(it.visit.fee) || 0;
+                rows.push(`
+                    <button type="button" onclick="openPatientDetail('${escapeHtml(it.patient.id)}')" class="w-full text-left flex items-center justify-between gap-3 p-3 rounded-xl border border-slate-200 bg-white hover:border-blue-300 transition-colors">
+                        <div class="min-w-0">
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <span class="text-sm font-semibold text-slate-800 truncate">${escapeHtml(it.patient.name)}</span>
+                                ${caseTypeBadgeHtml(it.patient.caseType)}
+                                <span class="text-[10px] font-medium px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700">เยี่ยมแล้ว</span>
+                            </div>
+                            <p class="text-xs text-slate-500 truncate mt-0.5">${fee > 0 ? `รายรับ ${formatMoney(fee)} บาท • ` : ''}${escapeHtml(it.visit.note || it.patient.underlying || 'กดดูรายละเอียดคนไข้')}</p>
+                        </div>
+                        <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400 shrink-0"></i>
+                    </button>
+                `);
+            });
+
+            box.innerHTML = `
+                <h3 class="text-sm font-semibold text-slate-800">${title}</h3>
+                <div class="space-y-2">${rows.join('')}</div>
+            `;
         }
 
         // --- Dashboard & Patient List ---

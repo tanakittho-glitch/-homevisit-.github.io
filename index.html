@@ -223,6 +223,9 @@
             <!-- Stats Grid -->
             <div id="dashboard-stats" class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4"></div>
 
+            <!-- Upcoming / Due Visits Strip (auto-hidden when empty) -->
+            <div id="upcoming-visits-card" class="hidden no-print bg-white rounded-2xl border border-slate-200 p-4 space-y-2.5"></div>
+
             <!-- Search & Filter Bar -->
             <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-3.5 sm:p-4 flex flex-col sm:flex-row gap-3 items-stretch sm:items-center">
                 <div class="relative flex-1">
@@ -682,6 +685,112 @@
                         </div>
                     </details>
 
+                    <!-- Interactive Body Map (Pain / Numbness) -->
+                    <details id="bodymap-panel" class="group border border-slate-200 rounded-xl bg-slate-50/40 open:bg-white transition-colors text-xs">
+                        <summary class="flex items-center justify-between px-4 py-3 cursor-pointer text-sm font-medium text-slate-700 select-none">
+                            <span class="flex items-center gap-2">
+                                <i data-lucide="scan-line" class="w-4 h-4 text-blue-600"></i> แผนภาพจุดปวด / ชา (Body Map)
+                                <span id="bm-count-badge" class="hidden text-[10px] font-medium px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-100">0 จุด</span>
+                            </span>
+                            <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400 group-open:rotate-180 transition-transform"></i>
+                        </summary>
+                        <div class="px-4 pb-4 pt-3 border-t border-slate-100 space-y-3">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <div class="flex gap-1.5">
+                                    <button type="button" data-bm-mode="pain" onclick="setBodyMapMode('pain')" class="bm-mode-btn px-3 py-1 rounded-lg font-medium bg-rose-600 text-white transition-colors">จุดปวด (Pain)</button>
+                                    <button type="button" data-bm-mode="numb" onclick="setBodyMapMode('numb')" class="bm-mode-btn px-3 py-1 rounded-lg font-medium bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 transition-colors">จุดชา/เสียว (Numb)</button>
+                                </div>
+                                <button type="button" onclick="clearBodyMap()" class="px-2.5 py-1 rounded-lg border border-slate-200 text-slate-500 hover:bg-slate-50 text-[11px] transition-colors">ล้างจุดทั้งหมด</button>
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-3 max-w-md mx-auto">
+                                <!-- Anterior (Front) -->
+                                <div class="flex flex-col items-center bg-slate-50/70 rounded-xl border border-slate-200/80 p-2">
+                                    <span class="text-[11px] font-medium text-slate-500 mb-1">ด้านหน้า (Front)</span>
+                                    <svg viewBox="0 0 120 260" class="w-full max-w-[140px] h-auto select-none" aria-label="แผนภาพร่างกายด้านหน้า">
+                                        <!-- Silhouette -->
+                                        <g fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.5">
+                                            <circle cx="60" cy="24" r="14"/>
+                                            <rect x="54" y="38" width="12" height="9" rx="3"/>
+                                            <path d="M36 52 Q60 44 84 52 L88 118 Q60 124 32 118 Z"/>
+                                            <path d="M36 52 L22 96 L18 134 L27 136 L34 99 L40 68 Z"/>
+                                            <path d="M84 52 L98 96 L102 134 L93 136 L86 99 L80 68 Z"/>
+                                            <path d="M33 118 L40 190 L43 242 L53 242 L56 190 L58 130 L62 130 L64 190 L67 242 L77 242 L80 190 L87 118 Z"/>
+                                        </g>
+                                        <!-- Hotspots (Front) -->
+                                        <g class="bm-hotspots" cursor="pointer">
+                                            <circle data-bm-zone="ศีรษะ/คอหน้า" cx="60" cy="36" r="8" fill="#ffffff" fill-opacity="0.7" stroke="#94a3b8" stroke-width="1"/>
+                                            <circle data-bm-zone="ไหล่ขวา (หน้า)" cx="37" cy="56" r="8" fill="#ffffff" fill-opacity="0.7" stroke="#94a3b8" stroke-width="1"/>
+                                            <circle data-bm-zone="ไหล่ซ้าย (หน้า)" cx="83" cy="56" r="8" fill="#ffffff" fill-opacity="0.7" stroke="#94a3b8" stroke-width="1"/>
+                                            <circle data-bm-zone="อก/ลำตัวหน้า" cx="60" cy="82" r="10" fill="#ffffff" fill-opacity="0.7" stroke="#94a3b8" stroke-width="1"/>
+                                            <circle data-bm-zone="ศอก/แขนขวา" cx="27" cy="95" r="7" fill="#ffffff" fill-opacity="0.7" stroke="#94a3b8" stroke-width="1"/>
+                                            <circle data-bm-zone="ศอก/แขนซ้าย" cx="93" cy="95" r="7" fill="#ffffff" fill-opacity="0.7" stroke="#94a3b8" stroke-width="1"/>
+                                            <circle data-bm-zone="มือ/ข้อมือขวา" cx="21" cy="130" r="7" fill="#ffffff" fill-opacity="0.7" stroke="#94a3b8" stroke-width="1"/>
+                                            <circle data-bm-zone="มือ/ข้อมือซ้าย" cx="99" cy="130" r="7" fill="#ffffff" fill-opacity="0.7" stroke="#94a3b8" stroke-width="1"/>
+                                            <circle data-bm-zone="สะโพกขวา (หน้า)" cx="44" cy="122" r="8" fill="#ffffff" fill-opacity="0.7" stroke="#94a3b8" stroke-width="1"/>
+                                            <circle data-bm-zone="สะโพกซ้าย (หน้า)" cx="76" cy="122" r="8" fill="#ffffff" fill-opacity="0.7" stroke="#94a3b8" stroke-width="1"/>
+                                            <circle data-bm-zone="ต้นขาหน้าขวา" cx="46" cy="152" r="8" fill="#ffffff" fill-opacity="0.7" stroke="#94a3b8" stroke-width="1"/>
+                                            <circle data-bm-zone="ต้นขาหน้าซ้าย" cx="74" cy="152" r="8" fill="#ffffff" fill-opacity="0.7" stroke="#94a3b8" stroke-width="1"/>
+                                            <circle data-bm-zone="เข่าขวา" cx="47" cy="182" r="8" fill="#ffffff" fill-opacity="0.7" stroke="#94a3b8" stroke-width="1"/>
+                                            <circle data-bm-zone="เข่าซ้าย" cx="73" cy="182" r="8" fill="#ffffff" fill-opacity="0.7" stroke="#94a3b8" stroke-width="1"/>
+                                            <circle data-bm-zone="หน้าแข้งขวา" cx="47" cy="210" r="7" fill="#ffffff" fill-opacity="0.7" stroke="#94a3b8" stroke-width="1"/>
+                                            <circle data-bm-zone="หน้าแข้งซ้าย" cx="73" cy="210" r="7" fill="#ffffff" fill-opacity="0.7" stroke="#94a3b8" stroke-width="1"/>
+                                            <circle data-bm-zone="ข้อเท้า/เท้าขวา" cx="47" cy="238" r="7" fill="#ffffff" fill-opacity="0.7" stroke="#94a3b8" stroke-width="1"/>
+                                            <circle data-bm-zone="ข้อเท้า/เท้าซ้าย" cx="73" cy="238" r="7" fill="#ffffff" fill-opacity="0.7" stroke="#94a3b8" stroke-width="1"/>
+                                        </g>
+                                    </svg>
+                                </div>
+                                <!-- Posterior (Back) -->
+                                <div class="flex flex-col items-center bg-slate-50/70 rounded-xl border border-slate-200/80 p-2">
+                                    <span class="text-[11px] font-medium text-slate-500 mb-1">ด้านหลัง (Back)</span>
+                                    <svg viewBox="0 0 120 260" class="w-full max-w-[140px] h-auto select-none" aria-label="แผนภาพร่างกายด้านหลัง">
+                                        <!-- Silhouette -->
+                                        <g fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.5">
+                                            <circle cx="60" cy="24" r="14"/>
+                                            <rect x="54" y="38" width="12" height="9" rx="3"/>
+                                            <path d="M36 52 Q60 44 84 52 L88 118 Q60 124 32 118 Z"/>
+                                            <path d="M36 52 L22 96 L18 134 L27 136 L34 99 L40 68 Z"/>
+                                            <path d="M84 52 L98 96 L102 134 L93 136 L86 99 L80 68 Z"/>
+                                            <path d="M33 118 L40 190 L43 242 L53 242 L56 190 L58 130 L62 130 L64 190 L67 242 L77 242 L80 190 L87 118 Z"/>
+                                        </g>
+                                        <!-- Hotspots (Back) -->
+                                        <g class="bm-hotspots" cursor="pointer">
+                                            <circle data-bm-zone="ท้ายทอย/คอหลัง" cx="60" cy="36" r="8" fill="#ffffff" fill-opacity="0.7" stroke="#94a3b8" stroke-width="1"/>
+                                            <circle data-bm-zone="บ่า/สะบักซ้าย" cx="39" cy="60" r="8" fill="#ffffff" fill-opacity="0.7" stroke="#94a3b8" stroke-width="1"/>
+                                            <circle data-bm-zone="บ่า/สะบักขวา" cx="81" cy="60" r="8" fill="#ffffff" fill-opacity="0.7" stroke="#94a3b8" stroke-width="1"/>
+                                            <circle data-bm-zone="หลังบน" cx="60" cy="76" r="9" fill="#ffffff" fill-opacity="0.7" stroke="#94a3b8" stroke-width="1"/>
+                                            <circle data-bm-zone="หลังล่าง/เอว" cx="60" cy="104" r="10" fill="#ffffff" fill-opacity="0.7" stroke="#94a3b8" stroke-width="1"/>
+                                            <circle data-bm-zone="สะโพก/ก้นซ้าย" cx="44" cy="126" r="8" fill="#ffffff" fill-opacity="0.7" stroke="#94a3b8" stroke-width="1"/>
+                                            <circle data-bm-zone="สะโพก/ก้นขวา" cx="76" cy="126" r="8" fill="#ffffff" fill-opacity="0.7" stroke="#94a3b8" stroke-width="1"/>
+                                            <circle data-bm-zone="ต้นขาหลังซ้าย" cx="46" cy="154" r="8" fill="#ffffff" fill-opacity="0.7" stroke="#94a3b8" stroke-width="1"/>
+                                            <circle data-bm-zone="ต้นขาหลังขวา" cx="74" cy="154" r="8" fill="#ffffff" fill-opacity="0.7" stroke="#94a3b8" stroke-width="1"/>
+                                            <circle data-bm-zone="ข้อพับเข่าซ้าย" cx="47" cy="182" r="8" fill="#ffffff" fill-opacity="0.7" stroke="#94a3b8" stroke-width="1"/>
+                                            <circle data-bm-zone="ข้อพับเข่าขวา" cx="73" cy="182" r="8" fill="#ffffff" fill-opacity="0.7" stroke="#94a3b8" stroke-width="1"/>
+                                            <circle data-bm-zone="น่องซ้าย" cx="47" cy="210" r="7" fill="#ffffff" fill-opacity="0.7" stroke="#94a3b8" stroke-width="1"/>
+                                            <circle data-bm-zone="น่องขวา" cx="73" cy="210" r="7" fill="#ffffff" fill-opacity="0.7" stroke="#94a3b8" stroke-width="1"/>
+                                            <circle data-bm-zone="ส้นเท้า/เอ็นร้อยหวายซ้าย" cx="47" cy="238" r="7" fill="#ffffff" fill-opacity="0.7" stroke="#94a3b8" stroke-width="1"/>
+                                            <circle data-bm-zone="ส้นเท้า/เอ็นร้อยหวายขวา" cx="73" cy="238" r="7" fill="#ffffff" fill-opacity="0.7" stroke="#94a3b8" stroke-width="1"/>
+                                        </g>
+                                    </svg>
+                                </div>
+                            </div>
+
+                            <div id="bm-selected-summary" class="text-[11px] text-slate-500 text-center">แตะที่จุดบนแผนภาพเพื่อบันทึกตำแหน่งที่ปวดหรือชา</div>
+                        </div>
+                    </details>
+
+                    <!-- Collapsible Neuro / Balance / MMT Group (auto-collapsed for Ortho & Sport Rehab) -->
+                    <details id="neuro-balance-wrapper" open class="group border border-slate-200/80 rounded-xl bg-white">
+                        <summary class="flex items-center justify-between px-4 py-2.5 cursor-pointer text-xs font-medium text-slate-600 select-none hover:bg-slate-50/70 rounded-xl">
+                            <span class="flex items-center gap-2">
+                                <i data-lucide="list-checks" class="w-4 h-4 text-slate-400"></i>
+                                แบบประเมินการทรงตัว &amp; MMT (หมวด 1–3)
+                                <span id="nb-wrapper-hint" class="hidden text-[10px] px-2 py-0.5 rounded-full bg-slate-100 text-slate-500">พับไว้สำหรับ Ortho/Sport</span>
+                            </span>
+                            <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400 group-open:rotate-180 transition-transform"></i>
+                        </summary>
+                        <div class="p-3 pt-1 space-y-3">
+
                     <!-- Accordion 1: Additional Balance Assessments (Gait Speed 4m & Fall History) -->
                     <details class="group border border-slate-200 rounded-xl bg-slate-50/50 open:bg-white transition-colors">
                         <summary class="flex items-center justify-between px-4 py-3 cursor-pointer text-sm font-semibold text-slate-700 select-none">
@@ -783,6 +892,9 @@
                             </table>
                         </div>
                     </details>
+
+                        </div>
+                    </details><!-- /neuro-balance-wrapper -->
 
                     <!-- Accordion 4: Vitals (BP), ROM, Sensation, Posture/Gait -->
                     <details class="group border border-slate-200 rounded-xl bg-slate-50/50 open:bg-white transition-colors">
@@ -923,13 +1035,21 @@
                         </div>
                         <textarea id="v-note" rows="3" placeholder="สรุปการตอบสนองของคนไข้ การรักษาที่ให้ในวันนี้ และแผนติดตามครั้งถัดไป..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-blue-500 outline-none text-sm"></textarea>
                     </div>
-                    <div class="flex flex-col-reverse sm:flex-row justify-end gap-2">
-                        <button id="v-cancel-edit-btn" type="button" onclick="cancelEditVisit()" class="hidden w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-sm font-medium transition-colors">
-                            <i data-lucide="x" class="w-4 h-4"></i> ยกเลิกการแก้ไข
-                        </button>
-                        <button id="v-submit-btn" type="submit" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold shadow-sm transition-colors">
-                            <i data-lucide="save" class="w-4 h-4"></i> <span id="v-submit-text">บันทึกผลการตรวจ &amp; อัปเดตกราฟ</span>
-                        </button>
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
+                        <div class="flex items-center gap-2.5">
+                            <label for="v-next-date" class="text-xs font-medium text-slate-600 whitespace-nowrap flex items-center gap-1.5">
+                                <i data-lucide="calendar-clock" class="w-3.5 h-3.5 text-blue-600"></i> นัดครั้งถัดไป
+                            </label>
+                            <input type="date" id="v-next-date" class="px-3 py-2 rounded-xl border border-slate-200 focus:border-blue-500 outline-none text-xs bg-white">
+                        </div>
+                        <div class="flex flex-col-reverse sm:flex-row justify-end gap-2">
+                            <button id="v-cancel-edit-btn" type="button" onclick="cancelEditVisit()" class="hidden w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-sm font-medium transition-colors">
+                                <i data-lucide="x" class="w-4 h-4"></i> ยกเลิกการแก้ไข
+                            </button>
+                            <button id="v-submit-btn" type="submit" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold shadow-sm transition-colors">
+                                <i data-lucide="save" class="w-4 h-4"></i> <span id="v-submit-text">บันทึกผลการตรวจ &amp; อัปเดตกราฟ</span>
+                            </button>
+                        </div>
                     </div>
                 </form>
             </div>
@@ -3040,8 +3160,68 @@ service cloud.firestore {
                 </div>
             `;
 
+            renderUpcomingVisits();
             renderPatientList();
             safeCreateIcons();
+        }
+
+        function renderUpcomingVisits() {
+            const card = document.getElementById('upcoming-visits-card');
+            if (!card) return;
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            const items = [];
+            patients.forEach(p => {
+                if (!p.visits || p.visits.length === 0) return;
+                const sorted = [...p.visits].sort((a, b) => new Date(b.date) - new Date(a.date));
+                const latestWithNext = sorted.find(v => v.nextVisitDate);
+                if (!latestWithNext || !latestWithNext.nextVisitDate) return;
+                const nd = new Date(latestWithNext.nextVisitDate + 'T00:00:00');
+                if (isNaN(nd.getTime())) return;
+                const diffDays = Math.round((nd - today) / 86400000);
+                if (diffDays <= 7) {
+                    items.push({ patient: p, nextDate: latestWithNext.nextVisitDate, diffDays });
+                }
+            });
+            items.sort((a, b) => a.diffDays - b.diffDays);
+
+            if (items.length === 0) {
+                card.classList.add('hidden');
+                card.innerHTML = '';
+                return;
+            }
+
+            card.classList.remove('hidden');
+            card.innerHTML = `
+                <div class="flex items-center justify-between gap-2">
+                    <p class="text-xs font-semibold text-slate-700 flex items-center gap-1.5">
+                        <i data-lucide="calendar-clock" class="w-4 h-4 text-blue-600"></i>
+                        นัดเยี่ยมใกล้ถึง (${items.length} ราย)
+                    </p>
+                    <span class="text-[11px] text-slate-400">วันนี้ / 7 วันข้างหน้า</span>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                    ${items.map(it => {
+                        const badgeText = it.diffDays < 0
+                            ? `เลยนัด ${Math.abs(it.diffDays)} วัน`
+                            : it.diffDays === 0
+                                ? 'วันนี้'
+                                : `อีก ${it.diffDays} วัน`;
+                        const badgeCls = it.diffDays < 0
+                            ? 'bg-rose-50 text-rose-700 border-rose-200'
+                            : it.diffDays === 0
+                                ? 'bg-blue-50 text-blue-700 border-blue-200'
+                                : 'bg-slate-50 text-slate-600 border-slate-200';
+                        return `
+                            <button type="button" onclick="openPatientDetail('${escapeHtml(it.patient.id)}')" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border ${badgeCls} hover:border-blue-300 text-xs transition-colors">
+                                <span class="font-medium text-slate-800">${escapeHtml(it.patient.name)}</span>
+                                <span class="text-[10px] font-semibold">${badgeText}</span>
+                                <span class="text-[10px] text-slate-400">(${formatDateTH(it.nextDate)})</span>
+                            </button>
+                        `;
+                    }).join('')}
+                </div>
+            `;
         }
 
         function clearFilters() {
@@ -3197,6 +3377,124 @@ service cloud.firestore {
                 const isDefault = t === getCurrentPatientCaseType();
                 badge.textContent = CASE_TYPES[t].label + (isDefault ? ' (ประเภทเคสหลัก)' : '');
             }
+            applyNeuroBalanceCollapse(t);
+        }
+
+        function applyNeuroBalanceCollapse(caseType) {
+            const wrapper = document.getElementById('neuro-balance-wrapper');
+            const hint = document.getElementById('nb-wrapper-hint');
+            if (!wrapper) return;
+            const isNeuro = normalizeCaseType(caseType) === 'neuro';
+            wrapper.open = isNeuro;
+            if (hint) hint.classList.toggle('hidden', isNeuro);
+        }
+
+        // --- Interactive Body Map (Pain / Numbness) ---
+        let bodyMapMode = 'pain';
+        let bodyMapState = { pain: [], numb: [] };
+
+        function initBodyMap() {
+            document.querySelectorAll('[data-bm-zone]').forEach(el => {
+                if (el.dataset.bmBound) return;
+                el.dataset.bmBound = '1';
+                el.addEventListener('click', () => toggleBodyMapZone(el.getAttribute('data-bm-zone')));
+            });
+            renderBodyMap();
+        }
+
+        function setBodyMapMode(mode) {
+            bodyMapMode = mode === 'numb' ? 'numb' : 'pain';
+            document.querySelectorAll('.bm-mode-btn').forEach(btn => {
+                const m = btn.getAttribute('data-bm-mode');
+                const active = m === bodyMapMode;
+                btn.classList.toggle('bg-rose-600', active && m === 'pain');
+                btn.classList.toggle('bg-blue-600', active && m === 'numb');
+                btn.classList.toggle('text-white', active);
+                btn.classList.toggle('bg-white', !active);
+                btn.classList.toggle('border', !active);
+                btn.classList.toggle('border-slate-200', !active);
+                btn.classList.toggle('text-slate-600', !active);
+            });
+        }
+
+        function toggleBodyMapZone(zone) {
+            if (!zone) return;
+            const list = bodyMapState[bodyMapMode];
+            const idx = list.indexOf(zone);
+            if (idx !== -1) list.splice(idx, 1);
+            else list.push(zone);
+            renderBodyMap();
+        }
+
+        function clearBodyMap() {
+            bodyMapState = { pain: [], numb: [] };
+            renderBodyMap();
+        }
+
+        function collectBodyMap() {
+            if (!bodyMapState.pain.length && !bodyMapState.numb.length) return null;
+            return { pain: [...bodyMapState.pain], numb: [...bodyMapState.numb] };
+        }
+
+        function fillBodyMap(bm) {
+            bodyMapState = {
+                pain: Array.isArray(bm?.pain) ? [...bm.pain] : [],
+                numb: Array.isArray(bm?.numb) ? [...bm.numb] : []
+            };
+            renderBodyMap();
+        }
+
+        function renderBodyMap() {
+            const painSet = new Set(bodyMapState.pain);
+            const numbSet = new Set(bodyMapState.numb);
+            document.querySelectorAll('[data-bm-zone]').forEach(el => {
+                const z = el.getAttribute('data-bm-zone');
+                const hasPain = painSet.has(z);
+                const hasNumb = numbSet.has(z);
+                if (hasPain && hasNumb) {
+                    el.setAttribute('fill', '#7c3aed');
+                    el.setAttribute('fill-opacity', '0.85');
+                    el.setAttribute('stroke', '#5b21b6');
+                } else if (hasPain) {
+                    el.setAttribute('fill', '#e11d48');
+                    el.setAttribute('fill-opacity', '0.82');
+                    el.setAttribute('stroke', '#be123c');
+                } else if (hasNumb) {
+                    el.setAttribute('fill', '#2563eb');
+                    el.setAttribute('fill-opacity', '0.82');
+                    el.setAttribute('stroke', '#1d4ed8');
+                } else {
+                    el.setAttribute('fill', '#ffffff');
+                    el.setAttribute('fill-opacity', '0.7');
+                    el.setAttribute('stroke', '#94a3b8');
+                }
+            });
+
+            const total = bodyMapState.pain.length + bodyMapState.numb.length;
+            const badge = document.getElementById('bm-count-badge');
+            if (badge) {
+                badge.textContent = `${total} จุด`;
+                badge.classList.toggle('hidden', total === 0);
+            }
+            const summary = document.getElementById('bm-selected-summary');
+            if (summary) {
+                if (total === 0) {
+                    summary.innerHTML = 'แตะที่จุดบนแผนภาพเพื่อบันทึกตำแหน่งที่ปวดหรือชา';
+                } else {
+                    const parts = [];
+                    if (bodyMapState.pain.length) parts.push(`<span class="text-rose-600 font-medium">ปวด:</span> ${escapeHtml(bodyMapState.pain.join(', '))}`);
+                    if (bodyMapState.numb.length) parts.push(`<span class="text-blue-600 font-medium">ชา:</span> ${escapeHtml(bodyMapState.numb.join(', '))}`);
+                    summary.innerHTML = parts.join(' &nbsp;•&nbsp; ');
+                }
+            }
+        }
+
+        function bodyMapSummaryHtml(bm) {
+            if (!bm || (!bm.pain?.length && !bm.numb?.length)) return '';
+            const parts = [];
+            if (bm.pain?.length) parts.push(`<span class="text-rose-600 font-medium">ปวด:</span> ${escapeHtml(bm.pain.join(', '))}`);
+            if (bm.numb?.length) parts.push(`<span class="text-blue-600 font-medium">ชา:</span> ${escapeHtml(bm.numb.join(', '))}`);
+            return parts.join(' • ');
         }
 
         function collectSpecialtyData() {
@@ -3545,6 +3843,9 @@ service cloud.firestore {
             if (!v) {
                 document.getElementById('v-edit-id').value = '';
                 document.getElementById('v-date').value = todayISO();
+                const nd = document.getElementById('v-next-date');
+                if (nd) nd.value = '';
+                fillBodyMap(null);
                 fillSpecialtyData(null);
                 switchSpecialtyTab(getCurrentPatientCaseType());
                 updateLiveInterpretations();
@@ -3617,6 +3918,9 @@ service cloud.firestore {
                 if (rEl) rEl.value = mmt[m]?.r || '';
             });
 
+            fillBodyMap(v.bodyMap);
+            const ndEl = document.getElementById('v-next-date');
+            if (ndEl) ndEl.value = isEditMode ? (v.nextVisitDate || '') : '';
             fillSpecialtyData(v.specialty);
             const patientCaseType = getCurrentPatientCaseType();
             switchSpecialtyTab(isEditMode ? (v.specialty?.type || patientCaseType) : patientCaseType);
@@ -3693,7 +3997,7 @@ service cloud.firestore {
             const summaryCard = document.getElementById('latest-exam-summary-card');
             const summaryContent = document.getElementById('latest-exam-summary-content');
             const latestExam = [...visits].reverse().find(v =>
-                v.bbs != null || v.frt != null || v.gaitSpeed != null || v.mmt || v.dynamicBal || v.gait || v.device || v.bpPre || v.bp30m || v.bpPost || v.hrPre || v.hr30m || v.hrPost || v.spo2Pre || v.spo230m || v.spo2Post || v.romNote || (v.specialty && specialtySummaryHtml(v.specialty))
+                v.bbs != null || v.frt != null || v.gaitSpeed != null || v.mmt || v.dynamicBal || v.gait || v.device || v.bpPre || v.bp30m || v.bpPost || v.hrPre || v.hr30m || v.hrPost || v.spo2Pre || v.spo230m || v.spo2Post || v.romNote || (v.specialty && specialtySummaryHtml(v.specialty)) || bodyMapSummaryHtml(v.bodyMap) || v.nextVisitDate
             );
 
             if (latestExam) {
@@ -3743,6 +4047,11 @@ service cloud.firestore {
                     <div class="md:col-span-3 bg-blue-50/60 border border-blue-100 p-3 rounded-xl space-y-1">
                         <p class="font-semibold text-blue-800 flex items-center gap-1.5">แบบประเมินเฉพาะทาง</p>
                         ${specialtySummaryHtml(latestExam.specialty)}
+                    </div>` : ''}
+                    ${(bodyMapSummaryHtml(latestExam.bodyMap) || latestExam.nextVisitDate) ? `
+                    <div class="md:col-span-3 bg-slate-50 border border-slate-200/80 p-3 rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <p>${bodyMapSummaryHtml(latestExam.bodyMap) ? `<span class="font-semibold text-slate-700">Body Map:</span> ${bodyMapSummaryHtml(latestExam.bodyMap)}` : ''}</p>
+                        ${latestExam.nextVisitDate ? `<p class="text-blue-700 font-medium whitespace-nowrap">นัดครั้งถัดไป: <b>${formatDateTH(latestExam.nextVisitDate)}</b></p>` : ''}
                     </div>` : ''}
                 `;
             } else {
@@ -3852,6 +4161,8 @@ service cloud.firestore {
                 gait: [...document.querySelectorAll('input[name="gait-check"]:checked')].map(el => el.value),
                 mmt: Object.keys(mmt).length ? mmt : null,
                 specialty: collectSpecialtyData(),
+                bodyMap: collectBodyMap(),
+                nextVisitDate: (document.getElementById('v-next-date')?.value || '').trim(),
                 note: document.getElementById('v-note').value.trim()
             };
 
@@ -4743,6 +5054,7 @@ service cloud.firestore {
         window.onload = function() {
             initWebAppManifest();
             initMMTTable();
+            initBodyMap();
             navigate('dashboard');
             startCloudSync();
         };

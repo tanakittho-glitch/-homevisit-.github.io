@@ -2631,8 +2631,7 @@ service cloud.firestore {
   match /databases/{database}/documents {
     match /artifacts/home-visit-data/users/{userId}/{document=**} {
       allow read, write: if request.auth != null
-        && request.auth.uid == userId
-        && request.auth.token.email == 'ใส่อีเมลของคุณ@gmail.com';
+        && request.auth.uid == userId;
     }
   }
 }`;
@@ -2640,7 +2639,7 @@ service cloud.firestore {
 
         function copyFirestoreRules() {
             const ok = copyTextToClipboard(getFirestoreRulesSnippet());
-            if (ok) showToast('คัดลอก Firestore Rules แล้ว (อย่าลืมเปลี่ยนอีเมล)');
+            if (ok) showToast('คัดลอก Firestore Rules แบบแยกข้อมูลตามบัญชี (UID) แล้ว');
             else showToast('คัดลอกอัตโนมัติไม่สำเร็จ กรุณาคลุมดำคัดลอกเอง', 'error');
         }
 

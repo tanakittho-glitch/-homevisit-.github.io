@@ -3863,11 +3863,17 @@ service cloud.firestore {
             grid.innerHTML = filtered.map(p => {
                 const visits = p.visits ? [...p.visits].sort((a, b) => new Date(b.date) - new Date(a.date)) : [];
                 const latest = visits[0] || null;
+                const latestNextVisit = visits.length === 0
+                    ? (p.firstDate || '')
+                    : ((visits.find(v => v.nextVisitDate) || {}).nextVisitDate || '');
+                const footerParts = [];
+                if (latest && latest.date) footerParts.push(`<span>เยี่ยมล่าสุด <b class="text-slate-700 font-medium">${formatDateTH(latest.date)}</b></span>`);
+                if (latestNextVisit) footerParts.push(`<span class="text-blue-700">นัดถัดไป <b class="font-medium">${formatDateTH(latestNextVisit)}</b></span>`);
                 const initial = escapeHtml((p.name || 'ผ').replace(/^(นาย|นางสาว|นาง|ด\.ช\.|ด\.ญ\.)/, '').trim().charAt(0) || 'ผ');
                 const mapsUrl = getGoogleMapsUrl(p);
                 const precautions = String(p.precautions || '').trim();
                 return `
-                    <div onclick="openPatientDetail('${escapeHtml(p.id)}')" class="bg-white rounded-2xl border border-slate-200 hover:border-blue-300 hover:shadow-sm p-5 transition-all cursor-pointer flex flex-col justify-between gap-3.5">
+                    <div onclick="openPatientDetail('${escapeHtml(p.id)}')" class="bg-white rounded-2xl border border-slate-200 hover:border-blue-300 hover:shadow-sm p-5 transition-all cursor-pointer flex flex-col justify-between gap-3">
                         ${precautions ? `
                             <div class="flex items-start gap-1.5 px-3 py-1.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-[11px] font-medium">
                                 <i data-lucide="alert-triangle" class="w-3.5 h-3.5 text-rose-600 shrink-0 mt-0.5"></i>
@@ -3884,7 +3890,7 @@ service cloud.firestore {
                                         ${caseTypeBadgeHtml(p.caseType)}
                                         ${visits.length === 0 ? `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium bg-amber-50 text-amber-700 border border-amber-200/80">รอเยี่ยมครั้งแรก</span>` : ''}
                                     </div>
-                                    <p class="text-xs text-slate-500 mt-0.5">${escapeHtml(p.gender || 'ไม่ระบุเพศ')} • ${p.age !== null && p.age !== undefined && p.age !== '' ? escapeHtml(p.age) + ' ปี' : 'ไม่ระบุอายุ'} • ${visits.length === 0 ? (p.firstDate ? `นัด ${formatDateTH(p.firstDate)}` : 'ยังไม่นัดวันเยี่ยม') : `เยี่ยม ${visits.length} ครั้ง`}</p>
+                                    <p class="text-xs text-slate-500 mt-0.5">${escapeHtml(p.gender || 'ไม่ระบุเพศ')} • ${p.age !== null && p.age !== undefined && p.age !== '' ? escapeHtml(p.age) + ' ปี' : 'ไม่ระบุอายุ'} • ${visits.length === 0 ? 'ยังไม่มี Visit' : `เยี่ยม ${visits.length} ครั้ง`}</p>
                                     <p class="text-xs text-slate-600 mt-1 truncate">${escapeHtml(p.underlying || 'ไม่ระบุโรคประจำตัว')}</p>
                                 </div>
                             </div>
@@ -3894,20 +3900,10 @@ service cloud.firestore {
                             </div>
                         </div>
 
-                        <div class="grid grid-cols-3 gap-2 pt-3 border-t border-slate-100 text-center">
-                            <div>
-                                <p class="text-[10px] text-slate-400">30STS</p>
-                                <p class="text-sm font-semibold text-slate-800">${latest && latest.sts30 !== null && latest.sts30 !== undefined ? escapeHtml(latest.sts30) + ' ครั้ง' : '-'}</p>
-                            </div>
-                            <div>
-                                <p class="text-[10px] text-slate-400">TUG</p>
-                                <p class="text-sm font-semibold text-slate-800">${latest && latest.tug !== null && latest.tug !== undefined ? escapeHtml(latest.tug) + 's' : '-'}</p>
-                            </div>
-                            <div>
-                                <p class="text-[10px] text-slate-400">Pain</p>
-                                <p class="text-sm font-semibold text-slate-800">${latest && latest.pain !== null && latest.pain !== undefined ? escapeHtml(latest.pain) + '/10' : '-'}</p>
-                            </div>
-                        </div>
+                        ${footerParts.length ? `
+                        <div class="pt-2.5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-[11px] text-slate-500">
+                            ${footerParts.join('<span class="text-slate-300 hidden sm:inline">•</span>')}
+                        </div>` : ''}
                     </div>
                 `;
             }).join('');

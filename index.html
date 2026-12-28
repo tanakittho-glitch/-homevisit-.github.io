@@ -236,7 +236,11 @@
                     <select id="filter-case-type" onchange="renderPatientList()" class="flex-1 sm:flex-none px-3 py-2.5 rounded-xl border border-slate-200 bg-white text-sm text-slate-700 outline-none focus:border-blue-500">
                         <option value="all">ทุกประเภทเคส</option>
                         <option value="neuro">Neuro</option>
-                        <option value="ortho">Ortho</option>
+                        <option value="ortho_pain">Ortho Pain ทั่วไป</option>
+                        <option value="postop_tka">Post-op TKA</option>
+                        <option value="postop_tha">Post-op THA</option>
+                        <option value="postop_spine">Post-op Spine</option>
+                        <option value="postop_acl">Post-op ACL</option>
                         <option value="sport">Sport Rehab</option>
                     </select>
                     <select id="filter-risk" onchange="renderPatientList()" class="flex-1 sm:flex-none px-3 py-2.5 rounded-xl border border-slate-200 bg-white text-sm text-slate-700 outline-none focus:border-blue-500">
@@ -319,12 +323,47 @@
                     </div>
                     <div>
                         <label class="block text-xs font-semibold text-slate-700 mb-1.5">ประเภทเคส (Case Type) <span class="text-rose-500">*</span></label>
-                        <select id="p-case-type" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white focus:border-blue-500 outline-none text-sm">
+                        <select id="p-case-type" onchange="togglePostOpPatientFields()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white focus:border-blue-500 outline-none text-sm">
                             <option value="neuro">Neuro (ระบบประสาท)</option>
-                            <option value="ortho">Ortho (กระดูกและกล้ามเนื้อ)</option>
+                            <option value="ortho_pain">Ortho Pain ทั่วไป</option>
+                            <option value="postop_tka">Post-op TKA (ผ่าตัดเปลี่ยนข้อเข่า)</option>
+                            <option value="postop_tha">Post-op THA (ผ่าตัดเปลี่ยนข้อสะโพก)</option>
+                            <option value="postop_spine">Post-op Spine (ผ่าตัดกระดูกสันหลัง)</option>
+                            <option value="postop_acl">Post-op ACL (ผ่าตัดเอ็นไขว้หน้า)</option>
                             <option value="sport">Sport Rehab (ฟื้นฟูการกีฬา)</option>
                         </select>
                         <p class="text-[11px] text-slate-400 mt-1">ใช้กำหนดชุดแบบประเมินเฉพาะทางเริ่มต้นในหน้าบันทึก Visit</p>
+                    </div>
+                    <div id="postop-patient-fields" class="hidden bg-blue-50/50 border border-blue-200 rounded-xl p-3.5 grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                        <div>
+                            <label class="sp-lb">วันที่ผ่าตัด (Surgery Date)</label>
+                            <input type="date" id="p-surgery-date" class="sp-in">
+                        </div>
+                        <div>
+                            <label class="sp-lb">การลงน้ำหนัก (Weight Bearing)</label>
+                            <select id="p-weight-bearing" class="sp-in">
+                                <option value="">-- ไม่ระบุ --</option>
+                                <option value="NWB">NWB (ห้ามลงน้ำหนัก)</option>
+                                <option value="TTWB">TTWB (แตะปลายเท้า)</option>
+                                <option value="PWB">PWB (ลงน้ำหนักบางส่วน)</option>
+                                <option value="WBAT">WBAT (ลงเท่าที่ทนได้)</option>
+                                <option value="FWB">FWB (ลงน้ำหนักได้เต็มที่)</option>
+                            </select>
+                        </div>
+                        <div id="p-surgery-side-wrap" class="hidden">
+                            <label class="sp-lb">ข้างที่ผ่าตัด (Side)</label>
+                            <select id="p-surgery-side" class="sp-in">
+                                <option value="">-- เลือกข้าง --</option>
+                                <option value="L">L (ซ้าย)</option>
+                                <option value="R">R (ขวา)</option>
+                                <option value="Bilateral">Bilateral (ทั้งสองข้าง)</option>
+                            </select>
+                        </div>
+                        <div id="p-approach-wrap" class="hidden">
+                            <label id="p-approach-label" class="sp-lb">Approach / รายละเอียดผ่าตัด</label>
+                            <input type="text" id="p-approach" list="p-approach-list" class="sp-in" placeholder="ระบุ...">
+                            <datalist id="p-approach-list"></datalist>
+                        </div>
                     </div>
                     <div>
                         <label class="block text-xs font-semibold text-slate-700 mb-1.5">โรคประจำตัว (Underlying Disease)</label>
@@ -603,10 +642,15 @@
                         </summary>
                         <div class="px-4 pb-4 pt-3 border-t border-slate-100 space-y-3">
                             <div class="flex flex-wrap gap-1.5">
-                                <button type="button" data-sp-tab="neuro" onclick="switchSpecialtyTab('neuro')" class="sp-tab px-3 py-1.5 rounded-lg font-medium">Neuro</button>
-                                <button type="button" data-sp-tab="ortho" onclick="switchSpecialtyTab('ortho')" class="sp-tab px-3 py-1.5 rounded-lg font-medium">Ortho</button>
-                                <button type="button" data-sp-tab="sport" onclick="switchSpecialtyTab('sport')" class="sp-tab px-3 py-1.5 rounded-lg font-medium">Sport Rehab</button>
+                                <button type="button" data-sp-tab="neuro" onclick="switchSpecialtyTab('neuro')" class="sp-tab px-2.5 py-1.5 rounded-lg font-medium">Neuro</button>
+                                <button type="button" data-sp-tab="ortho_pain" onclick="switchSpecialtyTab('ortho_pain')" class="sp-tab px-2.5 py-1.5 rounded-lg font-medium">Ortho Pain</button>
+                                <button type="button" data-sp-tab="postop_tka" onclick="switchSpecialtyTab('postop_tka')" class="sp-tab px-2.5 py-1.5 rounded-lg font-medium">TKA</button>
+                                <button type="button" data-sp-tab="postop_tha" onclick="switchSpecialtyTab('postop_tha')" class="sp-tab px-2.5 py-1.5 rounded-lg font-medium">THA</button>
+                                <button type="button" data-sp-tab="postop_spine" onclick="switchSpecialtyTab('postop_spine')" class="sp-tab px-2.5 py-1.5 rounded-lg font-medium">Spine</button>
+                                <button type="button" data-sp-tab="postop_acl" onclick="switchSpecialtyTab('postop_acl')" class="sp-tab px-2.5 py-1.5 rounded-lg font-medium">ACL</button>
+                                <button type="button" data-sp-tab="sport" onclick="switchSpecialtyTab('sport')" class="sp-tab px-2.5 py-1.5 rounded-lg font-medium">Sport Rehab</button>
                             </div>
+                        <div id="sp-dynamic-panel" data-sp-panel="dynamic" class="hidden space-y-3"></div>
 
                         <!-- Neuro Pattern -->
                         <div data-sp-panel="neuro" class="space-y-3">
@@ -3377,6 +3421,7 @@ service cloud.firestore {
             navigate('add-patient');
             const ct = document.getElementById('p-case-type');
             if (ct) ct.value = 'neuro';
+            togglePostOpPatientFields();
         }
 
         function navigate(view) {
@@ -3910,15 +3955,92 @@ service cloud.firestore {
             safeCreateIcons();
         }
 
-        // --- Case Type / Specialty Pattern Forms ---
+        // --- Case Type / Specialty Pattern Forms (DRY Data-Driven Config) ---
         const CASE_TYPES = {
             neuro: { label: 'Neuro', badge: 'bg-violet-50 text-violet-700' },
-            ortho: { label: 'Ortho', badge: 'bg-sky-50 text-sky-700' },
+            ortho_pain: { label: 'Ortho Pain', badge: 'bg-sky-50 text-sky-700' },
+            postop_tka: { label: 'Post-op TKA', badge: 'bg-cyan-50 text-cyan-700' },
+            postop_tha: { label: 'Post-op THA', badge: 'bg-teal-50 text-teal-700' },
+            postop_spine: { label: 'Post-op Spine', badge: 'bg-indigo-50 text-indigo-700' },
+            postop_acl: { label: 'Post-op ACL', badge: 'bg-blue-50 text-blue-700' },
             sport: { label: 'Sport Rehab', badge: 'bg-orange-50 text-orange-700' }
         };
+        const POSTOP_SIDE_TYPES = ['postop_tka', 'postop_tha', 'postop_acl'];
+        const POSTOP_APPROACH_META = {
+            postop_tha: { label: 'Approach (THA)', list: ['Posterior', 'Lateral', 'Anterior'] },
+            postop_spine: { label: 'ชนิดการผ่าตัด (Spine)', list: ['Discectomy', 'Laminectomy', 'Fusion (PLIF/TLIF)', 'Microdiscectomy'] },
+            postop_acl: { label: 'Graft Type (ACL)', list: ['Hamstring (ST/G)', 'BTB (Patellar)', 'Quad tendon', 'Allograft'] }
+        };
+        const THA_PRECAUTIONS = {
+            posterior: 'Posterior Approach: ห้าม Hip Flexion >90°, ห้าม Adduction (ไขว่ห้าง), ห้าม Internal Rotation',
+            lateral: 'Lateral Approach: ระวัง Active Abduction และ External Rotation ในช่วงแรก',
+            anterior: 'Anterior Approach: ห้าม Hip Hyperextension และ External Rotation เกินกำหนด'
+        };
+        const CIRC_SITES = [
+            { id: 'thigh', label: 'Thigh (เหนือขอบบนสะบ้า 10 ซม.)' },
+            { id: 'patella', label: 'Mid-patellar (กึ่งกลางสะบ้า)' },
+            { id: 'calf', label: 'Calf (น่องจุดใหญ่สุด)' }
+        ];
+        // Data-driven specialty configs (uses existing .sp-lb / .sp-in / .sp-chip)
+        const ORTHO_FORMS = {
+            ortho_pain: {
+                fields: [
+                    { k: 'nrs', label: 'Pain NRS (0-10)', type: 'number', attrs: 'min="0" max="10"' },
+                    { k: 'location', label: 'ตำแหน่งที่ปวด (Location)', placeholder: 'เช่น Low back, Shoulder R' },
+                    { k: 'aggravating', label: 'ปัจจัยกระตุ้น (Aggravating)' },
+                    { k: 'easing', label: 'ปัจจัยบรรเทา (Easing)' },
+                    { k: 'specialTests', label: 'Special Tests (ระบุผล +/-)', type: 'textarea', span: 'sm:col-span-2', placeholder: 'เช่น SLR (-), Neer (+), Hawkins (+)' }
+                ]
+            },
+            postop_tka: {
+                circ: true,
+                checks: ['DVT (บวม/แดง/ร้อนน่อง)', 'แผลผ่าตัด/ตัดไหมเรียบร้อย', 'มีไข้'],
+                fields: [
+                    { k: 'kneeFlexA', label: 'AROM Knee Flex (°)', placeholder: 'เช่น 95°' },
+                    { k: 'kneeFlexP', label: 'PROM Knee Flex (°)', placeholder: 'เช่น 105°' },
+                    { k: 'extLag', label: 'Extension Lag (°)', placeholder: 'เช่น 5°' },
+                    { k: 'quadSlr', label: 'Quad / SLR / Patellar Mobility', span: 'sm:col-span-2', placeholder: 'เช่น Good quad set, SLR lag 0°, Patella mobile' }
+                ]
+            },
+            postop_tha: {
+                circ: true,
+                thaWarn: true,
+                checks: ['DVT (บวม/แดง/ร้อนน่อง)', 'แผลผ่าตัดเรียบร้อย', 'มีไข้'],
+                fields: [
+                    { k: 'hipRom', label: 'Hip ROM (ปลอดภัยตาม approach)', span: 'sm:col-span-2', placeholder: 'เช่น Flex 70° (ปลอดภัย), Abd 25°' },
+                    { k: 'abdStrength', label: 'Hip Abductor / Trendelenburg', placeholder: 'เช่น MMT 3+/5, Trend (-)' },
+                    { k: 'lld', label: 'LLD (รู้สึกขาสั้น-ยาวต่างกัน)', type: 'select', options: ['ไม่ต่าง', 'ข้างผ่าตัดยาวกว่า', 'ข้างผ่าตัดสั้นกว่า', 'ไม่แน่ใจ'] }
+                ]
+            },
+            postop_spine: {
+                checks: ['แผลผ่าตัดเรียบร้อย', 'ปฏิบัติ BLT precautions ได้', 'Cauda Equina screen (-)'],
+                fields: [
+                    { k: 'neuroScreen', label: 'Neuro Screen (Dermatome/Myotome L2-S1, DTR, SLR)', type: 'textarea', span: 'sm:col-span-2', placeholder: 'เช่น L2-S1 intact, DTR 2+, SLR L/R (-)' },
+                    { k: 'logRoll', label: 'Log roll / Transfer', placeholder: 'เช่น Supervised' },
+                    { k: 'brace', label: 'Brace / Tolerance', placeholder: 'เช่น LSO brace, นั่งได้ 15 นาที' }
+                ]
+            },
+            postop_acl: {
+                circ: true,
+                checks: ['แผลผ่าตัดเรียบร้อย', 'DVT (บวม/แดง/ร้อนน่อง)', 'เข่าล็อก (Locking)', 'สวม Knee brace'],
+                fields: [
+                    { k: 'kneeFlex', label: 'Knee Flexion (°)', placeholder: 'เช่น 110°' },
+                    { k: 'fullExt', label: 'Full Extension 0°', type: 'select', options: ['ได้ (0°)', 'ขาดเล็กน้อย (1-5°)', 'ขาด >5°'] },
+                    { k: 'quadSlr', label: 'Quad Activation / SLR no lag', placeholder: 'เช่น Good VMO, SLR no lag' },
+                    { k: 'gaitPhase', label: 'Gait without limp / Phase test', placeholder: 'เช่น No limp, Phase 2' }
+                ]
+            }
+        };
+
+        let spDynamicDraft = {};
 
         function normalizeCaseType(t) {
+            if (t === 'ortho') return 'ortho_pain';
             return CASE_TYPES[t] ? t : 'neuro';
+        }
+
+        function isPostOpType(t) {
+            return String(t || '').startsWith('postop_');
         }
 
         function caseTypeBadgeHtml(t) {
@@ -3926,16 +4048,132 @@ service cloud.firestore {
             return `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold ${ct.badge}">${ct.label}</span>`;
         }
 
+        function getCurrentPatient() {
+            return patients.find(x => x.id === currentPatientId) || null;
+        }
+
         function getCurrentPatientCaseType() {
-            const p = patients.find(x => x.id === currentPatientId);
+            const p = getCurrentPatient();
             return normalizeCaseType(p && p.caseType);
         }
 
-        function switchSpecialtyTab(type) {
-            const t = normalizeCaseType(type);
-            document.querySelectorAll('[data-sp-panel]').forEach(el => {
-                el.classList.toggle('hidden', el.getAttribute('data-sp-panel') !== t);
+        function formatPostOpAge(surgeryDate, refDate = todayISO()) {
+            if (!surgeryDate) return '';
+            const sd = new Date(surgeryDate + 'T00:00:00');
+            const rd = new Date((refDate || todayISO()) + 'T00:00:00');
+            if (isNaN(sd.getTime()) || isNaN(rd.getTime())) return '';
+            const days = Math.floor((rd - sd) / 86400000);
+            if (days < 0) return `นัดผ่าตัดในอีก ${Math.abs(days)} วัน`;
+            const weeks = Math.floor(days / 7);
+            return `Day ${days}${weeks > 0 ? ` (Week ${weeks})` : ''} Post-op`;
+        }
+
+        function togglePostOpPatientFields() {
+            const t = normalizeCaseType(document.getElementById('p-case-type')?.value);
+            const wrap = document.getElementById('postop-patient-fields');
+            if (!wrap) return;
+            const showPost = isPostOpType(t);
+            wrap.classList.toggle('hidden', !showPost);
+            const sideWrap = document.getElementById('p-surgery-side-wrap');
+            if (sideWrap) sideWrap.classList.toggle('hidden', !POSTOP_SIDE_TYPES.includes(t));
+            const appWrap = document.getElementById('p-approach-wrap');
+            const appMeta = POSTOP_APPROACH_META[t];
+            if (appWrap) {
+                appWrap.classList.toggle('hidden', !appMeta);
+                if (appMeta) {
+                    const lbl = document.getElementById('p-approach-label');
+                    const dl = document.getElementById('p-approach-list');
+                    if (lbl) lbl.textContent = appMeta.label;
+                    if (dl) dl.innerHTML = appMeta.list.map(v => `<option value="${v}">`).join('');
+                }
+            }
+        }
+
+        function getThaPrecautionNote(approach) {
+            const a = String(approach || '').toLowerCase();
+            if (a.includes('posterior')) return THA_PRECAUTIONS.posterior;
+            if (a.includes('lateral')) return THA_PRECAUTIONS.lateral;
+            if (a.includes('anterior')) return THA_PRECAUTIONS.anterior;
+            return '';
+        }
+
+        function renderOrthoDynamicPanel(type, saved = {}) {
+            const box = document.getElementById('sp-dynamic-panel');
+            const cfg = ORTHO_FORMS[type];
+            if (!box || !cfg) return;
+            const p = getCurrentPatient();
+            const postOpStr = (isPostOpType(type) && p?.surgeryDate) ? formatPostOpAge(p.surgeryDate, document.getElementById('v-date')?.value || todayISO()) : '';
+            const thaText = cfg.thaWarn ? getThaPrecautionNote(p?.approach) : '';
+            const e = escapeHtml;
+            const parts = [];
+
+            if (postOpStr || (isPostOpType(type) && (p?.weightBearing || p?.surgerySide || p?.approach))) {
+                const bits = [postOpStr, p?.weightBearing ? `WB: ${p.weightBearing}` : '', p?.surgerySide ? `Side: ${p.surgerySide}` : '', p?.approach ? p.approach : ''].filter(Boolean);
+                parts.push(`<div class="px-3 py-1.5 rounded-lg bg-blue-50 border border-blue-200 text-blue-800 text-[11px] font-medium">${e(bits.join(' • '))}</div>`);
+            }
+            if (thaText) {
+                parts.push(`<div class="px-3 py-1.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-800 text-[11px] font-medium">${e(thaText)}</div>`);
+            }
+            if (cfg.checks) {
+                parts.push(`<div><p class="font-semibold text-slate-700 mb-1.5">Precautions Checklist</p><div class="flex flex-wrap gap-2">${cfg.checks.map((c, i) => `<label class="sp-chip"><input type="checkbox" data-sp-dyn="chk_${i}" ${saved[`chk_${i}`] ? 'checked' : ''} class="rounded text-blue-600"> ${e(c)}</label>`).join('')}</div></div>`);
+            }
+            if (cfg.circ) {
+                const sideHint = (p?.surgerySide === 'L' || p?.surgerySide === 'R') ? `ผ่าตัด: ${p.surgerySide}` : 'ระบุข้างผ่าตัดที่ข้อมูลคนไข้';
+                parts.push(`<div><p class="font-semibold text-slate-700 mb-1.5">Circumference 3 จุด (ซม.) <span class="font-normal text-slate-400">• Diff = ผ่าตัด − ข้างดี (${e(sideHint)})</span></p><div class="grid grid-cols-1 gap-2">${CIRC_SITES.map(s => `<div class="grid grid-cols-12 gap-2 items-center"><span class="col-span-5 text-[11px] text-slate-600">${e(s.label)}</span><input type="number" step="0.1" min="0" data-sp-dyn="circ_${s.id}_L" value="${e(saved[`circ_${s.id}_L`] ?? '')}" oninput="updateCircDiff()" placeholder="L" class="sp-in col-span-2 text-center"><input type="number" step="0.1" min="0" data-sp-dyn="circ_${s.id}_R" value="${e(saved[`circ_${s.id}_R`] ?? '')}" oninput="updateCircDiff()" placeholder="R" class="sp-in col-span-2 text-center"><span id="circ-diff-${s.id}" class="col-span-3 text-[11px] font-semibold text-center text-slate-500">-</span></div>`).join('')}</div></div>`);
+            }
+            if (cfg.fields) {
+                parts.push(`<div class="grid grid-cols-1 sm:grid-cols-2 gap-2">${cfg.fields.map(f => {
+                    const val = saved[f.k] ?? '';
+                    const cls = f.span || '';
+                    if (f.type === 'textarea') return `<div class="${cls}"><label class="sp-lb">${e(f.label)}</label><textarea rows="2" data-sp-dyn="${f.k}" placeholder="${e(f.placeholder || '')}" class="sp-in">${e(val)}</textarea></div>`;
+                    if (f.type === 'select') return `<div class="${cls}"><label class="sp-lb">${e(f.label)}</label><select data-sp-dyn="${f.k}" class="sp-in"><option value="">-</option>${f.options.map(o => `<option value="${e(o)}" ${val === o ? 'selected' : ''}>${e(o)}</option>`).join('')}</select></div>`;
+                    return `<div class="${cls}"><label class="sp-lb">${e(f.label)}</label><input type="${f.type || 'text'}" ${f.attrs || ''} data-sp-dyn="${f.k}" value="${e(val)}" placeholder="${e(f.placeholder || '')}" class="sp-in"></div>`;
+                }).join('')}</div>`);
+            }
+            box.innerHTML = parts.join('');
+            if (cfg.circ) updateCircDiff();
+        }
+
+        function updateCircDiff() {
+            const side = getCurrentPatient()?.surgerySide || '';
+            CIRC_SITES.forEach(s => {
+                const lVal = parseFloat(document.querySelector(`[data-sp-dyn="circ_${s.id}_L"]`)?.value);
+                const rVal = parseFloat(document.querySelector(`[data-sp-dyn="circ_${s.id}_R"]`)?.value);
+                const out = document.getElementById(`circ-diff-${s.id}`);
+                if (!out) return;
+                if (isNaN(lVal) || isNaN(rVal)) { out.textContent = '-'; out.className = 'col-span-3 text-[11px] font-semibold text-center text-slate-400'; return; }
+                let diff, label;
+                if (side === 'L') { diff = lVal - rVal; label = ''; }
+                else if (side === 'R') { diff = rVal - lVal; label = ''; }
+                else { diff = lVal - rVal; label = 'L−R '; }
+                const txt = `${label}${diff > 0 ? '+' : ''}${(Math.round(diff * 10) / 10).toFixed(1)} cm`;
+                out.textContent = txt;
+                out.className = `col-span-3 text-[11px] font-semibold text-center ${Math.abs(diff) >= 2 ? 'text-rose-600' : 'text-blue-700'}`;
             });
+        }
+
+        function snapshotDynamicDraft(prevType) {
+            if (!ORTHO_FORMS[prevType]) return;
+            const d = {};
+            document.querySelectorAll('#sp-dynamic-panel [data-sp-dyn]').forEach(el => {
+                const v = el.type === 'checkbox' ? el.checked : el.value.trim();
+                if (v !== '' && v !== false) d[el.getAttribute('data-sp-dyn')] = v;
+            });
+            if (Object.keys(d).length) spDynamicDraft[prevType] = d;
+            else delete spDynamicDraft[prevType];
+        }
+
+        function switchSpecialtyTab(type) {
+            const panel = document.getElementById('specialty-panel');
+            const prev = panel?.dataset.activeType;
+            const t = normalizeCaseType(type);
+            if (prev && prev !== t) snapshotDynamicDraft(prev);
+            const isDyn = Boolean(ORTHO_FORMS[t]);
+            document.querySelectorAll('[data-sp-panel]').forEach(el => {
+                const key = el.getAttribute('data-sp-panel');
+                el.classList.toggle('hidden', isDyn ? key !== 'dynamic' : key !== t);
+            });
+            if (isDyn) renderOrthoDynamicPanel(t, spDynamicDraft[t] || {});
             document.querySelectorAll('.sp-tab').forEach(btn => {
                 const active = btn.getAttribute('data-sp-tab') === t;
                 btn.classList.toggle('bg-blue-600', active);
@@ -3945,7 +4183,6 @@ service cloud.firestore {
                 btn.classList.toggle('border', !active);
                 btn.classList.toggle('border-slate-200', !active);
             });
-            const panel = document.getElementById('specialty-panel');
             if (panel) panel.dataset.activeType = t;
             const badge = document.getElementById('sp-case-badge');
             if (badge) {
@@ -4073,7 +4310,9 @@ service cloud.firestore {
         }
 
         function collectSpecialtyData() {
-            const data = { type: document.getElementById('specialty-panel')?.dataset.activeType || getCurrentPatientCaseType(), neuro: {}, ortho: {}, sport: {} };
+            const activeType = document.getElementById('specialty-panel')?.dataset.activeType || getCurrentPatientCaseType();
+            snapshotDynamicDraft(activeType);
+            const data = { type: activeType, neuro: {}, ortho: {}, sport: {} };
             let hasValue = false;
             document.querySelectorAll('[data-sp]').forEach(el => {
                 const [group, key] = el.getAttribute('data-sp').split('.');
@@ -4084,11 +4323,21 @@ service cloud.firestore {
                 data[group][key] = val;
                 hasValue = true;
             });
+            Object.keys(ORTHO_FORMS).forEach(k => {
+                if (spDynamicDraft[k] && Object.keys(spDynamicDraft[k]).length) {
+                    data[k] = { ...spDynamicDraft[k] };
+                    hasValue = true;
+                }
+            });
             return hasValue ? data : { type: data.type };
         }
 
         function fillSpecialtyData(sp) {
             const src = sp || {};
+            spDynamicDraft = {};
+            Object.keys(ORTHO_FORMS).forEach(k => {
+                if (src[k] && typeof src[k] === 'object') spDynamicDraft[k] = { ...src[k] };
+            });
             document.querySelectorAll('[data-sp]').forEach(el => {
                 const [group, key] = el.getAttribute('data-sp').split('.');
                 const val = src[group] ? src[group][key] : undefined;
@@ -4114,7 +4363,7 @@ service cloud.firestore {
                 if (n.note) rows.push(`<p class="whitespace-pre-line">${e(n.note)}</p>`);
             }
             if (Object.keys(o).length) {
-                rows.push(`<p class="font-semibold text-sky-700 ${rows.length ? 'pt-1' : ''}">Ortho</p>`);
+                rows.push(`<p class="font-semibold text-sky-700 ${rows.length ? 'pt-1' : ''}">Ortho (เดิม)</p>`);
                 if (o.region || o.side || o.dx) rows.push(`<p>${e([o.region, o.side, o.dx].filter(Boolean).join(' • '))}</p>`);
                 [1, 2, 3, 4].forEach(i => {
                     if (o[`rom${i}m`]) rows.push(`<p>ROM ${e(o[`rom${i}m`])}: AROM L ${e(o[`rom${i}al`] || '-')} / R ${e(o[`rom${i}ar`] || '-')} • PROM L ${e(o[`rom${i}pl`] || '-')} / R ${e(o[`rom${i}pr`] || '-')}${o[`rom${i}ef`] ? ` • End-feel ${e(o[`rom${i}ef`])}` : ''}</p>`);
@@ -4125,6 +4374,35 @@ service cloud.firestore {
                 if (o.outcomeTool || o.outcomeScore) rows.push(`<p>${e(o.outcomeTool || 'Outcome')}: <b>${e(o.outcomeScore || '-')}</b></p>`);
                 if (o.limitation) rows.push(`<p>ข้อจำกัด: ${e(o.limitation)}</p>`);
             }
+            Object.entries(ORTHO_FORMS).forEach(([typeKey, cfg]) => {
+                const d = sp[typeKey];
+                if (!d || !Object.keys(d).length) return;
+                rows.push(`<p class="font-semibold text-blue-700 ${rows.length ? 'pt-1' : ''}">${e(CASE_TYPES[typeKey].label)}</p>`);
+                if (cfg.checks) {
+                    const ticked = cfg.checks.filter((_, i) => d[`chk_${i}`]);
+                    if (ticked.length) rows.push(`<p>Checklist: ${e(ticked.join(', '))}</p>`);
+                }
+                if (cfg.circ) {
+                    const side = getCurrentPatient()?.surgerySide || '';
+                    const cParts = CIRC_SITES.map(cs => {
+                        const l = d[`circ_${cs.id}_L`], r = d[`circ_${cs.id}_R`];
+                        if (!l && !r) return '';
+                        let df = '';
+                        const ln = parseFloat(l), rn = parseFloat(r);
+                        if (!isNaN(ln) && !isNaN(rn)) {
+                            const v = side === 'R' ? rn - ln : ln - rn;
+                            df = ` (Δ${v > 0 ? '+' : ''}${(Math.round(v * 10) / 10).toFixed(1)})`;
+                        }
+                        return `${cs.id}: L ${e(l || '-')} / R ${e(r || '-')}${df}`;
+                    }).filter(Boolean);
+                    if (cParts.length) rows.push(`<p>Circ (cm): ${cParts.join(' • ')}</p>`);
+                }
+                if (cfg.fields) {
+                    cfg.fields.forEach(f => {
+                        if (d[f.k]) rows.push(`<p>${e(f.label)}: ${e(d[f.k])}</p>`);
+                    });
+                }
+            });
             if (Object.keys(s).length) {
                 rows.push(`<p class="font-semibold text-orange-700 ${rows.length ? 'pt-1' : ''}">Sport Rehab</p>`);
                 if (s.sport || s.injury) rows.push(`<p>${e([s.sport, s.injury].filter(Boolean).join(' • '))}${s.injuryDate ? ` (${e(formatDateTH(s.injuryDate))})` : ''}</p>`);
@@ -4152,6 +4430,10 @@ service cloud.firestore {
                 mapUrl: (document.getElementById('p-map-url')?.value || '').trim(),
                 precautions: (document.getElementById('p-precautions')?.value || '').trim(),
                 caseType: normalizeCaseType(document.getElementById('p-case-type').value),
+                surgeryDate: (document.getElementById('p-surgery-date')?.value || '').trim(),
+                weightBearing: (document.getElementById('p-weight-bearing')?.value || '').trim(),
+                surgerySide: (document.getElementById('p-surgery-side')?.value || '').trim(),
+                approach: (document.getElementById('p-approach')?.value || '').trim(),
                 underlying: document.getElementById('p-underlying').value.trim(),
                 presentHx: document.getElementById('p-present-hx').value.trim(),
                 pastHx: document.getElementById('p-past-hx').value.trim()
@@ -4205,6 +4487,11 @@ service cloud.firestore {
             const precEl = document.getElementById('p-precautions');
             if (precEl) precEl.value = p.precautions || '';
             document.getElementById('p-case-type').value = normalizeCaseType(p.caseType);
+            if (document.getElementById('p-surgery-date')) document.getElementById('p-surgery-date').value = p.surgeryDate || '';
+            if (document.getElementById('p-weight-bearing')) document.getElementById('p-weight-bearing').value = p.weightBearing || '';
+            if (document.getElementById('p-surgery-side')) document.getElementById('p-surgery-side').value = p.surgerySide || '';
+            if (document.getElementById('p-approach')) document.getElementById('p-approach').value = p.approach || '';
+            togglePostOpPatientFields();
             document.getElementById('p-underlying').value = p.underlying || '';
             document.getElementById('p-present-hx').value = p.presentHx || '';
             document.getElementById('p-past-hx').value = p.pastHx || '';
@@ -4561,7 +4848,11 @@ service cloud.firestore {
             const visitText = vCount === 0
                 ? (p.firstDate ? `รอเยี่ยมครั้งแรก (${formatDateTH(p.firstDate)})` : 'รอเยี่ยมครั้งแรก')
                 : `${vCount} ครั้งที่เข้าเยี่ยม`;
-            document.getElementById('detail-meta').textContent = `${CASE_TYPES[normalizeCaseType(p.caseType)].label} • ${p.gender || '-'} • ${ageText} • ${visitText}`;
+            const pCaseType = normalizeCaseType(p.caseType);
+            const postOpBits = isPostOpType(pCaseType)
+                ? [p.surgeryDate ? formatPostOpAge(p.surgeryDate) : '', p.weightBearing ? `WB: ${p.weightBearing}` : '', p.surgerySide ? `Side: ${p.surgerySide}` : '', p.approach || ''].filter(Boolean)
+                : [];
+            document.getElementById('detail-meta').textContent = `${CASE_TYPES[pCaseType].label}${postOpBits.length ? ' • ' + postOpBits.join(' • ') : ''} • ${p.gender || '-'} • ${ageText} • ${visitText}`;
             document.getElementById('detail-underlying').textContent = p.underlying || 'ไม่ระบุโรคประจำตัว';
             document.getElementById('detail-phone').textContent = p.phone || '-';
             document.getElementById('detail-address').textContent = p.address || '-';

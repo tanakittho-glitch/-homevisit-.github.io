@@ -468,6 +468,9 @@
                 </div>
             </div>
 
+            <!-- Progress Snapshot (First vs Latest Visit, auto-hidden when < 2 points) -->
+            <div id="progress-snapshot-card" class="hidden bg-white rounded-2xl border border-slate-200 p-4 space-y-3 print-card"></div>
+
             <!-- Progression Chart Card -->
             <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4 print-card">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -679,6 +682,19 @@
                                     <div><label class="sp-lb">Bed Mobility</label><select data-sp="neuro.bedMobility" class="sp-in"><option value="">-</option><option>Independent</option><option>Supervision</option><option>Min assist</option><option>Mod assist</option><option>Max assist</option><option>Dependent</option></select></div>
                                     <div><label class="sp-lb">Transfer</label><select data-sp="neuro.transfer" class="sp-in"><option value="">-</option><option>Independent</option><option>Supervision</option><option>Min assist</option><option>Mod assist</option><option>Max assist</option><option>Dependent</option></select></div>
                                     <div><label class="sp-lb">Ambulation</label><select data-sp="neuro.ambulation" class="sp-in"><option value="">-</option><option>Independent</option><option>Supervision</option><option>Min assist</option><option>Mod assist</option><option>Max assist</option><option>Non-ambulatory</option></select></div>
+                                </div>
+                            </div>
+                            <div>
+                                <p class="font-semibold text-slate-700 mb-1.5">Sitting Balance, 5xSTS &amp; Neuro Motor</p>
+                                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                                    <div><label class="sp-lb">5xSTS (วินาที)</label><input type="number" min="0" step="0.1" data-sp="neuro.sts5x" placeholder="เช่น 14.5" class="sp-in"></div>
+                                    <div><label class="sp-lb">Static Sitting</label><select data-sp="neuro.sitStatic" class="sp-in"><option value="">-</option><option>Good</option><option>Fair</option><option>Poor</option></select></div>
+                                    <div><label class="sp-lb">Dynamic Sitting</label><select data-sp="neuro.sitDynamic" class="sp-in"><option value="">-</option><option>Good</option><option>Fair</option><option>Poor</option></select></div>
+                                    <div><label class="sp-lb">Shoulder sublux / Pain</label><input type="text" data-sp="neuro.shoulderSublux" placeholder="เช่น R 1 finger, NRS 4" class="sp-in"></div>
+                                </div>
+                                <div class="mt-2">
+                                    <label class="sp-lb">Coordination (Finger-to-nose / Heel-to-shin)</label>
+                                    <input type="text" data-sp="neuro.coordination" placeholder="เช่น F-to-N: L intact / R dysmetria, H-to-S: intact" class="sp-in">
                                 </div>
                             </div>
                             <div>
@@ -3987,6 +4003,9 @@ service cloud.firestore {
                 fields: [
                     { k: 'nrs', label: 'Pain NRS (0-10)', type: 'number', attrs: 'min="0" max="10"' },
                     { k: 'location', label: 'ตำแหน่งที่ปวด (Location)', placeholder: 'เช่น Low back, Shoulder R' },
+                    { k: 'morningStiff', label: 'Morning stiffness (นาที)', type: 'number', attrs: 'min="0"', placeholder: 'เช่น 15' },
+                    { k: 'nightPain', label: 'Night pain (24-hr pattern)', type: 'select', options: ['ไม่มี', 'มี'] },
+                    { k: 'irritability', label: 'SINSS / Irritability', type: 'select', options: ['Low', 'Moderate', 'High'] },
                     { k: 'aggravating', label: 'ปัจจัยกระตุ้น (Aggravating)' },
                     { k: 'easing', label: 'ปัจจัยบรรเทา (Easing)' },
                     { k: 'specialTests', label: 'Special Tests (ระบุผล +/-)', type: 'textarea', span: 'sm:col-span-2', placeholder: 'เช่น SLR (-), Neer (+), Hawkins (+)' }
@@ -4358,6 +4377,9 @@ service cloud.firestore {
                 if (n.masUeL || n.masUeR || n.masLeL || n.masLeR) rows.push(`<p>MAS: UE L ${e(n.masUeL || '-')} / R ${e(n.masUeR || '-')} • LE L ${e(n.masLeL || '-')} / R ${e(n.masLeR || '-')}</p>`);
                 if (n.brunUe || n.brunHand || n.brunLe) rows.push(`<p>Brunnstrom${n.affectedSide ? ` (${e(n.affectedSide)})` : ''}: UE ${e(n.brunUe || '-')} • Hand ${e(n.brunHand || '-')} • LE ${e(n.brunLe || '-')}</p>`);
                 if (n.barthel) rows.push(`<p>Barthel Index: <b>${e(n.barthel)}</b>/100</p>`);
+                if (n.sts5x || n.sitStatic || n.sitDynamic) rows.push(`<p>5xSTS: <b>${e(n.sts5x || '-')}</b> s • Sitting Static: ${e(n.sitStatic || '-')} / Dynamic: ${e(n.sitDynamic || '-')}</p>`);
+                if (n.shoulderSublux) rows.push(`<p>Shoulder sublux / Pain: ${e(n.shoulderSublux)}</p>`);
+                if (n.coordination) rows.push(`<p>Coordination: ${e(n.coordination)}</p>`);
                 if (n.bedMobility || n.transfer || n.ambulation) rows.push(`<p>Bed mobility: ${e(n.bedMobility || '-')} • Transfer: ${e(n.transfer || '-')} • Ambulation: ${e(n.ambulation || '-')}</p>`);
                 if (flags.length) rows.push(`<p>Screening: ${e(flags.join(', '))}</p>`);
                 if (n.note) rows.push(`<p class="whitespace-pre-line">${e(n.note)}</p>`);
@@ -4996,7 +5018,70 @@ service cloud.firestore {
             }
 
             safeCreateIcons();
+            renderProgressSnapshot(visits);
             renderChart(visits);
+        }
+
+        function renderProgressSnapshot(visits) {
+            const card = document.getElementById('progress-snapshot-card');
+            if (!card) return;
+            if (!visits || visits.length < 2) {
+                card.classList.add('hidden');
+                card.innerHTML = '';
+                return;
+            }
+            const defs = [
+                { label: '30STS', unit: ' ครั้ง', higherBetter: true, get: v => v.sts30 },
+                { label: '5xSTS', unit: 's', higherBetter: false, get: v => v.specialty?.neuro?.sts5x },
+                { label: 'TUG', unit: 's', higherBetter: false, get: v => v.tug },
+                { label: 'BBS', unit: '', higherBetter: true, get: v => v.bbs },
+                { label: 'FRT', unit: ' ซม.', higherBetter: true, get: v => v.frt },
+                { label: 'Gait Speed', unit: ' m/s', higherBetter: true, get: v => v.gaitSpeed },
+                { label: 'Pain', unit: '/10', higherBetter: false, get: v => v.pain }
+            ];
+            const items = [];
+            defs.forEach(d => {
+                const pts = visits.map(v => {
+                    const raw = d.get(v);
+                    if (raw === null || raw === undefined || raw === '') return null;
+                    const n = parseFloat(raw);
+                    return isNaN(n) ? null : { date: v.date, val: n };
+                }).filter(Boolean);
+                if (pts.length < 2) return;
+                const first = pts[0].val;
+                const last = pts[pts.length - 1].val;
+                const diff = Math.round((last - first) * 100) / 100;
+                const improved = diff !== 0 && (d.higherBetter ? diff > 0 : diff < 0);
+                const worse = diff !== 0 && !improved;
+                const cls = improved ? 'text-emerald-700 bg-emerald-50 border-emerald-200'
+                    : worse ? 'text-rose-700 bg-rose-50 border-rose-200'
+                    : 'text-slate-600 bg-slate-50 border-slate-200';
+                const sign = diff > 0 ? '+' : '';
+                const fmt = n => Number.isInteger(n) ? String(n) : (Math.round(n * 100) / 100).toString();
+                items.push(`
+                    <div class="rounded-xl border ${cls} px-3 py-2">
+                        <p class="text-[10px] font-medium opacity-80">${d.label}</p>
+                        <p class="text-xs font-semibold mt-0.5 whitespace-nowrap">${fmt(first)} → ${fmt(last)}${d.unit}</p>
+                        <p class="text-[10px] font-bold">${diff === 0 ? 'คงที่' : `${sign}${fmt(diff)}${d.unit}`}</p>
+                    </div>
+                `);
+            });
+            if (items.length === 0) {
+                card.classList.add('hidden');
+                card.innerHTML = '';
+                return;
+            }
+            card.classList.remove('hidden');
+            card.innerHTML = `
+                <div class="flex items-center justify-between gap-2">
+                    <h3 class="text-sm font-semibold text-slate-800 flex items-center gap-1.5">
+                        <i data-lucide="activity" class="w-4 h-4 text-blue-600"></i> สรุปความก้าวหน้า (ครั้งแรก vs ล่าสุด)
+                    </h3>
+                    <span class="text-[11px] text-slate-400">${formatDateTH(visits[0].date)} → ${formatDateTH(visits[visits.length - 1].date)}</span>
+                </div>
+                <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">${items.join('')}</div>
+            `;
+            safeCreateIcons();
         }
 
         function saveVisit(e) {

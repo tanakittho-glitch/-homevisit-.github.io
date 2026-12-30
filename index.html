@@ -579,6 +579,79 @@
                         </div>
                     </details>
 
+                    <!-- Vital Signs (Separated above EMR Assessment Module) -->
+                    <details id="vitals-panel" class="group border border-slate-200 rounded-2xl bg-slate-50/50 open:bg-white transition-colors" open>
+                        <summary class="flex items-center justify-between px-4 py-3 cursor-pointer text-sm font-semibold text-slate-700 select-none">
+                            <span class="flex items-center gap-2"><i data-lucide="heart-pulse" class="w-4 h-4 text-blue-600"></i> Vital Signs (BP / HR / SpO2)</span>
+                            <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400 group-open:rotate-180 transition-transform"></i>
+                        </summary>
+                        <div class="px-4 pb-4 pt-3 border-t border-slate-100 space-y-3 text-xs">
+                            <div class="grid grid-cols-1 lg:grid-cols-3 gap-3">
+                                <div class="bg-slate-50/80 border border-slate-200 rounded-xl p-3 space-y-2">
+                                    <p class="font-semibold text-slate-700">ก่อนออกกำลังกาย</p>
+                                    <div class="grid grid-cols-3 gap-2">
+                                        <div>
+                                            <label class="block font-medium text-slate-600 mb-1">BP (mmHg)</label>
+                                            <input type="text" id="v-bp-pre" placeholder="126/78" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white">
+                                        </div>
+                                        <div>
+                                            <label class="block font-medium text-slate-600 mb-1">HR (bpm)</label>
+                                            <input type="number" id="v-hr-pre" min="0" max="300" step="1" placeholder="72" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white">
+                                        </div>
+                                        <div>
+                                            <label class="block font-medium text-slate-600 mb-1">SpO2 (%)</label>
+                                            <input type="number" id="v-spo2-pre" min="0" max="100" step="1" placeholder="98" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white">
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="bg-slate-50/80 border border-slate-200 rounded-xl p-3 space-y-2">
+                                    <p class="font-semibold text-slate-700">ขณะออกกำลังกาย 30 นาที</p>
+                                    <div class="grid grid-cols-3 gap-2">
+                                        <div>
+                                            <label class="block font-medium text-slate-600 mb-1">BP (mmHg)</label>
+                                            <input type="text" id="v-bp-30m" placeholder="138/82" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white">
+                                        </div>
+                                        <div>
+                                            <label class="block font-medium text-slate-600 mb-1">HR (bpm)</label>
+                                            <input type="number" id="v-hr-30m" min="0" max="300" step="1" placeholder="105" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white">
+                                        </div>
+                                        <div>
+                                            <label class="block font-medium text-slate-600 mb-1">SpO2 (%)</label>
+                                            <input type="number" id="v-spo2-30m" min="0" max="100" step="1" placeholder="97" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white">
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="bg-slate-50/80 border border-slate-200 rounded-xl p-3 space-y-2">
+                                    <p class="font-semibold text-slate-700">หลังออกกำลังกาย</p>
+                                    <div class="grid grid-cols-3 gap-2">
+                                        <div>
+                                            <label class="block font-medium text-slate-600 mb-1">BP (mmHg)</label>
+                                            <input type="text" id="v-bp-post" placeholder="122/76" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white">
+                                        </div>
+                                        <div>
+                                            <label class="block font-medium text-slate-600 mb-1">HR (bpm)</label>
+                                            <input type="number" id="v-hr-post" min="0" max="300" step="1" placeholder="76" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white">
+                                        </div>
+                                        <div>
+                                            <label class="block font-medium text-slate-600 mb-1">SpO2 (%)</label>
+                                            <input type="number" id="v-spo2-post" min="0" max="100" step="1" placeholder="98" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white">
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                                <div>
+                                    <label class="block font-medium text-slate-600 mb-1">อุปกรณ์ช่วยเดินหลัก (ในชีวิตประจำวัน)</label>
+                                    <input type="text" id="v-device" list="assistive-devices-list" placeholder="เช่น ไม่ใช้, Cane, Walker" class="w-full px-3 py-1.5 rounded-lg border border-slate-200 bg-white">
+                                </div>
+                                <div class="sm:col-span-2 flex flex-wrap items-center gap-4 pt-2">
+                                    <label class="inline-flex items-center gap-1.5 cursor-pointer"><input type="checkbox" id="v-vision" class="rounded text-blue-600"> มีปัญหาการมองเห็น / แว่นตา</label>
+                                    <label class="inline-flex items-center gap-1.5 cursor-pointer"><input type="checkbox" id="v-meds-risk" class="rounded text-rose-600"> ยาเสี่ยงง่วง/หน้ามืด</label>
+                                </div>
+                            </div>
+                        </div>
+                    </details>
+
                     <!-- EMR Dynamic Assessment Module (3 Tabs: Subjective & Precautions / Physical Exam / Outcome & Plan) -->
                     <div id="emr-dynamic-card" class="border border-blue-200/80 rounded-2xl bg-white shadow-sm overflow-hidden">
                         <!-- Header + Category Selector -->
@@ -618,7 +691,19 @@
                         <!-- Dynamic Tab Panes -->
                         <div class="p-4 text-xs">
                             <div id="emr-pane-subjective" class="emr-pane space-y-3"></div>
-                            <div id="emr-pane-exam" class="emr-pane hidden space-y-3"></div>
+                            <div id="emr-pane-exam" class="emr-pane hidden space-y-3">
+                                <div id="emr-pane-exam-dynamic" class="space-y-3"></div>
+                                <!-- ROM & Flexibility (moved into EMR Assessment Module; persistent across category switches) -->
+                                <div class="bg-slate-50 p-3 rounded-xl border border-slate-200/80 space-y-2">
+                                    <div class="flex flex-wrap items-center justify-between gap-2">
+                                        <p class="font-semibold text-slate-700">ROM &amp; ความยืดหยุ่น (บันทึกเพิ่มเติม)</p>
+                                        <button type="button" onclick="openGoniometerModal()" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-medium transition-colors shadow-sm">
+                                            <i data-lucide="compass" class="w-3.5 h-3.5"></i> กล้องวัดมุม ROM
+                                        </button>
+                                    </div>
+                                    <textarea id="v-rom-note" rows="3" placeholder="เช่น Hip flexion R 110° / L 120°, Knee ext lag R 5°, Tight hamstring (SLR 55°), Ankle DF limited..." class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white outline-none focus:border-blue-500"></textarea>
+                                </div>
+                            </div>
                             <div id="emr-pane-outcome" class="emr-pane hidden space-y-3"></div>
                         </div>
                     </div>
@@ -678,151 +763,6 @@
                             </select>
                         </div>
                     </div>
-
-                    <!-- Specialty Pattern Form (Case Type: Neuro / Ortho / Sport Rehab) -->
-                    <details id="specialty-panel" class="group border border-slate-200 rounded-xl bg-slate-50/40 open:bg-white transition-colors text-xs">
-                        <summary class="flex items-center justify-between px-4 py-3 cursor-pointer text-sm font-medium text-slate-700 select-none">
-                            <span class="flex items-center gap-2">
-                                <i data-lucide="layers" class="w-4 h-4 text-blue-600"></i> แบบประเมินเฉพาะทาง
-                                <span id="sp-case-badge" class="text-[10px] font-medium px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-100">Neuro</span>
-                            </span>
-                            <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400 group-open:rotate-180 transition-transform"></i>
-                        </summary>
-                        <div class="px-4 pb-4 pt-3 border-t border-slate-100 space-y-3">
-                            <div class="flex flex-wrap gap-1.5">
-                                <button type="button" data-sp-tab="neuro" onclick="switchSpecialtyTab('neuro')" class="sp-tab px-2.5 py-1.5 rounded-lg font-medium">Neuro</button>
-                                <button type="button" data-sp-tab="ortho_pain" onclick="switchSpecialtyTab('ortho_pain')" class="sp-tab px-2.5 py-1.5 rounded-lg font-medium">Ortho Pain</button>
-                                <button type="button" data-sp-tab="postop_tka" onclick="switchSpecialtyTab('postop_tka')" class="sp-tab px-2.5 py-1.5 rounded-lg font-medium">TKA</button>
-                                <button type="button" data-sp-tab="postop_tha" onclick="switchSpecialtyTab('postop_tha')" class="sp-tab px-2.5 py-1.5 rounded-lg font-medium">THA</button>
-                                <button type="button" data-sp-tab="postop_spine" onclick="switchSpecialtyTab('postop_spine')" class="sp-tab px-2.5 py-1.5 rounded-lg font-medium">Spine</button>
-                                <button type="button" data-sp-tab="postop_acl" onclick="switchSpecialtyTab('postop_acl')" class="sp-tab px-2.5 py-1.5 rounded-lg font-medium">ACL</button>
-                                <button type="button" data-sp-tab="sport" onclick="switchSpecialtyTab('sport')" class="sp-tab px-2.5 py-1.5 rounded-lg font-medium">Sport Rehab</button>
-                            </div>
-                        <div id="sp-dynamic-panel" data-sp-panel="dynamic" class="hidden space-y-3"></div>
-
-                        <!-- Neuro Pattern -->
-                        <div data-sp-panel="neuro" class="space-y-3">
-                            <div>
-                                <p class="font-semibold text-slate-700 mb-1.5">Tone / Spasticity (Modified Ashworth Scale)</p>
-                                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                                    <div><label class="sp-lb">UE ซ้าย</label><select data-sp="neuro.masUeL" class="sp-in"><option value="">-</option><option>0</option><option>1</option><option>1+</option><option>2</option><option>3</option><option>4</option></select></div>
-                                    <div><label class="sp-lb">UE ขวา</label><select data-sp="neuro.masUeR" class="sp-in"><option value="">-</option><option>0</option><option>1</option><option>1+</option><option>2</option><option>3</option><option>4</option></select></div>
-                                    <div><label class="sp-lb">LE ซ้าย</label><select data-sp="neuro.masLeL" class="sp-in"><option value="">-</option><option>0</option><option>1</option><option>1+</option><option>2</option><option>3</option><option>4</option></select></div>
-                                    <div><label class="sp-lb">LE ขวา</label><select data-sp="neuro.masLeR" class="sp-in"><option value="">-</option><option>0</option><option>1</option><option>1+</option><option>2</option><option>3</option><option>4</option></select></div>
-                                </div>
-                            </div>
-                            <div>
-                                <p class="font-semibold text-slate-700 mb-1.5">Motor Recovery (Brunnstrom Stage)</p>
-                                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                                    <div><label class="sp-lb">ข้างที่อ่อนแรง</label><select data-sp="neuro.affectedSide" class="sp-in"><option value="">-</option><option>ซ้าย</option><option>ขวา</option><option>ทั้งสองข้าง</option></select></div>
-                                    <div><label class="sp-lb">UE</label><select data-sp="neuro.brunUe" class="sp-in"><option value="">-</option><option>I</option><option>II</option><option>III</option><option>IV</option><option>V</option><option>VI</option></select></div>
-                                    <div><label class="sp-lb">Hand</label><select data-sp="neuro.brunHand" class="sp-in"><option value="">-</option><option>I</option><option>II</option><option>III</option><option>IV</option><option>V</option><option>VI</option></select></div>
-                                    <div><label class="sp-lb">LE</label><select data-sp="neuro.brunLe" class="sp-in"><option value="">-</option><option>I</option><option>II</option><option>III</option><option>IV</option><option>V</option><option>VI</option></select></div>
-                                </div>
-                            </div>
-                            <div>
-                                <p class="font-semibold text-slate-700 mb-1.5">Functional Independence</p>
-                                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                                    <div><label class="sp-lb">Barthel Index (0-100)</label><input type="number" min="0" max="100" step="5" data-sp="neuro.barthel" placeholder="เช่น 65" class="sp-in"></div>
-                                    <div><label class="sp-lb">Bed Mobility</label><select data-sp="neuro.bedMobility" class="sp-in"><option value="">-</option><option>Independent</option><option>Supervision</option><option>Min assist</option><option>Mod assist</option><option>Max assist</option><option>Dependent</option></select></div>
-                                    <div><label class="sp-lb">Transfer</label><select data-sp="neuro.transfer" class="sp-in"><option value="">-</option><option>Independent</option><option>Supervision</option><option>Min assist</option><option>Mod assist</option><option>Max assist</option><option>Dependent</option></select></div>
-                                    <div><label class="sp-lb">Ambulation</label><select data-sp="neuro.ambulation" class="sp-in"><option value="">-</option><option>Independent</option><option>Supervision</option><option>Min assist</option><option>Mod assist</option><option>Max assist</option><option>Non-ambulatory</option></select></div>
-                                </div>
-                            </div>
-                            <div>
-                                <p class="font-semibold text-slate-700 mb-1.5">Sitting Balance, 5xSTS &amp; Neuro Motor</p>
-                                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                                    <div><label class="sp-lb">5xSTS (วินาที)</label><input type="number" min="0" step="0.1" data-sp="neuro.sts5x" placeholder="เช่น 14.5" class="sp-in"></div>
-                                    <div><label class="sp-lb">Static Sitting</label><select data-sp="neuro.sitStatic" class="sp-in"><option value="">-</option><option>Good</option><option>Fair</option><option>Poor</option></select></div>
-                                    <div><label class="sp-lb">Dynamic Sitting</label><select data-sp="neuro.sitDynamic" class="sp-in"><option value="">-</option><option>Good</option><option>Fair</option><option>Poor</option></select></div>
-                                    <div><label class="sp-lb">Shoulder sublux / Pain</label><input type="text" data-sp="neuro.shoulderSublux" placeholder="เช่น R 1 finger, NRS 4" class="sp-in"></div>
-                                </div>
-                                <div class="mt-2">
-                                    <label class="sp-lb">Coordination (Finger-to-nose / Heel-to-shin)</label>
-                                    <input type="text" data-sp="neuro.coordination" placeholder="เช่น F-to-N: L intact / R dysmetria, H-to-S: intact" class="sp-in">
-                                </div>
-                            </div>
-                            <div>
-                                <p class="font-semibold text-slate-700 mb-1.5">Neuro Screening</p>
-                                <div class="flex flex-wrap gap-2">
-                                    <label class="sp-chip"><input type="checkbox" data-sp="neuro.neglect" class="rounded text-blue-600"> Neglect</label>
-                                    <label class="sp-chip"><input type="checkbox" data-sp="neuro.aphasia" class="rounded text-blue-600"> Aphasia / Dysarthria</label>
-                                    <label class="sp-chip"><input type="checkbox" data-sp="neuro.dysphagia" class="rounded text-blue-600"> Dysphagia</label>
-                                    <label class="sp-chip"><input type="checkbox" data-sp="neuro.clonus" class="rounded text-blue-600"> Clonus</label>
-                                    <label class="sp-chip"><input type="checkbox" data-sp="neuro.cognitive" class="rounded text-blue-600"> Cognitive impairment</label>
-                                    <label class="sp-chip"><input type="checkbox" data-sp="neuro.pusher" class="rounded text-blue-600"> Pusher syndrome</label>
-                                </div>
-                            </div>
-                            <div><label class="sp-lb">หมายเหตุ Neuro (เช่น Coordination, Synergy pattern, Reflex)</label><textarea rows="2" data-sp="neuro.note" class="sp-in"></textarea></div>
-                        </div>
-
-                        <!-- Ortho Pattern -->
-                        <div data-sp-panel="ortho" class="hidden space-y-3">
-                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                                <div><label class="sp-lb">บริเวณที่ตรวจ (Region)</label><select data-sp="ortho.region" class="sp-in"><option value="">-</option><option>Cervical</option><option>Thoracic</option><option>Lumbar</option><option>Shoulder</option><option>Elbow</option><option>Wrist/Hand</option><option>Hip</option><option>Knee</option><option>Ankle/Foot</option></select></div>
-                                <div><label class="sp-lb">ข้าง</label><select data-sp="ortho.side" class="sp-in"><option value="">-</option><option>ซ้าย</option><option>ขวา</option><option>ทั้งสองข้าง</option></select></div>
-                                <div><label class="sp-lb">Post-op / Diagnosis</label><input type="text" data-sp="ortho.dx" placeholder="เช่น TKA R (POD 14), Frozen shoulder" class="sp-in"></div>
-                            </div>
-                            <div>
-                                <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
-                                    <p class="font-semibold text-slate-700">ROM (องศา) — AROM / PROM</p>
-                                    <button type="button" onclick="openGoniometerModal()" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-medium transition-colors shadow-sm">
-                                        <i data-lucide="compass" class="w-3.5 h-3.5"></i> กล้องวัดมุม ROM
-                                    </button>
-                                </div>
-                                <div class="overflow-x-auto">
-                                    <table class="w-full min-w-[520px] text-left">
-                                        <thead class="text-slate-500"><tr><th class="py-1 pr-2 font-medium">Motion</th><th class="py-1 px-1 font-medium">AROM L</th><th class="py-1 px-1 font-medium">AROM R</th><th class="py-1 px-1 font-medium">PROM L</th><th class="py-1 px-1 font-medium">PROM R</th><th class="py-1 pl-1 font-medium">End-feel</th></tr></thead>
-                                        <tbody>
-                                            <tr><td class="py-1 pr-2"><input type="text" data-sp="ortho.rom1m" placeholder="เช่น Knee flexion" class="sp-in"></td><td class="px-1"><input type="text" data-sp="ortho.rom1al" class="sp-in"></td><td class="px-1"><input type="text" data-sp="ortho.rom1ar" class="sp-in"></td><td class="px-1"><input type="text" data-sp="ortho.rom1pl" class="sp-in"></td><td class="px-1"><input type="text" data-sp="ortho.rom1pr" class="sp-in"></td><td class="pl-1"><input type="text" data-sp="ortho.rom1ef" class="sp-in"></td></tr>
-                                            <tr><td class="py-1 pr-2"><input type="text" data-sp="ortho.rom2m" placeholder="เช่น Knee extension" class="sp-in"></td><td class="px-1"><input type="text" data-sp="ortho.rom2al" class="sp-in"></td><td class="px-1"><input type="text" data-sp="ortho.rom2ar" class="sp-in"></td><td class="px-1"><input type="text" data-sp="ortho.rom2pl" class="sp-in"></td><td class="px-1"><input type="text" data-sp="ortho.rom2pr" class="sp-in"></td><td class="pl-1"><input type="text" data-sp="ortho.rom2ef" class="sp-in"></td></tr>
-                                            <tr><td class="py-1 pr-2"><input type="text" data-sp="ortho.rom3m" class="sp-in"></td><td class="px-1"><input type="text" data-sp="ortho.rom3al" class="sp-in"></td><td class="px-1"><input type="text" data-sp="ortho.rom3ar" class="sp-in"></td><td class="px-1"><input type="text" data-sp="ortho.rom3pl" class="sp-in"></td><td class="px-1"><input type="text" data-sp="ortho.rom3pr" class="sp-in"></td><td class="pl-1"><input type="text" data-sp="ortho.rom3ef" class="sp-in"></td></tr>
-                                            <tr><td class="py-1 pr-2"><input type="text" data-sp="ortho.rom4m" class="sp-in"></td><td class="px-1"><input type="text" data-sp="ortho.rom4al" class="sp-in"></td><td class="px-1"><input type="text" data-sp="ortho.rom4ar" class="sp-in"></td><td class="px-1"><input type="text" data-sp="ortho.rom4pl" class="sp-in"></td><td class="px-1"><input type="text" data-sp="ortho.rom4pr" class="sp-in"></td><td class="pl-1"><input type="text" data-sp="ortho.rom4ef" class="sp-in"></td></tr>
-                                        </tbody>
-                                    </table>
-                                </div>
-                            </div>
-                            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                                <div><label class="sp-lb">เส้นรอบวง ซ้าย (ซม.)</label><input type="number" step="0.1" min="0" data-sp="ortho.girthL" class="sp-in"></div>
-                                <div><label class="sp-lb">เส้นรอบวง ขวา (ซม.)</label><input type="number" step="0.1" min="0" data-sp="ortho.girthR" class="sp-in"></div>
-                                <div class="col-span-2"><label class="sp-lb">ตำแหน่งวัด / Swelling</label><input type="text" data-sp="ortho.girthSite" placeholder="เช่น Mid-patella, Figure-of-8 ankle" class="sp-in"></div>
-                            </div>
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                                <div><label class="sp-lb">Palpation / Tenderness / Trigger point</label><textarea rows="2" data-sp="ortho.palpation" class="sp-in"></textarea></div>
-                                <div><label class="sp-lb">Special Tests (ระบุผล +/-)</label><textarea rows="2" data-sp="ortho.specialTests" placeholder="เช่น Neer (+), Hawkins (+), Lachman (-)" class="sp-in"></textarea></div>
-                            </div>
-                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                                <div><label class="sp-lb">Outcome Measure</label><select data-sp="ortho.outcomeTool" class="sp-in"><option value="">-</option><option>ODI</option><option>NDI</option><option>KOOS</option><option>WOMAC</option><option>LEFS</option><option>QuickDASH</option><option>SPADI</option><option>PSFS</option></select></div>
-                                <div><label class="sp-lb">คะแนน</label><input type="text" data-sp="ortho.outcomeScore" placeholder="เช่น 32%" class="sp-in"></div>
-                                <div><label class="sp-lb">ข้อจำกัดการใช้งานหลัก</label><input type="text" data-sp="ortho.limitation" placeholder="เช่น ขึ้นบันไดลำบาก" class="sp-in"></div>
-                            </div>
-                        </div>
-
-                        <!-- Sport Rehab Pattern -->
-                        <div data-sp-panel="sport" class="hidden space-y-3">
-                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                                <div><label class="sp-lb">ชนิดกีฬา / ตำแหน่ง</label><input type="text" data-sp="sport.sport" placeholder="เช่น ฟุตบอล / กองหน้า" class="sp-in"></div>
-                                <div><label class="sp-lb">การบาดเจ็บ</label><input type="text" data-sp="sport.injury" placeholder="เช่น ACLR R, Ankle sprain gr.II" class="sp-in"></div>
-                                <div><label class="sp-lb">วันที่บาดเจ็บ / ผ่าตัด</label><input type="date" data-sp="sport.injuryDate" class="sp-in"></div>
-                            </div>
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                                <div><label class="sp-lb">ระยะการฟื้นฟู (Phase)</label><select data-sp="sport.phase" class="sp-in"><option value="">-</option><option>Acute / Protection</option><option>Sub-acute / Controlled motion</option><option>Strengthening</option><option>Advanced / Plyometric</option><option>Return to Sport</option></select></div>
-                                <div><label class="sp-lb">Return-to-Sport Stage</label><select data-sp="sport.rtsStage" class="sp-in"><option value="">-</option><option>1. Pain-free ROM</option><option>2. Strength</option><option>3. Plyometric / Agility</option><option>4. Sport-specific training</option><option>5. Return to Play</option></select></div>
-                            </div>
-                            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                                <div><label class="sp-lb">RPE (0-10)</label><input type="number" min="0" max="10" step="1" data-sp="sport.rpe" class="sp-in"></div>
-                                <div><label class="sp-lb">Pain ขณะฝึก (0-10)</label><input type="number" min="0" max="10" step="1" data-sp="sport.painDuring" class="sp-in"></div>
-                                <div><label class="sp-lb">Pain 24 ชม. หลังฝึก</label><input type="number" min="0" max="10" step="1" data-sp="sport.pain24h" class="sp-in"></div>
-                                <div><label class="sp-lb">บวม/ตึงหลังฝึก</label><select data-sp="sport.reaction" class="sp-in"><option value="">-</option><option>ไม่มี</option><option>เล็กน้อย</option><option>ปานกลาง</option><option>มาก</option></select></div>
-                            </div>
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                                <div><label class="sp-lb">Functional / Performance Tests (ค่าซ้าย-ขวา)</label><textarea rows="3" data-sp="sport.functionalTests" placeholder="เช่น Single hop L 120 / R 95 cm, Y-Balance ANT L 62 / R 55 cm" class="sp-in"></textarea></div>
-                                <div><label class="sp-lb">Strength / Endurance</label><textarea rows="3" data-sp="sport.strength" placeholder="เช่น Quad isometric L 30 / R 22 kg, Single-leg squat 10 reps" class="sp-in"></textarea></div>
-                            </div>
-                            <div><label class="sp-lb">เป้าหมาย / เกณฑ์ผ่านไปขั้นถัดไป</label><input type="text" data-sp="sport.goal" placeholder="เช่น Pain ≤ 2/10, วิ่ง 20 นาทีไม่มีอาการ" class="sp-in"></div>
-                        </div>
-                        </div>
-                    </details>
 
                     <!-- Interactive Body Map (Pain / Numbness) -->
                     <details id="bodymap-panel" class="group border border-slate-200 rounded-xl bg-slate-50/40 open:bg-white transition-colors text-xs">
@@ -1034,138 +974,6 @@
 
                         </div>
                     </details><!-- /neuro-balance-wrapper -->
-
-                    <!-- Accordion 4: Vitals (BP), ROM, Sensation, Posture/Gait -->
-                    <details class="group border border-slate-200 rounded-xl bg-slate-50/50 open:bg-white transition-colors">
-                        <summary class="flex items-center justify-between px-4 py-3 cursor-pointer text-sm font-semibold text-slate-700 select-none">
-                            <span class="flex items-center gap-2"><i data-lucide="heart-pulse" class="w-4 h-4 text-blue-600"></i> 4. BP, ROM &amp; ความยืดหยุ่น, Sensation, Posture/Gait</span>
-                            <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400 group-open:rotate-180 transition-transform"></i>
-                        </summary>
-                        <div class="px-4 pb-4 pt-3 border-t border-slate-100 space-y-4 text-xs">
-                            <!-- Vitals (BP, HR, SpO2) & Red Flags -->
-                            <div class="grid grid-cols-1 lg:grid-cols-3 gap-3">
-                                <div class="bg-slate-50/80 border border-slate-200 rounded-xl p-3 space-y-2">
-                                    <p class="font-semibold text-slate-700">ก่อนออกกำลังกาย</p>
-                                    <div class="grid grid-cols-3 gap-2">
-                                        <div>
-                                            <label class="block font-medium text-slate-600 mb-1">BP (mmHg)</label>
-                                            <input type="text" id="v-bp-pre" placeholder="126/78" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white">
-                                        </div>
-                                        <div>
-                                            <label class="block font-medium text-slate-600 mb-1">HR (bpm)</label>
-                                            <input type="number" id="v-hr-pre" min="0" max="300" step="1" placeholder="72" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white">
-                                        </div>
-                                        <div>
-                                            <label class="block font-medium text-slate-600 mb-1">SpO2 (%)</label>
-                                            <input type="number" id="v-spo2-pre" min="0" max="100" step="1" placeholder="98" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white">
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="bg-slate-50/80 border border-slate-200 rounded-xl p-3 space-y-2">
-                                    <p class="font-semibold text-slate-700">ขณะออกกำลังกาย 30 นาที</p>
-                                    <div class="grid grid-cols-3 gap-2">
-                                        <div>
-                                            <label class="block font-medium text-slate-600 mb-1">BP (mmHg)</label>
-                                            <input type="text" id="v-bp-30m" placeholder="138/82" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white">
-                                        </div>
-                                        <div>
-                                            <label class="block font-medium text-slate-600 mb-1">HR (bpm)</label>
-                                            <input type="number" id="v-hr-30m" min="0" max="300" step="1" placeholder="105" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white">
-                                        </div>
-                                        <div>
-                                            <label class="block font-medium text-slate-600 mb-1">SpO2 (%)</label>
-                                            <input type="number" id="v-spo2-30m" min="0" max="100" step="1" placeholder="97" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white">
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="bg-slate-50/80 border border-slate-200 rounded-xl p-3 space-y-2">
-                                    <p class="font-semibold text-slate-700">หลังออกกำลังกาย</p>
-                                    <div class="grid grid-cols-3 gap-2">
-                                        <div>
-                                            <label class="block font-medium text-slate-600 mb-1">BP (mmHg)</label>
-                                            <input type="text" id="v-bp-post" placeholder="122/76" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white">
-                                        </div>
-                                        <div>
-                                            <label class="block font-medium text-slate-600 mb-1">HR (bpm)</label>
-                                            <input type="number" id="v-hr-post" min="0" max="300" step="1" placeholder="76" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white">
-                                        </div>
-                                        <div>
-                                            <label class="block font-medium text-slate-600 mb-1">SpO2 (%)</label>
-                                            <input type="number" id="v-spo2-post" min="0" max="100" step="1" placeholder="98" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white">
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-                                <div>
-                                    <label class="block font-medium text-slate-600 mb-1">อุปกรณ์ช่วยเดินหลัก (ในชีวิตประจำวัน)</label>
-                                    <input type="text" id="v-device" list="assistive-devices-list" placeholder="เช่น ไม่ใช้, Cane, Walker" class="w-full px-3 py-1.5 rounded-lg border border-slate-200 bg-white">
-                                </div>
-                                <div class="sm:col-span-2 flex flex-wrap items-center gap-4 pt-2">
-                                    <label class="inline-flex items-center gap-1.5 cursor-pointer"><input type="checkbox" id="v-vision" class="rounded text-blue-600"> มีปัญหาการมองเห็น / แว่นตา</label>
-                                    <label class="inline-flex items-center gap-1.5 cursor-pointer"><input type="checkbox" id="v-meds-risk" class="rounded text-rose-600"> ยาเสี่ยงง่วง/หน้ามืด</label>
-                                </div>
-                            </div>
-                            <!-- ROM & Sensation -->
-                            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-                                <div class="bg-slate-50 p-3 rounded-xl space-y-2">
-                                    <div class="flex flex-wrap items-center justify-between gap-2">
-                                        <p class="font-semibold text-slate-700">ROM &amp; ความยืดหยุ่น (กรอกข้อมูลเอง)</p>
-                                        <button type="button" onclick="openGoniometerModal()" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-medium transition-colors shadow-sm">
-                                            <i data-lucide="compass" class="w-3.5 h-3.5"></i> กล้องวัดมุม ROM
-                                        </button>
-                                    </div>
-                                    <textarea id="v-rom-note" rows="3" placeholder="เช่น Hip flexion R 110° / L 120°, Knee ext lag R 5°, Tight hamstring (SLR 55°), Ankle DF limited..." class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white outline-none focus:border-blue-500"></textarea>
-                                </div>
-                                <div class="bg-slate-50 p-3 rounded-xl space-y-2">
-                                    <p class="font-semibold text-slate-700">Sensation &amp; Proprioception (รยางค์ล่าง)</p>
-                                    <div class="grid grid-cols-3 gap-2">
-                                        <div>
-                                            <label class="block text-slate-500 mb-1">Light Touch</label>
-                                            <select id="sen-lt" class="w-full px-2 py-1.5 rounded-lg border border-slate-200 bg-white">
-                                                <option value="">-</option>
-                                                <option value="Intact">Intact</option>
-                                                <option value="Impaired">Impaired</option>
-                                                <option value="Absent">Absent</option>
-                                            </select>
-                                        </div>
-                                        <div>
-                                            <label class="block text-slate-500 mb-1">Pinprick</label>
-                                            <select id="sen-pp" class="w-full px-2 py-1.5 rounded-lg border border-slate-200 bg-white">
-                                                <option value="">-</option>
-                                                <option value="Intact">Intact</option>
-                                                <option value="Impaired">Impaired</option>
-                                                <option value="Absent">Absent</option>
-                                            </select>
-                                        </div>
-                                        <div>
-                                            <label class="block text-slate-500 mb-1">Proprioception</label>
-                                            <select id="sen-prop" class="w-full px-2 py-1.5 rounded-lg border border-slate-200 bg-white">
-                                                <option value="">-</option>
-                                                <option value="Intact">Intact</option>
-                                                <option value="Impaired">Impaired</option>
-                                                <option value="Absent">Absent</option>
-                                            </select>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                            <!-- Posture / Gait -->
-                            <div>
-                                <p class="font-semibold text-slate-700 mb-2">Posture &amp; Gait Observation (ติ๊กสิ่งที่พบ)</p>
-                                <div class="flex flex-wrap gap-2">
-                                    <label class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-slate-50 rounded-lg border border-slate-200 cursor-pointer"><input type="checkbox" name="gait-check" value="Antalgic gait" class="rounded text-blue-600"> Antalgic gait</label>
-                                    <label class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-slate-50 rounded-lg border border-slate-200 cursor-pointer"><input type="checkbox" name="gait-check" value="Crouched gait" class="rounded text-blue-600"> Crouched gait</label>
-                                    <label class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-slate-50 rounded-lg border border-slate-200 cursor-pointer"><input type="checkbox" name="gait-check" value="Trendelenburg" class="rounded text-blue-600"> Trendelenburg</label>
-                                    <label class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-slate-50 rounded-lg border border-slate-200 cursor-pointer"><input type="checkbox" name="gait-check" value="Shuffling gait" class="rounded text-blue-600"> Shuffling gait</label>
-                                    <label class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-slate-50 rounded-lg border border-slate-200 cursor-pointer"><input type="checkbox" name="gait-check" value="Wide-base gait" class="rounded text-blue-600"> Wide-base gait</label>
-                                    <label class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-slate-50 rounded-lg border border-slate-200 cursor-pointer"><input type="checkbox" name="gait-check" value="Foot drop" class="rounded text-blue-600"> Foot drop</label>
-                                    <label class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-slate-50 rounded-lg border border-slate-200 cursor-pointer"><input type="checkbox" name="gait-check" value="หลังค่อม (Kyphosis)" class="rounded text-blue-600"> หลังค่อม (Kyphosis)</label>
-                                    <label class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-slate-50 rounded-lg border border-slate-200 cursor-pointer"><input type="checkbox" name="gait-check" value="ลำตัวเอียง/ไม่สมดุล" class="rounded text-blue-600"> ลำตัวเอียง</label>
-                                </div>
-                            </div>
-                        </div>
-                    </details>
 
                     <div class="space-y-2">
                         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5">
@@ -5161,9 +4969,9 @@ service cloud.firestore {
 
             document.getElementById('v-rom-note').value = v.romNote || '';
             const sen = v.sensation || {};
-            document.getElementById('sen-lt').value = sen.lt || '';
-            document.getElementById('sen-pp').value = sen.pp || '';
-            document.getElementById('sen-prop').value = sen.prop || '';
+            const senLt = document.getElementById('sen-lt'); if (senLt) senLt.value = sen.lt || '';
+            const senPp = document.getElementById('sen-pp'); if (senPp) senPp.value = sen.pp || '';
+            const senProp = document.getElementById('sen-prop'); if (senProp) senProp.value = sen.prop || '';
 
             const gaitSet = new Set(Array.isArray(v.gait) ? v.gait : []);
             document.querySelectorAll('input[name="gait-check"]').forEach(el => {
@@ -5474,6 +5282,7 @@ service cloud.firestore {
             }
 
             const editId = document.getElementById('v-edit-id').value || editingVisitId;
+            const existingVisitForPreserve = editId ? (p.visits || []).find(x => x.id === editId) : null;
             const mmt = {};
             MMT_MUSCLES.forEach(m => {
                 const key = muscleKey(m);
@@ -5521,14 +5330,16 @@ service cloud.firestore {
                 dynamicBal: [...document.querySelectorAll('input[name="db-check"]:checked')].map(el => el.value),
                 dynamicDevice: document.getElementById('v-dynamic-device').value.trim(),
                 romNote: document.getElementById('v-rom-note').value.trim(),
-                sensation: {
+                sensation: (document.getElementById('sen-lt')) ? {
                     lt: document.getElementById('sen-lt').value,
                     pp: document.getElementById('sen-pp').value,
                     prop: document.getElementById('sen-prop').value
-                },
-                gait: [...document.querySelectorAll('input[name="gait-check"]:checked')].map(el => el.value),
+                } : (existingVisitForPreserve?.sensation || null),
+                gait: document.querySelectorAll('input[name="gait-check"]').length
+                    ? [...document.querySelectorAll('input[name="gait-check"]:checked')].map(el => el.value)
+                    : (existingVisitForPreserve?.gait || []),
                 mmt: Object.keys(mmt).length ? mmt : null,
-                specialty: collectSpecialtyData(),
+                specialty: document.getElementById('specialty-panel') ? collectSpecialtyData() : (existingVisitForPreserve?.specialty || null),
                 category: emrCategory,
                 moduleData: emrModuleData,
                 bodyMap: collectBodyMap(),
@@ -7230,7 +7041,7 @@ service cloud.firestore {
                         </div>
                     </div>`;
             }
-            const examEl = document.getElementById('emr-pane-exam');
+            const examEl = document.getElementById('emr-pane-exam-dynamic');
             if (examEl) examEl.innerHTML = examHtml;
 
             // --- TAB 3: Outcome & Plan ---
@@ -7674,9 +7485,8 @@ service cloud.firestore {
             if (noteEl) {
                 const cur = noteEl.value.trim();
                 noteEl.value = cur ? `${cur}\n${snippet}` : snippet;
-                // Ensure Accordion 4 is visible/open so user sees the inserted value
-                const det = noteEl.closest('details');
-                if (det) det.open = true;
+                // Switch EMR tab to Physical Exam so user sees the inserted ROM value
+                if (typeof switchEmrTab === 'function') switchEmrTab('exam');
             }
             closeGoniometerModal();
             showToast(`แทรกผล "${snippet}" ลงบันทึก ROM แล้ว`);

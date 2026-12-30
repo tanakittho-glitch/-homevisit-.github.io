@@ -579,11 +579,55 @@
                         </div>
                     </details>
 
+                    <!-- EMR Dynamic Assessment Module (3 Tabs: Subjective & Precautions / Physical Exam / Outcome & Plan) -->
+                    <div id="emr-dynamic-card" class="border border-blue-200/80 rounded-2xl bg-white shadow-sm overflow-hidden">
+                        <!-- Header + Category Selector -->
+                        <div class="px-4 py-3 bg-slate-50/80 border-b border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                            <div class="flex items-center gap-2 min-w-0">
+                                <div class="w-8 h-8 rounded-xl bg-blue-600 text-white flex items-center justify-center shrink-0">
+                                    <i data-lucide="stethoscope" class="w-4 h-4"></i>
+                                </div>
+                                <div class="min-w-0">
+                                    <p class="text-sm font-bold text-slate-800 leading-tight">EMR Assessment Module</p>
+                                    <p class="text-[11px] text-slate-500 truncate">เลือกหมวดหมู่โรคเพื่อแสดงเฉพาะฟิลด์ที่จำเป็น</p>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-2 shrink-0">
+                                <label for="emr-category" class="text-xs font-medium text-slate-600 whitespace-nowrap">Category:</label>
+                                <select id="emr-category" onchange="onEmrCategoryChange(this.value)" class="px-3 py-1.5 rounded-xl border border-blue-200 bg-white text-xs font-semibold text-blue-800 outline-none focus:border-blue-500">
+                                    <option value="ORTHO_PAIN">Ortho Pain (ทั่วไป)</option>
+                                    <option value="TKA">Post-op TKA (เข่า)</option>
+                                    <option value="THA">Post-op THA (สะโพก)</option>
+                                    <option value="SPINE">Post-op Spine (กระดูกสันหลัง)</option>
+                                    <option value="ACLR">Sport Rehab: ACLR</option>
+                                    <option value="SCI">SCI (บาดเจ็บไขสันหลัง)</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Real-time Precautions / Red Flag Auto-Banner -->
+                        <div id="emr-alert-banner" class="hidden px-4 py-2.5 text-xs font-medium border-b flex items-start gap-2"></div>
+
+                        <!-- 3 Sub-Tabs Bar -->
+                        <div class="px-3 pt-2.5 bg-slate-50/40 border-b border-slate-200 flex gap-1.5 overflow-x-auto" role="tablist">
+                            <button type="button" data-emr-tab="subjective" onclick="switchEmrTab('subjective')" class="emr-tab-btn px-3 py-2 rounded-t-xl text-xs font-semibold whitespace-nowrap border-b-2 transition-colors">1. Subjective &amp; Precautions</button>
+                            <button type="button" data-emr-tab="exam" onclick="switchEmrTab('exam')" class="emr-tab-btn px-3 py-2 rounded-t-xl text-xs font-semibold whitespace-nowrap border-b-2 transition-colors">2. Physical Exam</button>
+                            <button type="button" data-emr-tab="outcome" onclick="switchEmrTab('outcome')" class="emr-tab-btn px-3 py-2 rounded-t-xl text-xs font-semibold whitespace-nowrap border-b-2 transition-colors">3. Outcome &amp; Plan</button>
+                        </div>
+
+                        <!-- Dynamic Tab Panes -->
+                        <div class="p-4 text-xs">
+                            <div id="emr-pane-subjective" class="emr-pane space-y-3"></div>
+                            <div id="emr-pane-exam" class="emr-pane hidden space-y-3"></div>
+                            <div id="emr-pane-outcome" class="emr-pane hidden space-y-3"></div>
+                        </div>
+                    </div>
+
                     <!-- Core Metrics -->
                     <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
                         <div class="col-span-2 sm:col-span-1">
                             <label class="block text-xs font-medium text-slate-600 mb-1">วันที่ตรวจ <span class="text-rose-500">*</span></label>
-                            <input type="date" id="v-date" required class="w-full px-3 py-2 rounded-xl border border-slate-200 focus:border-blue-500 outline-none text-sm">
+                            <input type="date" id="v-date" required onchange="updateEmrCalculations()" class="w-full px-3 py-2 rounded-xl border border-slate-200 focus:border-blue-500 outline-none text-sm">
                         </div>
                         <div>
                             <label class="block text-xs font-medium text-slate-600 mb-1">30STS (ครั้ง)</label>
@@ -5064,6 +5108,7 @@ service cloud.firestore {
                 fillBodyMap(null);
                 fillSpecialtyData(null);
                 switchSpecialtyTab(getCurrentPatientCaseType());
+                populateEmrModule(null, false);
                 updateLiveInterpretations();
                 updateVisitFormModeUI('blank');
                 return;
@@ -5140,6 +5185,7 @@ service cloud.firestore {
             fillSpecialtyData(v.specialty);
             const patientCaseType = getCurrentPatientCaseType();
             switchSpecialtyTab(isEditMode ? (v.specialty?.type || patientCaseType) : patientCaseType);
+            populateEmrModule(v, isEditMode);
 
             document.getElementById('v-note').value = isEditMode ? (v.note || '') : '';
             updateLiveInterpretations();
@@ -5294,6 +5340,11 @@ service cloud.firestore {
                         <p class="font-semibold text-blue-800 flex items-center gap-1.5">แบบประเมินเฉพาะทาง</p>
                         ${specialtySummaryHtml(latestExam.specialty)}
                     </div>` : ''}
+                    ${emrSummaryHtml(latestExam) ? `
+                    <div class="md:col-span-3 bg-sky-50/70 border border-sky-200/80 p-3 rounded-xl space-y-1">
+                        <p class="font-semibold text-sky-800 flex items-center gap-1.5">สรุป EMR Module (${escapeHtml(latestExam.category || 'ORTHO_PAIN')})</p>
+                        ${emrSummaryHtml(latestExam)}
+                    </div>` : ''}
                     ${(bodyMapSummaryHtml(latestExam.bodyMap) || latestExam.nextVisitDate) ? `
                     <div class="md:col-span-3 bg-slate-50 border border-slate-200/80 p-3 rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                         <p>${bodyMapSummaryHtml(latestExam.bodyMap) ? `<span class="font-semibold text-slate-700">Body Map:</span> ${bodyMapSummaryHtml(latestExam.bodyMap)}` : ''}</p>
@@ -5414,6 +5465,14 @@ service cloud.firestore {
             const p = patients.find(x => x.id === currentPatientId);
             if (!p) return;
 
+            const emrCategory = getEmrCategory();
+            const emrModuleData = collectEmrModuleData();
+            if (emrCategory === 'SPINE' && !emrModuleData.caudaScreened) {
+                switchEmrTab('exam');
+                showToast('เคส Post-op Spine: กรุณาติ๊กยืนยันการคัดกรอง Red Flag (Cauda Equina Screen) ก่อนบันทึก', 'error');
+                return;
+            }
+
             const editId = document.getElementById('v-edit-id').value || editingVisitId;
             const mmt = {};
             MMT_MUSCLES.forEach(m => {
@@ -5470,6 +5529,8 @@ service cloud.firestore {
                 gait: [...document.querySelectorAll('input[name="gait-check"]:checked')].map(el => el.value),
                 mmt: Object.keys(mmt).length ? mmt : null,
                 specialty: collectSpecialtyData(),
+                category: emrCategory,
+                moduleData: emrModuleData,
                 bodyMap: collectBodyMap(),
                 nextVisitDate: (document.getElementById('v-next-date')?.value || '').trim(),
                 note: document.getElementById('v-note').value.trim()
@@ -6874,6 +6935,443 @@ service cloud.firestore {
             });
             downloadBlob(csv, `home-visit-data-${todayISO()}.csv`, 'text/csv;charset=utf-8;');
             showToast('ส่งออกตาราง CSV เรียบร้อย');
+        }
+
+        // --- EMR Dynamic Assessment Module (3 Tabs: Subjective & Precautions / Physical Exam / Outcome & Plan) ---
+        const EMR_OUTCOMES = {
+            ORTHO_PAIN: ['NDI', 'ODI', 'RMQ', 'QuickDASH', 'LEFS'],
+            TKA: ['KOOS-JR', 'OKS'],
+            THA: ['HOOS-JR', 'OHS'],
+            SPINE: ['ODI', 'NDI'],
+            ACLR: ['IKDC', 'ACL-RSI'],
+            SCI: ['SCIM III', 'WISCI II']
+        };
+        const EMR_POSTOP_CATS = ['TKA', 'THA', 'SPINE', 'ACLR'];
+        const EMR_NLI_OPTIONS = [
+            'C1','C2','C3','C4','C5','C6','C7','C8',
+            'T1','T2','T3','T4','T5','T6','T7','T8','T9','T10','T11','T12',
+            'L1','L2','L3','L4','L5','S1','S2','S3','S4','S5'
+        ];
+        const EMR_T6_OR_ABOVE = new Set(['C1','C2','C3','C4','C5','C6','C7','C8','T1','T2','T3','T4','T5','T6']);
+
+        let emrState = { tab: 'subjective', category: 'ORTHO_PAIN', data: {} };
+
+        function mapPatientCaseTypeToEmrCategory(caseType) {
+            const ct = normalizeCaseType(caseType);
+            if (ct === 'postop_tka') return 'TKA';
+            if (ct === 'postop_tha') return 'THA';
+            if (ct === 'postop_spine') return 'SPINE';
+            if (ct === 'postop_acl' || ct === 'sport') return 'ACLR';
+            return 'ORTHO_PAIN';
+        }
+
+        function getEmrCategory() {
+            return document.getElementById('emr-category')?.value || emrState.category || 'ORTHO_PAIN';
+        }
+
+        function switchEmrTab(tab) {
+            emrState.tab = tab || 'subjective';
+            document.querySelectorAll('.emr-tab-btn').forEach(btn => {
+                const active = btn.getAttribute('data-emr-tab') === emrState.tab;
+                btn.className = `emr-tab-btn px-3 py-2 rounded-t-xl text-xs font-semibold whitespace-nowrap border-b-2 transition-colors ${
+                    active
+                        ? 'border-blue-600 text-blue-700 bg-white'
+                        : 'border-transparent text-slate-500 hover:text-slate-700'
+                }`;
+            });
+            ['subjective', 'exam', 'outcome'].forEach(k => {
+                const pane = document.getElementById(`emr-pane-${k}`);
+                if (pane) pane.classList.toggle('hidden', k !== emrState.tab);
+            });
+        }
+
+        function calcEmrPostOp(surgeryDate) {
+            if (!surgeryDate) return null;
+            const refStr = document.getElementById('v-date')?.value || todayISO();
+            const dSurg = new Date(surgeryDate + 'T00:00:00');
+            const dRef = new Date(refStr + 'T00:00:00');
+            if (isNaN(dSurg.getTime()) || isNaN(dRef.getTime())) return null;
+            const days = Math.round((dRef - dSurg) / 86400000);
+            const weeks = Math.floor(Math.max(0, days) / 7);
+            return { days, weeks };
+        }
+
+        function collectEmrModuleData() {
+            const out = { ...(emrState.data || {}) };
+            document.querySelectorAll('#emr-dynamic-card [data-emr]').forEach(el => {
+                const k = el.getAttribute('data-emr');
+                if (el.type === 'checkbox') out[k] = el.checked;
+                else out[k] = (el.value || '').trim();
+            });
+            return out;
+        }
+
+        function onEmrFieldChange() {
+            emrState.data = collectEmrModuleData();
+            updateEmrCalculations();
+        }
+
+        function onEmrCategoryChange(cat) {
+            emrState.data = collectEmrModuleData();
+            emrState.category = cat || 'ORTHO_PAIN';
+            renderEmrPanes();
+            updateEmrCalculations();
+        }
+
+        function emrCircBlock(prefix, d) {
+            const rows = [
+                { key: 'thigh', label: 'Thigh (10 cm เหนือขอบบน Patella)' },
+                { key: 'mid', label: 'Mid-patella' },
+                { key: 'calf', label: 'Calf' }
+            ];
+            return `
+                <div class="border border-slate-200 rounded-xl p-3 bg-slate-50/60 space-y-2">
+                    <p class="font-semibold text-slate-700">Circumference 3 จุด (cm) — เทียบ L vs R</p>
+                    <div class="grid grid-cols-[1fr_72px_72px_76px] gap-1.5 items-center text-[11px] font-medium text-slate-500">
+                        <span>ตำแหน่ง</span><span class="text-center">L</span><span class="text-center">R</span><span class="text-center">Diff (L−R)</span>
+                    </div>
+                    ${rows.map(r => {
+                        const lk = `${prefix}_c_${r.key}_l`;
+                        const rk = `${prefix}_c_${r.key}_r`;
+                        return `
+                            <div class="grid grid-cols-[1fr_72px_72px_76px] gap-1.5 items-center">
+                                <span class="text-[11px] text-slate-700">${r.label}</span>
+                                <input type="number" step="0.1" data-emr="${lk}" value="${escapeHtml(d[lk] || '')}" oninput="onEmrFieldChange()" placeholder="cm" class="sp-in text-center">
+                                <input type="number" step="0.1" data-emr="${rk}" value="${escapeHtml(d[rk] || '')}" oninput="onEmrFieldChange()" placeholder="cm" class="sp-in text-center">
+                                <span id="emr-diff-${prefix}-${r.key}" class="text-center text-[11px] font-semibold text-slate-500">-</span>
+                            </div>`;
+                    }).join('')}
+                </div>`;
+        }
+
+        function renderEmrPanes() {
+            const cat = emrState.category || 'ORTHO_PAIN';
+            const d = emrState.data || {};
+            const isPostOp = EMR_POSTOP_CATS.includes(cat);
+
+            // --- TAB 1: Subjective & Precautions ---
+            const postOpHeader = isPostOp ? `
+                <div class="p-3 rounded-xl bg-blue-50/60 border border-blue-100 space-y-2.5">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <p class="font-semibold text-blue-800">Post-op Header</p>
+                        <span id="emr-postop-badge" class="px-2 py-0.5 rounded-full bg-white border border-blue-200 text-[11px] font-semibold text-blue-700">ยังไม่ได้ระบุวันผ่าตัด</span>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                        <div>
+                            <label class="sp-lb">วันที่ผ่าตัด (surgeryDate)</label>
+                            <input type="date" data-emr="surgeryDate" value="${escapeHtml(d.surgeryDate || '')}" onchange="onEmrFieldChange()" class="sp-in">
+                        </div>
+                        <div>
+                            <label class="sp-lb">ข้างที่ผ่าตัด (surgicalSide)</label>
+                            <select data-emr="surgicalSide" onchange="onEmrFieldChange()" class="sp-in">
+                                <option value="">-</option>
+                                ${['L','R','Bilateral'].map(x => `<option value="${x}" ${d.surgicalSide===x?'selected':''}>${x}</option>`).join('')}
+                            </select>
+                        </div>
+                        <div>
+                            <label class="sp-lb">การลงน้ำหนัก (weightBearing)</label>
+                            <select data-emr="weightBearing" onchange="onEmrFieldChange()" class="sp-in">
+                                <option value="">-</option>
+                                ${['FWB','PWB','TTWB','NWB'].map(x => `<option value="${x}" ${d.weightBearing===x?'selected':''}>${x}</option>`).join('')}
+                            </select>
+                        </div>
+                    </div>
+                    ${cat === 'THA' ? `
+                        <div class="sm:w-1/2">
+                            <label class="sp-lb">Surgical Approach (THA)</label>
+                            <select data-emr="thaApproach" onchange="onEmrFieldChange()" class="sp-in">
+                                <option value="">-- เลือก Approach --</option>
+                                <option value="Posterior" ${d.thaApproach==='Posterior'?'selected':''}>Posterior Approach</option>
+                                <option value="Anterior" ${d.thaApproach==='Anterior'?'selected':''}>Anterior Approach</option>
+                            </select>
+                        </div>` : ''}
+                    ${cat === 'SPINE' ? `
+                        <div class="sm:w-1/2">
+                            <label class="sp-lb">Brace Status</label>
+                            <select data-emr="spineBrace" onchange="onEmrFieldChange()" class="sp-in">
+                                <option value="">-</option>
+                                ${['LSO','TLSO','None'].map(x => `<option value="${x}" ${d.spineBrace===x?'selected':''}>${x}</option>`).join('')}
+                            </select>
+                        </div>` : ''}
+                    ${cat === 'ACLR' ? `
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                            <div>
+                                <label class="sp-lb">Graft Type</label>
+                                <select data-emr="aclrGraft" onchange="onEmrFieldChange()" class="sp-in">
+                                    <option value="">-</option>
+                                    ${['Hamstring','BTB','Quad','Allograft'].map(x => `<option value="${x}" ${d.aclrGraft===x?'selected':''}>${x}</option>`).join('')}
+                                </select>
+                            </div>
+                            <div>
+                                <label class="sp-lb">Concomitant Surgery</label>
+                                <input type="text" data-emr="aclrConcomitant" value="${escapeHtml(d.aclrConcomitant || '')}" onchange="onEmrFieldChange()" placeholder="เช่น Meniscus repair" class="sp-in">
+                            </div>
+                        </div>` : ''}
+                </div>` : '';
+
+            const sciHeader = cat === 'SCI' ? `
+                <div class="p-3 rounded-xl bg-amber-50/60 border border-amber-200 grid grid-cols-1 sm:grid-cols-3 gap-2">
+                    <div>
+                        <label class="sp-lb">NLI (C1–S5)</label>
+                        <select data-emr="sciNli" onchange="onEmrFieldChange()" class="sp-in">
+                            <option value="">-</option>
+                            ${EMR_NLI_OPTIONS.map(x => `<option value="${x}" ${d.sciNli===x?'selected':''}>${x}</option>`).join('')}
+                        </select>
+                    </div>
+                    <div>
+                        <label class="sp-lb">AIS Grade (A–E)</label>
+                        <select data-emr="sciAis" onchange="onEmrFieldChange()" class="sp-in">
+                            <option value="">-</option>
+                            ${['A','B','C','D','E'].map(x => `<option value="${x}" ${d.sciAis===x?'selected':''}>AIS ${x}</option>`).join('')}
+                        </select>
+                    </div>
+                    <div>
+                        <label class="sp-lb">Etiology</label>
+                        <select data-emr="sciEtiology" onchange="onEmrFieldChange()" class="sp-in">
+                            <option value="">-</option>
+                            <option value="Traumatic" ${d.sciEtiology==='Traumatic'?'selected':''}>Traumatic</option>
+                            <option value="Non-traumatic" ${d.sciEtiology==='Non-traumatic'?'selected':''}>Non-traumatic</option>
+                        </select>
+                    </div>
+                </div>` : '';
+
+            const subjEl = document.getElementById('emr-pane-subjective');
+            if (subjEl) {
+                subjEl.innerHTML = `
+                    ${postOpHeader}
+                    ${sciHeader}
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                        <div><label class="sp-lb">NPRS (At rest 0–10)</label><input type="number" min="0" max="10" data-emr="nprsRest" value="${escapeHtml(d.nprsRest || '')}" onchange="onEmrFieldChange()" placeholder="0-10" class="sp-in"></div>
+                        <div><label class="sp-lb">NPRS (Movement 0–10)</label><input type="number" min="0" max="10" data-emr="nprsMove" value="${escapeHtml(d.nprsMove || '')}" onchange="onEmrFieldChange()" placeholder="0-10" class="sp-in"></div>
+                        <div><label class="sp-lb">Aggravating factors</label><input type="text" data-emr="aggravating" value="${escapeHtml(d.aggravating || '')}" onchange="onEmrFieldChange()" placeholder="เช่น ยกแขน, นั่งนาน" class="sp-in"></div>
+                        <div><label class="sp-lb">Easing factors</label><input type="text" data-emr="easing" value="${escapeHtml(d.easing || '')}" onchange="onEmrFieldChange()" placeholder="เช่น พัก, ประคบอุ่น" class="sp-in"></div>
+                    </div>
+                `;
+            }
+
+            // --- TAB 2: Physical Exam (Dynamic by Category) ---
+            let examHtml = '';
+            if (cat === 'ORTHO_PAIN') {
+                examHtml = `
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        <div><label class="sp-lb">AROM / PROM (กระชับ + Painful arc)</label><input type="text" data-emr="op_rom" value="${escapeHtml(d.op_rom || '')}" onchange="onEmrFieldChange()" placeholder="เช่น Shd Flex A 120°/P 140°, Painful arc 70–110°" class="sp-in"></div>
+                        <div><label class="sp-lb">MMT (เฉพาะมัดที่อ่อนแรง)</label><input type="text" data-emr="op_mmt" value="${escapeHtml(d.op_mmt || '')}" onchange="onEmrFieldChange()" placeholder="เช่น Supraspinatus 4-/5" class="sp-in"></div>
+                        <div class="sm:col-span-2"><label class="sp-lb">Special Test (เฉพาะที่ Positive)</label><input type="text" data-emr="op_special" value="${escapeHtml(d.op_special || '')}" onchange="onEmrFieldChange()" placeholder="เช่น Hawkins-Kennedy (+), Empty can (+)" class="sp-in"></div>
+                    </div>`;
+            } else if (cat === 'TKA') {
+                examHtml = `
+                    <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                        <div><label class="sp-lb">Wound status</label><select data-emr="tka_wound" onchange="onEmrFieldChange()" class="sp-in"><option value="">-</option>${['Clean / Dry / Intact','บวม/แดง/ซึม (เฝ้าระวัง)','ตัดไหมแล้ว'].map(x => `<option value="${x}" ${d.tka_wound===x?'selected':''}>${x}</option>`).join('')}</select></div>
+                        <div><label class="sp-lb">Knee ROM (Flex/Ext)</label><input type="text" data-emr="tka_rom" value="${escapeHtml(d.tka_rom || '')}" onchange="onEmrFieldChange()" placeholder="เช่น 0–105°" class="sp-in"></div>
+                        <div><label class="sp-lb">Extension Lag (°)</label><input type="number" step="1" data-emr="tka_extLag" value="${escapeHtml(d.tka_extLag || '')}" onchange="onEmrFieldChange()" placeholder="เช่น 5" class="sp-in"></div>
+                        <div><label class="sp-lb">Patellar Mobility</label><select data-emr="tka_patella" onchange="onEmrFieldChange()" class="sp-in"><option value="">-</option><option value="Normal" ${d.tka_patella==='Normal'?'selected':''}>Normal</option><option value="Hypomobile" ${d.tka_patella==='Hypomobile'?'selected':''}>Hypomobile</option></select></div>
+                        <div><label class="sp-lb">Gait &amp; Assistive Device</label><input type="text" data-emr="tka_gait" value="${escapeHtml(d.tka_gait || '')}" onchange="onEmrFieldChange()" placeholder="เช่น Walker, 4-point" class="sp-in"></div>
+                        <div><label class="sp-lb">TUG / 30s Chair Stand</label><input type="text" data-emr="tka_func" value="${escapeHtml(d.tka_func || '')}" onchange="onEmrFieldChange()" placeholder="เช่น TUG 14s, 30STS 8" class="sp-in"></div>
+                    </div>
+                    <label class="sp-chip inline-flex items-center gap-1.5 cursor-pointer"><input type="checkbox" data-emr="tka_slrNoLag" ${d.tka_slrNoLag?'checked':''} onchange="onEmrFieldChange()" class="rounded text-blue-600"> Quad Activation: SLR without lag</label>
+                    ${emrCircBlock('tka', d)}`;
+            } else if (cat === 'THA') {
+                examHtml = `
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        <div><label class="sp-lb">Hip ROM (Safe Zone)</label><input type="text" data-emr="tha_rom" value="${escapeHtml(d.tha_rom || '')}" onchange="onEmrFieldChange()" placeholder="เช่น Flex 75° (Safe), Abd 25°" class="sp-in"></div>
+                        <div><label class="sp-lb">Hip Abductor MMT &amp; Trendelenburg</label><input type="text" data-emr="tha_abd" value="${escapeHtml(d.tha_abd || '')}" onchange="onEmrFieldChange()" placeholder="เช่น Abd 3+/5, Trendelenburg (-)" class="sp-in"></div>
+                        <div><label class="sp-lb">Leg Length Discrepancy (cm)</label><input type="text" data-emr="tha_lld" value="${escapeHtml(d.tha_lld || '')}" onchange="onEmrFieldChange()" placeholder="เช่น 0.5 cm" class="sp-in"></div>
+                        <div><label class="sp-lb">Gait / Transfer</label><input type="text" data-emr="tha_gait" value="${escapeHtml(d.tha_gait || '')}" onchange="onEmrFieldChange()" placeholder="เช่น Walker, Supine-to-sit ind." class="sp-in"></div>
+                    </div>`;
+            } else if (cat === 'SPINE') {
+                examHtml = `
+                    <div class="p-3 rounded-xl bg-rose-50 border border-rose-200 space-y-1.5">
+                        <label class="inline-flex items-start gap-2 cursor-pointer text-rose-800 font-semibold">
+                            <input type="checkbox" data-emr="caudaScreened" ${d.caudaScreened?'checked':''} onchange="onEmrFieldChange()" class="mt-0.5 rounded text-rose-600">
+                            <span>ยืนยันคัดกรอง Red Flag แล้ว (บังคับติ๊ก): Cauda Equina Screen — Saddle anesthesia, Bowel/Bladder dysfunction, Progressive weakness</span>
+                        </label>
+                        <div class="flex flex-wrap gap-2 pt-1 text-[11px] text-rose-700">
+                            <label class="inline-flex items-center gap-1 cursor-pointer"><input type="checkbox" data-emr="sp_saddle" ${d.sp_saddle?'checked':''} onchange="onEmrFieldChange()" class="rounded text-rose-600"> Saddle anesthesia</label>
+                            <label class="inline-flex items-center gap-1 cursor-pointer"><input type="checkbox" data-emr="sp_bowel" ${d.sp_bowel?'checked':''} onchange="onEmrFieldChange()" class="rounded text-rose-600"> Bowel/Bladder</label>
+                            <label class="inline-flex items-center gap-1 cursor-pointer"><input type="checkbox" data-emr="sp_progWeak" ${d.sp_progWeak?'checked':''} onchange="onEmrFieldChange()" class="rounded text-rose-600"> Progressive weakness</label>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                        <div><label class="sp-lb">Neuro Screen (Dermatomes / Myotomes / DTR)</label><input type="text" data-emr="sp_neuro" value="${escapeHtml(d.sp_neuro || '')}" onchange="onEmrFieldChange()" placeholder="เช่น L4–S1 intact, DTR 2+" class="sp-in"></div>
+                        <div><label class="sp-lb">Neural Tension (SLR / Slump)</label><input type="text" data-emr="sp_tension" value="${escapeHtml(d.sp_tension || '')}" onchange="onEmrFieldChange()" placeholder="เช่น SLR L 60° (-), R 55° (-)" class="sp-in"></div>
+                        <div><label class="sp-lb">Bed Mobility (Log Roll)</label><input type="text" data-emr="sp_logroll" value="${escapeHtml(d.sp_logroll || '')}" onchange="onEmrFieldChange()" placeholder="เช่น Independent / SBA" class="sp-in"></div>
+                    </div>`;
+            } else if (cat === 'ACLR') {
+                examHtml = `
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                        <div><label class="sp-lb">Knee ROM (เน้น Full Passive Ext)</label><input type="text" data-emr="acl_rom" value="${escapeHtml(d.acl_rom || '')}" onchange="onEmrFieldChange()" placeholder="เช่น Ext 0° / Flex 125°" class="sp-in"></div>
+                        <div><label class="sp-lb">Stroke Test (Effusion)</label><select data-emr="acl_stroke" onchange="onEmrFieldChange()" class="sp-in"><option value="">-</option>${['0','Trace','1+','2+','3+'].map(x => `<option value="${x}" ${d.acl_stroke===x?'selected':''}>${x}</option>`).join('')}</select></div>
+                        <div class="flex items-end pb-1"><label class="sp-chip w-full inline-flex items-center gap-1.5 cursor-pointer"><input type="checkbox" data-emr="acl_slrNoLag" ${d.acl_slrNoLag?'checked':''} onchange="onEmrFieldChange()" class="rounded text-blue-600"> SLR without lag</label></div>
+                    </div>
+                    ${emrCircBlock('acl', d)}
+                    <div id="emr-aclr-hop-box" class="hidden p-3 rounded-xl bg-emerald-50/70 border border-emerald-200 space-y-2">
+                        <p class="font-semibold text-emerald-800">Phase-specific Tests (&gt; 12 สัปดาห์หลังผ่าตัด): Hop Tests &amp; LSI%</p>
+                        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                            <div><label class="sp-lb">Single-leg Hop (L/R)</label><input type="text" data-emr="acl_hop" value="${escapeHtml(d.acl_hop || '')}" onchange="onEmrFieldChange()" placeholder="เช่น 130/115 cm" class="sp-in"></div>
+                            <div><label class="sp-lb">Triple Hop (L/R)</label><input type="text" data-emr="acl_triple" value="${escapeHtml(d.acl_triple || '')}" onchange="onEmrFieldChange()" placeholder="เช่น 390/350 cm" class="sp-in"></div>
+                            <div><label class="sp-lb">LSI (%)</label><input type="number" step="0.1" data-emr="acl_lsi" value="${escapeHtml(d.acl_lsi || '')}" onchange="onEmrFieldChange()" placeholder="เช่น 88.5" class="sp-in"></div>
+                        </div>
+                    </div>
+                    <p id="emr-aclr-hop-hint" class="text-[11px] text-slate-400">Hop Tests &amp; LSI% จะแสดงอัตโนมัติเมื่ออายุการผ่าตัดเกิน 12 สัปดาห์</p>`;
+            } else if (cat === 'SCI') {
+                examHtml = `
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                        <div><label class="sp-lb">Key Motor / Sensory Summary</label><input type="text" data-emr="sci_motor" value="${escapeHtml(d.sci_motor || '')}" onchange="onEmrFieldChange()" placeholder="เช่น UEMS 42/50, LEMS 12/50" class="sp-in"></div>
+                        <div><label class="sp-lb">Spasticity (MAS 0–4)</label><select data-emr="sci_mas" onchange="onEmrFieldChange()" class="sp-in"><option value="">-</option>${['0','1','1+','2','3','4'].map(x => `<option value="${x}" ${d.sci_mas===x?'selected':''}>MAS ${x}</option>`).join('')}</select></div>
+                        <div><label class="sp-lb">Transfer / Wheelchair / Gait</label><input type="text" data-emr="sci_mob" value="${escapeHtml(d.sci_mob || '')}" onchange="onEmrFieldChange()" placeholder="เช่น Sliding board mod assist" class="sp-in"></div>
+                    </div>
+                    <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
+                        <p class="font-semibold text-slate-700">Secondary Complications</p>
+                        <div class="flex flex-wrap gap-2">
+                            <label class="sp-chip inline-flex items-center gap-1.5 cursor-pointer"><input type="checkbox" data-emr="sci_ad" ${d.sci_ad?'checked':''} onchange="onEmrFieldChange()" class="rounded text-rose-600"> Autonomic Dysreflexia</label>
+                            <label class="sp-chip inline-flex items-center gap-1.5 cursor-pointer"><input type="checkbox" data-emr="sci_pi" ${d.sci_pi?'checked':''} onchange="onEmrFieldChange()" class="rounded text-amber-600"> Pressure Injury</label>
+                            <label class="sp-chip inline-flex items-center gap-1.5 cursor-pointer"><input type="checkbox" data-emr="sci_oh" ${d.sci_oh?'checked':''} onchange="onEmrFieldChange()" class="rounded text-blue-600"> Orthostatic Hypotension</label>
+                            <label class="sp-chip inline-flex items-center gap-1.5 cursor-pointer"><input type="checkbox" data-emr="sci_ho" ${d.sci_ho?'checked':''} onchange="onEmrFieldChange()" class="rounded text-slate-600"> HO (Heterotopic Ossification)</label>
+                        </div>
+                    </div>`;
+            }
+            const examEl = document.getElementById('emr-pane-exam');
+            if (examEl) examEl.innerHTML = examHtml;
+
+            // --- TAB 3: Outcome & Plan ---
+            const outcomeList = EMR_OUTCOMES[cat] || EMR_OUTCOMES.ORTHO_PAIN;
+            const outEl = document.getElementById('emr-pane-outcome');
+            if (outEl) {
+                outEl.innerHTML = `
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                        <div>
+                            <label class="sp-lb">แบบประเมินมาตรฐาน (Outcome)</label>
+                            <select data-emr="outcomeTool" onchange="onEmrFieldChange()" class="sp-in">
+                                <option value="">-- เลือก --</option>
+                                ${outcomeList.map(x => `<option value="${x}" ${d.outcomeTool===x?'selected':''}>${x}</option>`).join('')}
+                            </select>
+                        </div>
+                        <div>
+                            <label class="sp-lb">คะแนน (Score)</label>
+                            <input type="text" data-emr="outcomeScore" value="${escapeHtml(d.outcomeScore || '')}" onchange="onEmrFieldChange()" placeholder="เช่น 68% หรือ 34/48" class="sp-in">
+                        </div>
+                        <div>
+                            <label class="sp-lb">แผนการรักษา / เป้าหมายถัดไป</label>
+                            <input type="text" data-emr="planSummary" value="${escapeHtml(d.planSummary || '')}" onchange="onEmrFieldChange()" placeholder="เช่น เพิ่ม Flexion ให้ได้ 120°" class="sp-in">
+                        </div>
+                    </div>`;
+            }
+            switchEmrTab(emrState.tab);
+        }
+
+        function updateEmrCalculations() {
+            const cat = getEmrCategory();
+            const d = emrState.data || {};
+            const postOp = calcEmrPostOp(d.surgeryDate);
+
+            // Post-op Day/Week badge
+            const badge = document.getElementById('emr-postop-badge');
+            if (badge) {
+                badge.textContent = postOp
+                    ? `Post-op Day ${postOp.days} (Week ${postOp.weeks})`
+                    : 'ยังไม่ได้ระบุวันผ่าตัด';
+            }
+
+            // Circumference 3-point Diff (L - R)
+            ['tka', 'acl'].forEach(prefix => {
+                ['thigh', 'mid', 'calf'].forEach(key => {
+                    const outEl = document.getElementById(`emr-diff-${prefix}-${key}`);
+                    if (!outEl) return;
+                    const lRaw = d[`${prefix}_c_${key}_l`];
+                    const rRaw = d[`${prefix}_c_${key}_r`];
+                    if (lRaw !== '' && rRaw !== '' && lRaw !== undefined && rRaw !== undefined) {
+                        const diff = Math.round((parseFloat(lRaw) - parseFloat(rRaw)) * 10) / 10;
+                        const sign = diff > 0 ? '+' : '';
+                        outEl.textContent = `${sign}${diff} cm`;
+                        outEl.className = `text-center text-[11px] font-bold ${Math.abs(diff) >= 2 ? 'text-rose-600' : 'text-blue-700'}`;
+                    } else {
+                        outEl.textContent = '-';
+                        outEl.className = 'text-center text-[11px] font-semibold text-slate-400';
+                    }
+                });
+            });
+
+            // ACLR > 12 weeks phase gate for Hop Tests & LSI%
+            if (cat === 'ACLR') {
+                const hopBox = document.getElementById('emr-aclr-hop-box');
+                const hopHint = document.getElementById('emr-aclr-hop-hint');
+                const showHop = !!(postOp && postOp.weeks >= 12 && postOp.days > 84);
+                if (hopBox) hopBox.classList.toggle('hidden', !showHop);
+                if (hopHint) hopHint.classList.toggle('hidden', showHop);
+            }
+
+            // Real-time Precautions / Red Flag Auto-Banner
+            const banner = document.getElementById('emr-alert-banner');
+            if (!banner) return;
+            let msg = '';
+            let tone = 'bg-amber-50 border-amber-200 text-amber-900';
+            if (cat === 'THA') {
+                if (d.thaApproach === 'Posterior') {
+                    msg = '<b>THA Posterior Precautions:</b> ห้ามงอสะโพก &gt; 90° • ห้าม Adduction (ไขว้ขา) • ห้าม Internal Rotation';
+                    tone = 'bg-rose-50 border-rose-200 text-rose-800';
+                } else if (d.thaApproach === 'Anterior') {
+                    msg = '<b>THA Anterior Precautions:</b> หลีกเลี่ยง Hip Extension + External Rotation และระวังการลงน้ำหนักเกินเกณฑ์';
+                } else {
+                    msg = '<b>Post-op THA:</b> กรุณาเลือก Surgical Approach เพื่อแสดงข้อควรระวังเฉพาะทางอัตโนมัติ';
+                }
+            } else if (cat === 'SPINE') {
+                msg = '<b>Post-op Spine Precautions (BLT):</b> ห้ามก้มหลัง (Bending) • ห้ามยกหนัก (Lifting) • ห้ามบิดลำตัว (Twisting) และต้องติ๊ก Cauda Equina Screen ก่อนบันทึก';
+                tone = 'bg-rose-50 border-rose-200 text-rose-800';
+            } else if (cat === 'SCI' && EMR_T6_OR_ABOVE.has(d.sciNli)) {
+                msg = `<b>⚠ เตือน Autonomic Dysreflexia (ระดับ ${escapeHtml(d.sciNli)} — T6 ขึ้นไป):</b> หากความดันพุ่งฉับพลัน ปวดศีรษะ หรือเหงื่อออกเหนือรอยโรค ให้นั่งตัวตรงทันทีและตรวจสายสวน/กระเพาะปัสสาวะ/ลำไส้`;
+                tone = 'bg-rose-50 border-rose-300 text-rose-900';
+            } else if (cat === 'TKA') {
+                msg = '<b>Post-op TKA:</b> เฝ้าระวัง DVT (บวม/แดง/ร้อนน่อง) • แผลผ่าตัด/ไข้ • เน้น Full Knee Extension &amp; Quad activation';
+            } else if (cat === 'ACLR') {
+                msg = `<b>Sport Rehab ACLR${postOp ? ` (Week ${postOp.weeks})` : ''}:</b> เน้น Full Passive Extension, คุมบวม (Stroke test), SLR no lag${postOp && postOp.days > 84 ? ' • เปิด Hop Tests &amp; LSI% แล้ว' : ''}`;
+                tone = 'bg-blue-50 border-blue-200 text-blue-900';
+            }
+            if (msg) {
+                banner.className = `px-4 py-2.5 text-xs font-medium border-b flex items-start gap-2 ${tone}`;
+                banner.innerHTML = `<i data-lucide="shield-alert" class="w-4 h-4 shrink-0 mt-0.5"></i><div>${msg}</div>`;
+            } else {
+                banner.className = 'hidden';
+                banner.innerHTML = '';
+            }
+            safeCreateIcons();
+        }
+
+        function populateEmrModule(v, isEditMode) {
+            const p = patients.find(x => x.id === currentPatientId);
+            const fallbackCat = mapPatientCaseTypeToEmrCategory(p?.caseType);
+            // Backward compatibility: old visits without category/moduleData default safely to ORTHO_PAIN / empty
+            const cat = (v && v.category) ? v.category : (isEditMode ? 'ORTHO_PAIN' : fallbackCat);
+            const md = (v && v.moduleData && typeof v.moduleData === 'object') ? { ...v.moduleData } : {};
+            // Pre-fill Post-op header from patient profile for new visits when empty
+            if (!isEditMode && p && EMR_POSTOP_CATS.includes(cat)) {
+                if (!md.surgeryDate && p.surgeryDate) md.surgeryDate = p.surgeryDate;
+                if (!md.surgicalSide && p.surgerySide) md.surgicalSide = p.surgerySide;
+                if (!md.weightBearing && p.weightBearing) md.weightBearing = p.weightBearing;
+                if (cat === 'THA' && !md.thaApproach && p.approach) md.thaApproach = p.approach;
+                if (cat === 'ACLR' && !md.aclrGraft && p.approach) md.aclrGraft = p.approach;
+            }
+            emrState.category = cat;
+            emrState.data = md;
+            emrState.tab = 'subjective';
+            const sel = document.getElementById('emr-category');
+            if (sel) sel.value = cat;
+            renderEmrPanes();
+            updateEmrCalculations();
+        }
+
+        function emrSummaryHtml(visit) {
+            const md = visit?.moduleData;
+            if (!md || typeof md !== 'object') return '';
+            const bits = [];
+            const e = escapeHtml;
+            if (md.surgeryDate) bits.push(`วันผ่าตัด: <b>${formatDateTH(md.surgeryDate)}</b>${md.surgicalSide ? ` (${e(md.surgicalSide)})` : ''}${md.weightBearing ? ` • ${e(md.weightBearing)}` : ''}`);
+            if (md.nprsRest || md.nprsMove) bits.push(`NPRS Rest ${e(md.nprsRest || '-')} / Move ${e(md.nprsMove || '-')}`);
+            if (md.thaApproach) bits.push(`Approach: ${e(md.thaApproach)}`);
+            if (md.sciNli || md.sciAis) bits.push(`SCI: ${e(md.sciNli || '-')} ${md.sciAis ? `AIS ${e(md.sciAis)}` : ''}`);
+            if (md.outcomeTool && md.outcomeScore) bits.push(`${e(md.outcomeTool)}: <b>${e(md.outcomeScore)}</b>`);
+            if (md.planSummary) bits.push(`แผน: ${e(md.planSummary)}`);
+            if (bits.length === 0) return '';
+            return `<p class="leading-relaxed">${bits.join(' • ')}</p>`;
         }
 
         // --- Photo / Camera Goniometer (ROM Measurement) ---

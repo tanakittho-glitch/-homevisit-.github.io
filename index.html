@@ -3,11 +3,18 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Home visit data</title>
-    <meta name="theme-color" content="#2563eb">
+    <title>HomeyPT</title>
+    <meta name="description" content="HomeyPT — ระบบบันทึกข้อมูลกายภาพบำบัดเยี่ยมบ้าน ติดตามอาการ ความเสี่ยงหกล้ม โปรแกรมฝึก และรายรับรายเคส">
+    <meta name="theme-color" content="#205ad7">
     <link rel="manifest" href="./manifest.json">
+    <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="HomeyPT">
+    <meta property="og:description" content="ระบบบันทึกข้อมูลกายภาพบำบัดเยี่ยมบ้าน ติดตามอาการ ความเสี่ยงหกล้ม โปรแกรมฝึก และรายรับรายเคส">
+    <meta property="og:image" content="https://tanakittho-glitch.github.io/-homevisit-.github.io/icon-512.png">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
-    <meta name="apple-mobile-web-app-title" content="Home visit data">
+    <meta name="apple-mobile-web-app-title" content="HomeyPT">
     <meta name="mobile-web-app-capable" content="yes">
 
     <!-- Tailwind CSS -->
@@ -122,11 +129,9 @@
                 <i data-lucide="menu" class="w-5 h-5"></i>
             </button>
             <div class="flex items-center gap-2 min-w-0">
-                <div class="w-8 h-8 rounded-xl bg-blue-600 text-white flex items-center justify-center shrink-0">
-                    <i data-lucide="activity" class="w-4 h-4"></i>
-                </div>
+                <img src="./icon-192.png" alt="HomeyPT" class="w-8 h-8 rounded-xl object-cover shrink-0 shadow-sm">
                 <div class="truncate">
-                    <h1 class="text-sm font-bold text-slate-800 leading-tight truncate">Home visit data</h1>
+                    <h1 class="text-sm font-bold text-slate-800 leading-tight truncate">HomeyPT</h1>
                     <p id="brand-subtitle-mobile" class="text-[10px] text-slate-500 truncate">คลินิกกายภาพบำบัดเยี่ยมบ้าน</p>
                 </div>
             </div>
@@ -144,11 +149,9 @@
         <!-- Brand -->
         <div class="p-5 border-b border-slate-100 flex items-center justify-between gap-2">
             <div class="flex items-center gap-3 min-w-0">
-                <div class="w-10 h-10 rounded-2xl bg-blue-600 text-white flex items-center justify-center shrink-0">
-                    <i data-lucide="activity" class="w-5 h-5"></i>
-                </div>
+                <img src="./icon-192.png" alt="HomeyPT" class="w-10 h-10 rounded-2xl object-cover shrink-0 shadow-sm">
                 <div class="min-w-0">
-                    <h1 class="text-base font-bold text-slate-800 leading-tight truncate">Home visit data</h1>
+                    <h1 class="text-base font-bold text-slate-800 leading-tight truncate">HomeyPT</h1>
                     <p id="brand-subtitle-sidebar" class="text-[11px] text-slate-500 truncate">คลินิกกายภาพบำบัดเยี่ยมบ้าน</p>
                 </div>
             </div>
@@ -201,7 +204,7 @@
 
         <!-- Printable Header (only visible on print) -->
         <div class="hidden print:block border-b border-slate-300 pb-3 mb-4">
-            <h1 class="text-xl font-bold text-slate-800">Home visit data — รายงานกายภาพบำบัดเยี่ยมบ้าน</h1>
+            <h1 class="text-xl font-bold text-slate-800">HomeyPT — รายงานกายภาพบำบัดเยี่ยมบ้าน</h1>
             <p id="print-therapist-line" class="text-xs text-slate-600">ผู้บันทึก: นักกายภาพบำบัด</p>
         </div>
 
@@ -1644,7 +1647,7 @@
                     <p class="font-semibold text-slate-800">Android (Google Chrome)</p>
                     <p>1. เปิดลิงก์แอปใน Google Chrome</p>
                     <p>2. กดจุด 3 จุดมุมขวาบน > เลือก <b>"เพิ่มลงในหน้าจอหลัก"</b></p>
-                    <p>3. กด <b>เพิ่ม</b> จะได้ไอคอน <b>Home visit data</b> บนหน้าจอมือถือ</p>
+                    <p>3. กด <b>เพิ่ม</b> จะได้ไอคอน <b>HomeyPT</b> บนหน้าจอมือถือ</p>
                 </div>
                 <div class="bg-slate-50 rounded-xl p-3 space-y-1">
                     <p class="font-semibold text-slate-800">iPhone / iPad (Safari)</p>
@@ -2294,8 +2297,8 @@
                 const isHttp = /^https?:$/i.test(window.location.protocol);
                 const startUrl = isHttp ? window.location.href.split('#')[0] : '.';
                 const manifest = {
-                    name: 'Home visit data - กภ.ธนกฤต ทองเรือง',
-                    short_name: 'Home visit data',
+                    name: 'HomeyPT',
+                    short_name: 'HomeyPT',
                     description: 'ระบบบันทึกประวัติ ผลตรวจร่างกาย ความเสี่ยงล้ม โปรแกรมฝึก และรายรับภาษีสำหรับนักกายภาพบำบัดเยี่ยมบ้าน',
                     start_url: startUrl,
                     display: 'standalone',
@@ -2720,7 +2723,7 @@
             if (mob) mob.textContent = subtitle;
             if (side) side.textContent = subtitle;
             if (prn) prn.textContent = printLine;
-            document.title = name ? `Home visit data - ${name}` : 'Home visit data';
+            document.title = name ? `HomeyPT - ${name}` : 'HomeyPT';
         }
 
         function handleProfileUpdate(data) {

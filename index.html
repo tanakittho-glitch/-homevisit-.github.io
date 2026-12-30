@@ -717,7 +717,12 @@
                                 <div><label class="sp-lb">Post-op / Diagnosis</label><input type="text" data-sp="ortho.dx" placeholder="เช่น TKA R (POD 14), Frozen shoulder" class="sp-in"></div>
                             </div>
                             <div>
-                                <p class="font-semibold text-slate-700 mb-1.5">ROM (องศา) — AROM / PROM</p>
+                                <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+                                    <p class="font-semibold text-slate-700">ROM (องศา) — AROM / PROM</p>
+                                    <button type="button" onclick="openGoniometerModal()" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-medium transition-colors shadow-sm">
+                                        <i data-lucide="compass" class="w-3.5 h-3.5"></i> กล้องวัดมุม ROM
+                                    </button>
+                                </div>
                                 <div class="overflow-x-auto">
                                     <table class="w-full min-w-[520px] text-left">
                                         <thead class="text-slate-500"><tr><th class="py-1 pr-2 font-medium">Motion</th><th class="py-1 px-1 font-medium">AROM L</th><th class="py-1 px-1 font-medium">AROM R</th><th class="py-1 px-1 font-medium">PROM L</th><th class="py-1 px-1 font-medium">PROM R</th><th class="py-1 pl-1 font-medium">End-feel</th></tr></thead>
@@ -1057,7 +1062,12 @@
                             <!-- ROM & Sensation -->
                             <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
                                 <div class="bg-slate-50 p-3 rounded-xl space-y-2">
-                                    <p class="font-semibold text-slate-700">ROM &amp; ความยืดหยุ่น (กรอกข้อมูลเอง)</p>
+                                    <div class="flex flex-wrap items-center justify-between gap-2">
+                                        <p class="font-semibold text-slate-700">ROM &amp; ความยืดหยุ่น (กรอกข้อมูลเอง)</p>
+                                        <button type="button" onclick="openGoniometerModal()" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-medium transition-colors shadow-sm">
+                                            <i data-lucide="compass" class="w-3.5 h-3.5"></i> กล้องวัดมุม ROM
+                                        </button>
+                                    </div>
                                     <textarea id="v-rom-note" rows="3" placeholder="เช่น Hip flexion R 110° / L 120°, Knee ext lag R 5°, Tight hamstring (SLR 55°), Ankle DF limited..." class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white outline-none focus:border-blue-500"></textarea>
                                 </div>
                                 <div class="bg-slate-50 p-3 rounded-xl space-y-2">
@@ -1755,6 +1765,102 @@
                 </div>
             </div>
             <div id="media-viewer-body" class="flex items-center justify-center bg-black max-h-[78vh] overflow-auto p-2"></div>
+        </div>
+    </div>
+
+    <!-- Photo/Camera Goniometer Modal (ROM Measurement) -->
+    <div id="goniometer-modal" class="fixed inset-0 z-[65] hidden items-center justify-center bg-slate-950/85 p-2 sm:p-4 backdrop-blur-sm no-print" onclick="if (event.target === this) closeGoniometerModal()">
+        <div class="bg-white rounded-2xl max-w-2xl w-full overflow-hidden shadow-2xl border border-slate-200 flex flex-col max-h-[94vh]">
+            <!-- Header -->
+            <div class="px-4 py-3 border-b border-slate-100 flex items-center justify-between gap-2 shrink-0">
+                <div class="flex items-center gap-2 min-w-0">
+                    <div class="w-8 h-8 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
+                        <i data-lucide="compass" class="w-4 h-4"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <h3 class="text-sm font-bold text-slate-800 truncate">กล้องวัดมุม ROM (Goniometer)</h3>
+                        <p class="text-[11px] text-slate-500 truncate">ลากจุด Axis / Stationary / Moving บนรูปได้เลย</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeGoniometerModal()" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700 transition-colors" title="ปิด">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <!-- Scrollable Body -->
+            <div class="p-3 sm:p-4 space-y-3 overflow-y-auto">
+                <!-- Source & Preset Toolbar -->
+                <div class="flex flex-wrap items-center gap-1.5">
+                    <label class="cursor-pointer inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-medium transition-colors">
+                        <i data-lucide="camera" class="w-3.5 h-3.5"></i> ถ่ายรูป
+                        <input type="file" accept="image/*" capture="environment" class="hidden" onchange="loadGoniometerImage(this)">
+                    </label>
+                    <label class="cursor-pointer inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-medium transition-colors">
+                        <i data-lucide="image" class="w-3.5 h-3.5"></i> เลือกรูป
+                        <input type="file" accept="image/*" class="hidden" onchange="loadGoniometerImage(this)">
+                    </label>
+                    <select id="gonio-preset" onchange="applyGoniometerPreset(this.value)" class="flex-1 min-w-[140px] px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-xs text-slate-700 outline-none focus:border-blue-500">
+                        <option value="knee">Knee Flexion / Extension</option>
+                        <option value="shoulder">Shoulder Flexion / Abd</option>
+                        <option value="hip">Hip Flexion</option>
+                        <option value="elbow">Elbow Flexion / Extension</option>
+                        <option value="ankle">Ankle DF / PF</option>
+                        <option value="custom">กำหนดเอง (Custom)</option>
+                    </select>
+                    <button type="button" onclick="applyGoniometerPreset(document.getElementById('gonio-preset').value)" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 text-xs font-medium transition-colors" title="รีเซ็ตจุด">
+                        <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> รีเซ็ต
+                    </button>
+                </div>
+
+                <!-- Interactive Canvas -->
+                <div class="relative rounded-xl overflow-hidden border border-slate-200 bg-slate-900 touch-none select-none">
+                    <canvas id="gonio-canvas" width="720" height="540" class="w-full h-auto block cursor-crosshair touch-none"></canvas>
+                    <div id="gonio-angle-badge" class="absolute top-2.5 right-2.5 px-3 py-1 rounded-xl bg-slate-950/80 text-white text-lg font-bold tracking-tight border border-white/15 backdrop-blur-sm pointer-events-none">0°</div>
+                    <div class="absolute bottom-2 left-2 right-2 flex flex-wrap items-center justify-between gap-1 text-[10px] pointer-events-none">
+                        <div class="flex flex-wrap items-center gap-1">
+                            <span class="px-2 py-0.5 rounded bg-amber-500/90 text-slate-950 font-semibold">● A = Axis</span>
+                            <span class="px-2 py-0.5 rounded bg-sky-500/90 text-white font-semibold">● S = Stationary</span>
+                            <span class="px-2 py-0.5 rounded bg-emerald-500/90 text-white font-semibold">● M = Moving</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Angle Mode & Metadata -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+                    <div class="col-span-2">
+                        <label class="block text-[11px] font-medium text-slate-500 mb-1">มุมที่แสดง</label>
+                        <select id="gonio-mode" onchange="drawGoniometer()" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white outline-none focus:border-blue-500">
+                            <option value="interior">มุมภายใน (0–180°)</option>
+                            <option value="supplement">มุมส่วนเสริม (180° − มุม, เช่น Knee/Elbow Flex)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-medium text-slate-500 mb-1">ข้าง (Side)</label>
+                        <select id="gonio-side" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white outline-none focus:border-blue-500">
+                            <option value="R">R (ขวา)</option>
+                            <option value="L">L (ซ้าย)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-medium text-slate-500 mb-1">ประเภท</label>
+                        <select id="gonio-type" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white outline-none focus:border-blue-500">
+                            <option value="AROM">AROM</option>
+                            <option value="PROM">PROM</option>
+                        </select>
+                    </div>
+                </div>
+                <p id="gonio-landmark-hint" class="text-[11px] text-slate-500 bg-blue-50/70 border border-blue-100 rounded-lg px-2.5 py-1.5"></p>
+            </div>
+
+            <!-- Footer Actions -->
+            <div class="px-4 py-3 border-t border-slate-100 bg-slate-50/70 flex flex-wrap items-center justify-end gap-2 shrink-0">
+                <button type="button" onclick="downloadGoniometerImage()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-100 text-slate-700 text-xs font-medium transition-colors">
+                    <i data-lucide="download" class="w-3.5 h-3.5"></i> บันทึกรูปมุม
+                </button>
+                <button type="button" onclick="insertGoniometerResult()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-sm transition-colors">
+                    <i data-lucide="check" class="w-3.5 h-3.5"></i> แทรกผลลงบันทึก ROM
+                </button>
+            </div>
         </div>
     </div>
 
@@ -6765,6 +6871,326 @@ service cloud.firestore {
             });
             downloadBlob(csv, `home-visit-data-${todayISO()}.csv`, 'text/csv;charset=utf-8;');
             showToast('ส่งออกตาราง CSV เรียบร้อย');
+        }
+
+        // --- Photo / Camera Goniometer (ROM Measurement) ---
+        const GONIO_PRESETS = {
+            knee: {
+                label: 'Knee Flexion',
+                hint: 'A (Axis): Lateral epicondyle ของ femur • S (Stationary): ชี้ไปที่ Greater trochanter • M (Moving): ชี้ไปที่ Lateral malleolus',
+                mode: 'supplement',
+                pts: { s: [0.28, 0.25], a: [0.46, 0.54], m: [0.76, 0.72] }
+            },
+            shoulder: {
+                label: 'Shoulder Flexion',
+                hint: 'A (Axis): Greater tubercle / ศูนย์กลางข้อไหล่ • S (Stationary): แนวลำตัว (Midaxillary line) • M (Moving): Lateral epicondyle ของ humerus',
+                mode: 'interior',
+                pts: { s: [0.45, 0.80], a: [0.45, 0.36], m: [0.75, 0.24] }
+            },
+            hip: {
+                label: 'Hip Flexion',
+                hint: 'A (Axis): Greater trochanter • S (Stationary): แนวลำตัว (Midaxillary line) • M (Moving): Lateral epicondyle ของ femur',
+                mode: 'supplement',
+                pts: { s: [0.20, 0.62], a: [0.48, 0.62], m: [0.72, 0.28] }
+            },
+            elbow: {
+                label: 'Elbow Flexion',
+                hint: 'A (Axis): Lateral epicondyle ของ humerus • S (Stationary): Acromion • M (Moving): Radial styloid process',
+                mode: 'supplement',
+                pts: { s: [0.28, 0.28], a: [0.48, 0.62], m: [0.76, 0.36] }
+            },
+            ankle: {
+                label: 'Ankle DF / PF',
+                hint: 'A (Axis): Lateral malleolus • S (Stationary): Fibular head (แนวหน้าแข้ง) • M (Moving): ขนานแนวกระดูกฝ่าเท้าที่ 5',
+                mode: 'interior',
+                pts: { s: [0.46, 0.20], a: [0.46, 0.66], m: [0.78, 0.70] }
+            },
+            custom: {
+                label: 'ROM',
+                hint: 'ลากจุด A (Axis), S (Stationary arm), และ M (Moving arm) ไปวางตามจุดสังเกตทางกายวิภาคที่ต้องการวัดได้เลยครับ',
+                mode: 'interior',
+                pts: { s: [0.25, 0.55], a: [0.50, 0.55], m: [0.72, 0.30] }
+            }
+        };
+
+        const gonioState = {
+            img: null,
+            pts: { s: { x: 200, y: 150 }, a: { x: 360, y: 300 }, m: { x: 540, y: 380 } },
+            dragging: null,
+            bound: false,
+            lastDeg: 0
+        };
+
+        function openGoniometerModal() {
+            const modal = document.getElementById('goniometer-modal');
+            if (!modal) return;
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            bindGoniometerEvents();
+            if (!gonioState.img) {
+                applyGoniometerPreset(document.getElementById('gonio-preset')?.value || 'knee');
+            } else {
+                drawGoniometer();
+            }
+            safeCreateIcons();
+        }
+
+        function closeGoniometerModal() {
+            const modal = document.getElementById('goniometer-modal');
+            if (!modal) return;
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            gonioState.dragging = null;
+        }
+
+        function applyGoniometerPreset(key) {
+            const preset = GONIO_PRESETS[key] || GONIO_PRESETS.custom;
+            const canvas = document.getElementById('gonio-canvas');
+            if (!canvas) return;
+            const w = canvas.width;
+            const h = canvas.height;
+            gonioState.pts = {
+                s: { x: Math.round(preset.pts.s[0] * w), y: Math.round(preset.pts.s[1] * h) },
+                a: { x: Math.round(preset.pts.a[0] * w), y: Math.round(preset.pts.a[1] * h) },
+                m: { x: Math.round(preset.pts.m[0] * w), y: Math.round(preset.pts.m[1] * h) }
+            };
+            const modeEl = document.getElementById('gonio-mode');
+            if (modeEl) modeEl.value = preset.mode;
+            const hintEl = document.getElementById('gonio-landmark-hint');
+            if (hintEl) hintEl.textContent = preset.hint;
+            drawGoniometer();
+        }
+
+        function loadGoniometerImage(input) {
+            const file = input?.files?.[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = () => {
+                const img = new Image();
+                img.onload = () => {
+                    const canvas = document.getElementById('gonio-canvas');
+                    if (!canvas) return;
+                    const maxW = 900;
+                    const maxH = 760;
+                    let w = img.width;
+                    let h = img.height;
+                    const scale = Math.min(maxW / w, maxH / h, 1);
+                    w = Math.round(w * scale);
+                    h = Math.round(h * scale);
+                    canvas.width = w;
+                    canvas.height = h;
+                    gonioState.img = img;
+                    applyGoniometerPreset(document.getElementById('gonio-preset')?.value || 'knee');
+                };
+                img.src = reader.result;
+            };
+            reader.readAsDataURL(file);
+            input.value = '';
+        }
+
+        function calcGoniometerAngle() {
+            const { s, a, m } = gonioState.pts;
+            const v1x = s.x - a.x, v1y = s.y - a.y;
+            const v2x = m.x - a.x, v2y = m.y - a.y;
+            const mag1 = Math.hypot(v1x, v1y);
+            const mag2 = Math.hypot(v2x, v2y);
+            if (mag1 < 1 || mag2 < 1) return 0;
+            let cos = (v1x * v2x + v1y * v2y) / (mag1 * mag2);
+            cos = Math.max(-1, Math.min(1, cos));
+            const interior = Math.acos(cos) * (180 / Math.PI);
+            const mode = document.getElementById('gonio-mode')?.value || 'interior';
+            return mode === 'supplement' ? Math.max(0, 180 - interior) : interior;
+        }
+
+        function drawGoniometer() {
+            const canvas = document.getElementById('gonio-canvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            if (!ctx) return;
+            const w = canvas.width;
+            const h = canvas.height;
+            ctx.clearRect(0, 0, w, h);
+
+            if (gonioState.img) {
+                ctx.drawImage(gonioState.img, 0, 0, w, h);
+            } else {
+                // Clean subtle grid placeholder before taking a photo
+                ctx.fillStyle = '#0f172a';
+                ctx.fillRect(0, 0, w, h);
+                ctx.strokeStyle = 'rgba(148,163,184,0.16)';
+                ctx.lineWidth = 1;
+                const step = 36;
+                for (let x = step; x < w; x += step) {
+                    ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
+                }
+                for (let y = step; y < h; y += step) {
+                    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+                }
+                ctx.fillStyle = 'rgba(226,232,240,0.65)';
+                ctx.font = '600 18px Prompt, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('กด "ถ่ายรูป" หรือ "เลือกรูป" ด้านบนเพื่อวางจุดวัดมุม', w / 2, 42);
+            }
+
+            const { s, a, m } = gonioState.pts;
+            const deg = calcGoniometerAngle();
+            gonioState.lastDeg = deg;
+            const degText = `${Math.round(deg)}°`;
+            const badge = document.getElementById('gonio-angle-badge');
+            if (badge) badge.textContent = degText;
+
+            const ang1 = Math.atan2(s.y - a.y, s.x - a.x);
+            const ang2 = Math.atan2(m.y - a.y, m.x - a.x);
+            let diff = ang2 - ang1;
+            while (diff > Math.PI) diff -= 2 * Math.PI;
+            while (diff < -Math.PI) diff += 2 * Math.PI;
+            const arcRadius = Math.max(28, Math.min(64, Math.min(Math.hypot(s.x - a.x, s.y - a.y), Math.hypot(m.x - a.x, m.y - a.y)) * 0.45));
+
+            // Arc fill
+            ctx.beginPath();
+            ctx.moveTo(a.x, a.y);
+            ctx.arc(a.x, a.y, arcRadius, ang1, ang1 + diff, diff < 0);
+            ctx.closePath();
+            ctx.fillStyle = 'rgba(59,130,246,0.28)';
+            ctx.fill();
+            ctx.strokeStyle = 'rgba(255,255,255,0.85)';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+
+            // Lines (Stationary & Moving arms)
+            const drawArm = (pt, color) => {
+                ctx.beginPath();
+                ctx.moveTo(a.x, a.y);
+                ctx.lineTo(pt.x, pt.y);
+                ctx.strokeStyle = 'rgba(15,23,42,0.55)';
+                ctx.lineWidth = 7;
+                ctx.lineCap = 'round';
+                ctx.stroke();
+                ctx.beginPath();
+                ctx.moveTo(a.x, a.y);
+                ctx.lineTo(pt.x, pt.y);
+                ctx.strokeStyle = color;
+                ctx.lineWidth = 4;
+                ctx.lineCap = 'round';
+                ctx.stroke();
+            };
+            drawArm(s, '#38bdf8');
+            drawArm(m, '#34d399');
+
+            // Degree label near Axis
+            const midAng = ang1 + diff / 2;
+            const lx = a.x + Math.cos(midAng) * (arcRadius + 24);
+            const ly = a.y + Math.sin(midAng) * (arcRadius + 24);
+            ctx.font = '700 20px Prompt, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.lineWidth = 4;
+            ctx.strokeStyle = 'rgba(15,23,42,0.85)';
+            ctx.strokeText(degText, lx, ly);
+            ctx.fillStyle = '#ffffff';
+            ctx.fillText(degText, lx, ly);
+
+            // Draggable point handles
+            const handleR = Math.max(12, Math.min(18, w * 0.024));
+            const drawHandle = (pt, label, fill, textColor) => {
+                ctx.beginPath();
+                ctx.arc(pt.x, pt.y, handleR, 0, Math.PI * 2);
+                ctx.fillStyle = fill;
+                ctx.fill();
+                ctx.lineWidth = 3;
+                ctx.strokeStyle = '#ffffff';
+                ctx.stroke();
+                ctx.fillStyle = textColor;
+                ctx.font = `700 ${Math.round(handleR * 0.95)}px Prompt, sans-serif`;
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(label, pt.x, pt.y + 0.5);
+            };
+            drawHandle(s, 'S', '#0ea5e9', '#ffffff');
+            drawHandle(m, 'M', '#10b981', '#ffffff');
+            drawHandle(a, 'A', '#f59e0b', '#0f172a');
+        }
+
+        function getGoniometerPointerPos(canvas, ev) {
+            const rect = canvas.getBoundingClientRect();
+            const clientX = ev.touches ? ev.touches[0].clientX : ev.clientX;
+            const clientY = ev.touches ? ev.touches[0].clientY : ev.clientY;
+            return {
+                x: (clientX - rect.left) * (canvas.width / rect.width),
+                y: (clientY - rect.top) * (canvas.height / rect.height)
+            };
+        }
+
+        function bindGoniometerEvents() {
+            if (gonioState.bound) return;
+            const canvas = document.getElementById('gonio-canvas');
+            if (!canvas) return;
+            gonioState.bound = true;
+
+            const onDown = (ev) => {
+                const pos = getGoniometerPointerPos(canvas, ev);
+                const hitR = Math.max(30, canvas.width * 0.065);
+                let best = null;
+                let bestDist = hitR;
+                ['a', 's', 'm'].forEach(k => {
+                    const p = gonioState.pts[k];
+                    const d = Math.hypot(pos.x - p.x, pos.y - p.y);
+                    if (d < bestDist) { bestDist = d; best = k; }
+                });
+                if (best) {
+                    gonioState.dragging = best;
+                    ev.preventDefault();
+                }
+            };
+            const onMove = (ev) => {
+                if (!gonioState.dragging) return;
+                ev.preventDefault();
+                const pos = getGoniometerPointerPos(canvas, ev);
+                gonioState.pts[gonioState.dragging] = {
+                    x: Math.max(8, Math.min(canvas.width - 8, pos.x)),
+                    y: Math.max(8, Math.min(canvas.height - 8, pos.y))
+                };
+                drawGoniometer();
+            };
+            const onUp = () => { gonioState.dragging = null; };
+
+            canvas.addEventListener('mousedown', onDown);
+            window.addEventListener('mousemove', onMove);
+            window.addEventListener('mouseup', onUp);
+            canvas.addEventListener('touchstart', onDown, { passive: false });
+            canvas.addEventListener('touchmove', onMove, { passive: false });
+            window.addEventListener('touchend', onUp);
+        }
+
+        function insertGoniometerResult() {
+            const presetKey = document.getElementById('gonio-preset')?.value || 'custom';
+            const jointLabel = (GONIO_PRESETS[presetKey] || GONIO_PRESETS.custom).label;
+            const side = document.getElementById('gonio-side')?.value || 'R';
+            const type = document.getElementById('gonio-type')?.value || 'AROM';
+            const deg = Math.round(gonioState.lastDeg);
+            const snippet = `${jointLabel} (${side}) ${type} ${deg}°`;
+            const noteEl = document.getElementById('v-rom-note');
+            if (noteEl) {
+                const cur = noteEl.value.trim();
+                noteEl.value = cur ? `${cur}\n${snippet}` : snippet;
+                // Ensure Accordion 4 is visible/open so user sees the inserted value
+                const det = noteEl.closest('details');
+                if (det) det.open = true;
+            }
+            closeGoniometerModal();
+            showToast(`แทรกผล "${snippet}" ลงบันทึก ROM แล้ว`);
+        }
+
+        function downloadGoniometerImage() {
+            const canvas = document.getElementById('gonio-canvas');
+            if (!canvas) return;
+            const link = document.createElement('a');
+            link.download = `homeypt-rom-${todayISO()}.png`;
+            link.href = canvas.toDataURL('image/png');
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+            showToast('บันทึกรูปภาพมุม ROM แล้ว');
         }
 
         // --- App Init ---

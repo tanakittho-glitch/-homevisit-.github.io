@@ -1265,11 +1265,35 @@
                             <input type="text" id="t-note" placeholder="เช่น ควบคุมจังหวะลงได้ดี ไม่ต้องใช้มือช่วยพยุง" class="w-full px-3 py-2 rounded-xl border border-slate-200 focus:border-emerald-500 outline-none text-sm">
                         </div>
                     </div>
+                    <div class="rounded-xl border border-dashed border-slate-300 bg-slate-50/70 p-3 space-y-2.5 no-print">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <span class="text-xs font-medium text-slate-700 flex items-center gap-1.5">
+                                <i data-lucide="camera" class="w-4 h-4 text-emerald-600"></i> รูปภาพ / วิดีโอประกอบท่าฝึก
+                                <span class="text-[11px] font-normal text-slate-400">(ซิงค์บน Firebase Storage)</span>
+                            </span>
+                            <div class="flex flex-wrap items-center gap-1.5">
+                                <label class="cursor-pointer inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 hover:bg-emerald-50 hover:border-emerald-300 text-xs font-medium text-slate-700 transition-colors">
+                                    <i data-lucide="camera" class="w-3.5 h-3.5 text-emerald-600"></i> ถ่ายรูป
+                                    <input type="file" accept="image/*" capture="environment" class="hidden" onchange="handleTreatmentMediaSelect(this)">
+                                </label>
+                                <label class="cursor-pointer inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 hover:bg-sky-50 hover:border-sky-300 text-xs font-medium text-slate-700 transition-colors">
+                                    <i data-lucide="video" class="w-3.5 h-3.5 text-sky-600"></i> อัดวิดีโอ
+                                    <input type="file" accept="video/*" capture="environment" class="hidden" onchange="handleTreatmentMediaSelect(this)">
+                                </label>
+                                <label class="cursor-pointer inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 hover:bg-blue-50 hover:border-blue-300 text-xs font-medium text-slate-700 transition-colors">
+                                    <i data-lucide="upload" class="w-3.5 h-3.5 text-blue-600"></i> เลือกไฟล์
+                                    <input type="file" accept="image/*,video/*" multiple class="hidden" onchange="handleTreatmentMediaSelect(this)">
+                                </label>
+                            </div>
+                        </div>
+                        <div id="t-media-preview" class="hidden grid grid-cols-3 sm:grid-cols-5 md:grid-cols-6 gap-2"></div>
+                        <p class="text-[10px] text-slate-400">รูปจะถูกย่อขนาดอัตโนมัติก่อนอัปโหลด • แนะนำคลิปสั้นไม่เกิน 50 MB เพื่อประหยัดพื้นที่ฟรี</p>
+                    </div>
                     <div class="flex flex-col-reverse sm:flex-row justify-end gap-2">
                         <button id="t-cancel-edit-btn" type="button" onclick="cancelEditTreatment()" class="hidden w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-sm font-medium transition-colors">
                             <i data-lucide="x" class="w-4 h-4"></i> ยกเลิกการแก้ไข
                         </button>
-                        <button id="t-submit-btn" type="submit" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold shadow-sm transition-colors">
+                        <button id="t-submit-btn" type="submit" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold shadow-sm transition-colors disabled:opacity-60 disabled:cursor-not-allowed">
                             <i data-lucide="save" class="w-4 h-4"></i> <span id="t-submit-text">บันทึกท่าออกกำลังกาย</span>
                         </button>
                     </div>
@@ -1700,6 +1724,27 @@
         </div>
     </div>
 
+    <!-- Media Viewer Lightbox Modal -->
+    <div id="media-viewer-modal" class="fixed inset-0 z-[60] hidden items-center justify-center bg-slate-950/85 p-3 sm:p-6 backdrop-blur-sm no-print" onclick="if (event.target === this) closeMediaViewer()">
+        <div class="bg-slate-900 rounded-2xl max-w-3xl w-full overflow-hidden shadow-2xl border border-slate-700">
+            <div class="px-4 py-3 border-b border-slate-800 flex items-center justify-between gap-3">
+                <div class="min-w-0">
+                    <h3 id="media-viewer-title" class="text-sm font-semibold text-white truncate">สื่อประกอบท่าฝึก</h3>
+                    <p id="media-viewer-subtitle" class="text-[11px] text-slate-400 truncate"></p>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                    <a id="media-viewer-open" href="#" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-slate-200 inline-flex items-center gap-1 transition-colors">
+                        <i data-lucide="external-link" class="w-3.5 h-3.5"></i> เปิดเต็ม
+                    </a>
+                    <button type="button" onclick="closeMediaViewer()" class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 transition-colors" title="ปิด">
+                        <i data-lucide="x" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </div>
+            <div id="media-viewer-body" class="flex items-center justify-center bg-black max-h-[78vh] overflow-auto p-2"></div>
+        </div>
+    </div>
+
     <!-- Toast Notifications Container -->
     <div id="toast-container" class="fixed bottom-4 right-4 z-[70] flex flex-col gap-2 max-w-xs w-full px-4 sm:px-0 pointer-events-none no-print"></div>
 
@@ -1729,6 +1774,13 @@
             collection,
             getDocs
         } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        import {
+            getStorage,
+            ref as storageRef,
+            uploadBytes,
+            getDownloadURL,
+            deleteObject
+        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-storage.js";
 
         // === สำหรับใช้งานบน GitHub Pages ถาวรข้ามเครื่อง ===
         // ฝังค่า firebaseConfig ของโปรเจกต์ home-visit-data เพื่อให้ทุกเครื่องเชื่อมฐานข้อมูลเดียวกันอัตโนมัติ
@@ -1832,6 +1884,7 @@
         let firebaseApp = null;
         let db = null;
         let auth = null;
+        let storage = null;
         let appId = EXTERNAL_APP_ID;
         let currentMode = 'none';
         let currentSource = 'none';
@@ -1972,6 +2025,12 @@
                     firebaseApp = initializeApp(resolved.config, appName);
                     db = getFirestore(firebaseApp);
                     auth = getAuth(firebaseApp);
+                    try {
+                        storage = getStorage(firebaseApp);
+                    } catch (e) {
+                        console.warn('Firebase Storage init warning:', e);
+                        storage = null;
+                    }
 
                     if (resolved.mode === 'canvas') {
                         // Canvas environment: authenticate immediately with injected token or anonymous
@@ -2150,6 +2209,39 @@
                     await this.saveTaxSettings(newTaxSettings);
                 }
                 return true;
+            },
+
+            async uploadTreatmentMedia(patientId, treatmentId, fileOrBlob, meta = {}) {
+                if (!cloudUser || !storage) {
+                    throw new Error('ยังไม่ได้เชื่อมต่อ Firebase Storage');
+                }
+                const mediaId = 'm-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7);
+                const rawName = String(meta.name || fileOrBlob.name || 'media').replace(/[^a-zA-Z0-9._-]/g, '_').slice(-60);
+                const path = `artifacts/${appId}/users/${cloudUser.uid}/patients/${patientId}/treatments/${treatmentId}/${mediaId}_${rawName}`;
+                const fileRef = storageRef(storage, path);
+                const contentType = meta.contentType || fileOrBlob.type || 'application/octet-stream';
+                await uploadBytes(fileRef, fileOrBlob, { contentType });
+                const url = await getDownloadURL(fileRef);
+                return {
+                    id: mediaId,
+                    type: contentType.startsWith('video/') ? 'video' : 'image',
+                    url,
+                    path,
+                    name: meta.name || fileOrBlob.name || rawName,
+                    size: fileOrBlob.size || 0,
+                    createdAt: new Date().toISOString()
+                };
+            },
+
+            async deleteTreatmentMedia(path) {
+                if (!cloudUser || !storage || !path) return false;
+                try {
+                    await deleteObject(storageRef(storage, path));
+                    return true;
+                } catch (e) {
+                    console.warn('Delete storage media warning:', e);
+                    return false;
+                }
             }
         };
 
@@ -5373,6 +5465,186 @@ service cloud.firestore {
             }
         }
 
+        // --- Treatment Media (Firebase Storage) ---
+        let pendingTreatmentFiles = [];
+        let existingTreatmentMedia = [];
+        let removedTreatmentMediaPaths = [];
+
+        function resetTreatmentMediaState() {
+            pendingTreatmentFiles.forEach(item => {
+                if (item.previewUrl) URL.revokeObjectURL(item.previewUrl);
+            });
+            pendingTreatmentFiles = [];
+            existingTreatmentMedia = [];
+            removedTreatmentMediaPaths = [];
+            renderTreatmentMediaPreview();
+        }
+
+        function handleTreatmentMediaSelect(input) {
+            const files = Array.from(input?.files || []);
+            if (!files.length) return;
+            const MAX_VIDEO_BYTES = 50 * 1024 * 1024;
+            let added = 0;
+            files.forEach(file => {
+                const isVideo = (file.type || '').startsWith('video/');
+                const isImage = (file.type || '').startsWith('image/');
+                if (!isVideo && !isImage) {
+                    showToast(`ข้ามไฟล์ไม่รองรับ: ${file.name}`, 'error');
+                    return;
+                }
+                if (isVideo && file.size > MAX_VIDEO_BYTES) {
+                    showToast(`วิดีโอ ${file.name} ใหญ่เกิน 50 MB (แนะนำคลิปสั้นลงเพื่อประหยัดพื้นที่ฟรี)`, 'error');
+                    return;
+                }
+                pendingTreatmentFiles.push({
+                    file,
+                    previewUrl: URL.createObjectURL(file),
+                    type: isVideo ? 'video' : 'image',
+                    name: file.name || (isVideo ? 'video.mp4' : 'photo.jpg')
+                });
+                added++;
+            });
+            input.value = '';
+            if (added > 0) renderTreatmentMediaPreview();
+        }
+
+        function removeTreatmentMedia(kind, idx) {
+            if (kind === 'pending') {
+                const item = pendingTreatmentFiles[idx];
+                if (item?.previewUrl) URL.revokeObjectURL(item.previewUrl);
+                pendingTreatmentFiles.splice(idx, 1);
+            } else if (kind === 'existing') {
+                const item = existingTreatmentMedia[idx];
+                if (item?.path) removedTreatmentMediaPaths.push(item.path);
+                existingTreatmentMedia.splice(idx, 1);
+            }
+            renderTreatmentMediaPreview();
+        }
+
+        function renderTreatmentMediaPreview() {
+            const box = document.getElementById('t-media-preview');
+            if (!box) return;
+            const total = existingTreatmentMedia.length + pendingTreatmentFiles.length;
+            if (total === 0) {
+                box.classList.add('hidden');
+                box.innerHTML = '';
+                return;
+            }
+            box.classList.remove('hidden');
+            const renderTile = (item, kind, idx) => {
+                const src = kind === 'existing' ? item.url : item.previewUrl;
+                const badge = kind === 'pending'
+                    ? '<span class="absolute bottom-1 left-1 px-1.5 py-0.5 rounded bg-amber-500/90 text-white text-[9px] font-medium">รออัปโหลด</span>'
+                    : '';
+                const inner = item.type === 'video'
+                    ? `<video src="${escapeHtml(src)}" class="w-full h-full object-cover" muted playsinline preload="metadata"></video>
+                       <span class="absolute inset-0 flex items-center justify-center bg-black/25 pointer-events-none"><i data-lucide="play-circle" class="w-6 h-6 text-white drop-shadow"></i></span>`
+                    : `<img src="${escapeHtml(src)}" alt="${escapeHtml(item.name || 'photo')}" class="w-full h-full object-cover">`;
+                return `
+                    <div class="relative aspect-square rounded-lg overflow-hidden border border-slate-200 bg-slate-100 group">
+                        ${inner}
+                        ${badge}
+                        <button type="button" onclick="removeTreatmentMedia('${kind}', ${idx})" class="absolute top-1 right-1 w-5 h-5 rounded-full bg-slate-900/75 hover:bg-rose-600 text-white flex items-center justify-center transition-colors" title="เอาออก">
+                            <i data-lucide="x" class="w-3 h-3"></i>
+                        </button>
+                    </div>
+                `;
+            };
+            box.innerHTML = existingTreatmentMedia.map((m, i) => renderTile(m, 'existing', i)).join('')
+                + pendingTreatmentFiles.map((m, i) => renderTile(m, 'pending', i)).join('');
+            safeCreateIcons();
+        }
+
+        function compressImageForUpload(file, maxDim = 1600, quality = 0.78) {
+            return new Promise((resolve) => {
+                if (!file || !(file.type || '').startsWith('image/') || file.type === 'image/gif') {
+                    resolve({ blob: file, name: file.name, contentType: file.type || 'image/jpeg' });
+                    return;
+                }
+                const img = new Image();
+                const objUrl = URL.createObjectURL(file);
+                img.onload = () => {
+                    URL.revokeObjectURL(objUrl);
+                    let { width, height } = img;
+                    if (width > maxDim || height > maxDim) {
+                        const scale = maxDim / Math.max(width, height);
+                        width = Math.round(width * scale);
+                        height = Math.round(height * scale);
+                    }
+                    const canvas = document.createElement('canvas');
+                    canvas.width = width;
+                    canvas.height = height;
+                    const ctx = canvas.getContext('2d');
+                    if (!ctx) {
+                        resolve({ blob: file, name: file.name, contentType: file.type || 'image/jpeg' });
+                        return;
+                    }
+                    ctx.drawImage(img, 0, 0, width, height);
+                    canvas.toBlob((blob) => {
+                        if (!blob) {
+                            resolve({ blob: file, name: file.name, contentType: file.type || 'image/jpeg' });
+                            return;
+                        }
+                        const outName = (file.name || 'photo').replace(/\.[^.]+$/, '') + '.jpg';
+                        resolve({ blob, name: outName, contentType: 'image/jpeg' });
+                    }, 'image/jpeg', quality);
+                };
+                img.onerror = () => {
+                    URL.revokeObjectURL(objUrl);
+                    resolve({ blob: file, name: file.name, contentType: file.type || 'image/jpeg' });
+                };
+                img.src = objUrl;
+            });
+        }
+
+        function openTreatmentMediaViewer(treatmentId, mediaIdx) {
+            const p = patients.find(x => x.id === currentPatientId);
+            const t = (p?.treatments || []).find(x => x.id === treatmentId);
+            const m = t?.media?.[mediaIdx];
+            if (!m || !m.url) return;
+            const modal = document.getElementById('media-viewer-modal');
+            const titleEl = document.getElementById('media-viewer-title');
+            const subEl = document.getElementById('media-viewer-subtitle');
+            const openEl = document.getElementById('media-viewer-open');
+            const bodyEl = document.getElementById('media-viewer-body');
+            if (!modal || !bodyEl) return;
+            titleEl.textContent = t.exercise || 'สื่อประกอบท่าฝึก';
+            subEl.textContent = `${formatDateTH(t.date)}${m.name ? ' • ' + m.name : ''}`;
+            openEl.href = m.url;
+            if (m.type === 'video') {
+                bodyEl.innerHTML = `<video src="${escapeHtml(m.url)}" controls playsinline autoplay class="max-h-[75vh] w-auto max-w-full rounded-lg bg-black"></video>`;
+            } else {
+                bodyEl.innerHTML = `<img src="${escapeHtml(m.url)}" alt="${escapeHtml(m.name || 'photo')}" class="max-h-[75vh] w-auto max-w-full object-contain rounded-lg">`;
+            }
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            safeCreateIcons();
+        }
+
+        function closeMediaViewer() {
+            const modal = document.getElementById('media-viewer-modal');
+            const bodyEl = document.getElementById('media-viewer-body');
+            if (bodyEl) bodyEl.innerHTML = '';
+            if (modal) {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }
+        }
+
+        function formatStorageUploadError(err) {
+            const code = err?.code || '';
+            if (code === 'storage/unauthorized') {
+                return 'ยังไม่มีสิทธิ์อัปโหลด (กรุณาตั้งค่า Storage Rules ใน Firebase Console)';
+            }
+            if (code === 'storage/bucket-not-found' || code === 'storage/project-not-found') {
+                return 'ยังไม่พบ Storage Bucket (กรุณากดเปิดใช้ Storage ใน Firebase Console ก่อน)';
+            }
+            if (code === 'storage/quota-exceeded') {
+                return 'พื้นที่ Firebase Storage เต็มโควตาแล้ว';
+            }
+            return 'อัปโหลดรูป/วิดีโอไม่สำเร็จ: ' + (err?.message || 'ตรวจสอบการเปิดใช้ Storage ใน Firebase Console');
+        }
+
         function editTreatment(treatmentId) {
             const p = patients.find(x => x.id === currentPatientId);
             if (!p) return;
@@ -5388,6 +5660,9 @@ service cloud.firestore {
             document.getElementById('t-resistance').value = t.resistance || '';
             document.getElementById('t-rpe').value = (t.rpe !== null && t.rpe !== undefined) ? t.rpe : '';
             document.getElementById('t-note').value = t.note || '';
+            resetTreatmentMediaState();
+            existingTreatmentMedia = Array.isArray(t.media) ? t.media.map(m => ({ ...m })) : [];
+            renderTreatmentMediaPreview();
             updateTreatmentVolumePreview();
             updateTreatmentFormModeUI(true, `${t.exercise || '-'} (${formatDateTH(t.date)})`);
             const form = document.getElementById('treatment-form');
@@ -5399,6 +5674,7 @@ service cloud.firestore {
             document.getElementById('treatment-form').reset();
             document.getElementById('t-edit-id').value = '';
             document.getElementById('t-date').value = todayISO();
+            resetTreatmentMediaState();
             updateTreatmentVolumePreview();
             updateTreatmentFormModeUI(false);
             showToast('ยกเลิกการแก้ไขแล้ว', 'info');
@@ -5445,10 +5721,18 @@ service cloud.firestore {
             } else {
                 tbody.innerHTML = [...list].reverse().map(t => {
                     const vol = calcTreatmentVolume(t);
+                    const media = Array.isArray(t.media) ? t.media : [];
+                    const mediaHtml = media.length > 0
+                        ? `<div class="flex flex-wrap gap-1 mt-1 no-print">${media.map((m, idx) => `
+                            <button type="button" onclick="openTreatmentMediaViewer('${escapeHtml(t.id)}', ${idx})" class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md border ${m.type === 'video' ? 'bg-sky-50 border-sky-200 text-sky-700 hover:bg-sky-100' : 'bg-emerald-50 border-emerald-200 text-emerald-700 hover:bg-emerald-100'} text-[10px] font-medium transition-colors" title="กดเพื่อดู${m.type === 'video' ? 'วิดีโอ' : 'รูปภาพ'}">
+                                <i data-lucide="${m.type === 'video' ? 'video' : 'image'}" class="w-3 h-3"></i>
+                                ${m.type === 'video' ? 'วิดีโอ' : 'รูป'} ${idx + 1}
+                            </button>`).join('')}</div>`
+                        : '';
                     return `
                         <tr class="hover:bg-slate-50/70 transition-colors">
                             <td class="px-4 py-3 font-medium text-slate-800 whitespace-nowrap">${formatDateTH(t.date)}</td>
-                            <td class="px-4 py-3 font-semibold text-emerald-700">${escapeHtml(t.exercise)}</td>
+                            <td class="px-4 py-3 font-semibold text-emerald-700">${escapeHtml(t.exercise)}${mediaHtml}</td>
                             <td class="px-4 py-3 text-center whitespace-nowrap">${escapeHtml(t.sets)} × ${escapeHtml(t.reps)}</td>
                             <td class="px-4 py-3 text-center whitespace-nowrap text-xs text-slate-700">${vol.hasWeight ? formatVolumeNum(vol.weight) + ' kg' : '-'}</td>
                             <td class="px-4 py-3 text-center font-bold text-slate-800 whitespace-nowrap">${formatVolumeNum(vol.value)}${vol.hasWeight ? ' <span class="text-[10px] font-medium text-emerald-600">kg</span>' : ''}</td>
@@ -5472,7 +5756,7 @@ service cloud.firestore {
             renderExerciseChart();
         }
 
-        function saveTreatment(e) {
+        async function saveTreatment(e) {
             e.preventDefault();
             const p = patients.find(x => x.id === currentPatientId);
             if (!p) return;
@@ -5484,9 +5768,48 @@ service cloud.firestore {
                 return;
             }
 
+            const treatmentId = editId || ('t-' + Date.now());
+            const submitBtn = document.getElementById('t-submit-btn');
+            const submitText = document.getElementById('t-submit-text');
+            const prevBtnText = submitText ? submitText.textContent : '';
+            let uploadedMedia = [...existingTreatmentMedia];
+
+            if (pendingTreatmentFiles.length > 0) {
+                if (!isCloudConnected || !window.CloudDB?.uploadTreatmentMedia) {
+                    showToast('กรุณาล็อกอินและเชื่อมต่อ Firebase ก่อนอัปโหลดรูป/วิดีโอ', 'error');
+                    return;
+                }
+                if (submitBtn) submitBtn.disabled = true;
+                try {
+                    for (let i = 0; i < pendingTreatmentFiles.length; i++) {
+                        const item = pendingTreatmentFiles[i];
+                        if (submitText) submitText.textContent = `กำลังอัปโหลด (${i + 1}/${pendingTreatmentFiles.length})...`;
+                        const payload = item.type === 'image'
+                            ? await compressImageForUpload(item.file)
+                            : { blob: item.file, name: item.name, contentType: item.file.type || 'video/mp4' };
+                        const saved = await window.CloudDB.uploadTreatmentMedia(p.id, treatmentId, payload.blob, {
+                            name: payload.name,
+                            contentType: payload.contentType
+                        });
+                        uploadedMedia.push(saved);
+                    }
+                } catch (err) {
+                    console.error('Treatment media upload error:', err);
+                    showToast(formatStorageUploadError(err), 'error');
+                    if (submitBtn) submitBtn.disabled = false;
+                    if (submitText) submitText.textContent = prevBtnText || 'บันทึกท่าออกกำลังกาย';
+                    return;
+                }
+                if (submitBtn) submitBtn.disabled = false;
+            }
+
+            if (removedTreatmentMediaPaths.length > 0 && isCloudConnected && window.CloudDB?.deleteTreatmentMedia) {
+                removedTreatmentMediaPaths.forEach(path => window.CloudDB.deleteTreatmentMedia(path));
+            }
+
             const weightVal = document.getElementById('t-weight').value;
             const entry = {
-                id: editId || ('t-' + Date.now()),
+                id: treatmentId,
                 date: document.getElementById('t-date').value,
                 exercise: exerciseName,
                 sets: parseInt(document.getElementById('t-sets').value, 10) || 0,
@@ -5494,7 +5817,8 @@ service cloud.firestore {
                 weight: weightVal !== '' ? parseFloat(weightVal) : null,
                 resistance: document.getElementById('t-resistance').value.trim(),
                 rpe: document.getElementById('t-rpe').value !== '' ? parseInt(document.getElementById('t-rpe').value, 10) : null,
-                note: document.getElementById('t-note').value.trim()
+                note: document.getElementById('t-note').value.trim(),
+                media: uploadedMedia
             };
 
             if (!p.treatments) p.treatments = [];
@@ -5514,6 +5838,7 @@ service cloud.firestore {
             document.getElementById('t-edit-id').value = '';
             document.getElementById('t-date').value = todayISO();
             document.getElementById('treat-chart-filter').value = exerciseName;
+            resetTreatmentMediaState();
             updateTreatmentVolumePreview();
             updateTreatmentFormModeUI(false);
             renderTreatmentView();
@@ -5557,12 +5882,19 @@ service cloud.firestore {
                 message: 'ต้องการลบรายการฝึกนี้หรือไม่?',
                 confirmText: 'ลบรายการ',
                 onConfirm: () => {
+                    const target = (p.treatments || []).find(t => t.id === treatmentId);
+                    if (target && Array.isArray(target.media) && isCloudConnected && window.CloudDB?.deleteTreatmentMedia) {
+                        target.media.forEach(m => {
+                            if (m?.path) window.CloudDB.deleteTreatmentMedia(m.path);
+                        });
+                    }
                     p.treatments = (p.treatments || []).filter(t => t.id !== treatmentId);
                     if (editingTreatmentId === treatmentId) {
                         editingTreatmentId = null;
                         document.getElementById('treatment-form').reset();
                         document.getElementById('t-edit-id').value = '';
                         document.getElementById('t-date').value = todayISO();
+                        resetTreatmentMediaState();
                         updateTreatmentVolumePreview();
                         updateTreatmentFormModeUI(false);
                     }

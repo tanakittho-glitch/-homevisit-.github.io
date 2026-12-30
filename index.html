@@ -226,6 +226,9 @@
             <!-- Stats Grid -->
             <div id="dashboard-stats" class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4"></div>
 
+            <!-- Morning 08:00 Reminder Banner (auto-hidden when no cases today) -->
+            <div id="morning-reminder-card" class="hidden no-print bg-gradient-to-r from-blue-600 to-blue-700 text-white rounded-2xl p-4 shadow-sm space-y-2.5"></div>
+
             <!-- Upcoming / Due Visits Strip (auto-hidden when empty) -->
             <div id="upcoming-visits-card" class="hidden no-print bg-white rounded-2xl border border-slate-200 p-4 space-y-2.5"></div>
 
@@ -245,14 +248,6 @@
                         <option value="postop_spine">Post-op Spine</option>
                         <option value="postop_acl">Post-op ACL</option>
                         <option value="sport">Sport Rehab</option>
-                    </select>
-                    <select id="filter-risk" onchange="renderPatientList()" class="flex-1 sm:flex-none px-3 py-2.5 rounded-xl border border-slate-200 bg-white text-sm text-slate-700 outline-none focus:border-blue-500">
-                        <option value="all">ทุกสถานะ / ความเสี่ยง</option>
-                        <option value="upcoming">มีนัดเร็วๆ นี้ (≤ 7 วัน)</option>
-                        <option value="no-visit">ยังไม่ได้บันทึก Visit</option>
-                        <option value="high">เสี่ยงหกล้ม (TUG &gt; 12s)</option>
-                        <option value="safe">เกณฑ์ปกติ (TUG ≤ 12s)</option>
-                        <option value="none">ยังไม่มีผล TUG</option>
                     </select>
                     <button type="button" onclick="clearFilters()" class="px-3.5 py-2.5 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 text-sm font-medium transition-colors whitespace-nowrap">
                         ล้าง
@@ -3808,7 +3803,178 @@ service cloud.firestore {
             safeCreateIcons();
         }
 
+        const MORNING_NOTIFY_ENABLED_KEY = 'homeypt_morning_notify_enabled';
+        const MORNING_NOTIFIED_DATE_KEY = 'homeypt_morning_notified_date';
+
+        function getTodayScheduledPatients() {
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            const result = [];
+            patients.forEach(p => {
+                const vList = p.visits || [];
+                let nextDate = '';
+                let isFirst = false;
+                if (vList.length === 0) {
+                    if (p.firstDate) { nextDate = p.firstDate; isFirst = true; }
+                } else {
+                    const sorted = [...vList].sort((a, b) => new Date(b.date) - new Date(a.date));
+                    const latestWithNext = sorted.find(v => v.nextVisitDate);
+                    if (latestWithNext && latestWithNext.nextVisitDate) nextDate = latestWithNext.nextVisitDate;
+                }
+                if (!nextDate) return;
+                const nd = new Date(nextDate + 'T00:00:00');
+                if (isNaN(nd.getTime())) return;
+                if (Math.round((nd - today) / 86400000) === 0) {
+                    result.push({ patient: p, nextDate, isFirst });
+                }
+            });
+            return result;
+        }
+
+        function isMorningNotifyOn() {
+            return localStorage.getItem(MORNING_NOTIFY_ENABLED_KEY) === '1'
+                && ('Notification' in window)
+                && Notification.permission === 'granted';
+        }
+
+        async function toggleMorningNotification() {
+            if (!('Notification' in window)) {
+                showToast('เบราว์เซอร์นี้ไม่รองรับการแจ้งเตือน แนะนำกด "ลงปฏิทิน 08:00" แทนครับ', 'info');
+                return;
+            }
+            if (isMorningNotifyOn()) {
+                localStorage.setItem(MORNING_NOTIFY_ENABLED_KEY, '0');
+                showToast('ปิดการแจ้งเตือนเช้า 08:00 น. แล้ว', 'info');
+                renderMorningReminder();
+                return;
+            }
+            const perm = Notification.permission === 'granted'
+                ? 'granted'
+                : await Notification.requestPermission();
+            if (perm === 'granted') {
+                localStorage.setItem(MORNING_NOTIFY_ENABLED_KEY, '1');
+                localStorage.removeItem(MORNING_NOTIFIED_DATE_KEY);
+                showToast('เปิดแจ้งเตือนเช้า 08:00 น. เรียบร้อย');
+                renderMorningReminder();
+                checkMorningNotification(true);
+            } else {
+                showToast('ไม่ได้รับอนุญาตแจ้งเตือน กรุณาอนุญาตในตั้งค่าเบราว์เซอร์หรือใช้ปุ่มลงปฏิทิน 08:00', 'error');
+            }
+        }
+
+        function checkMorningNotification(force = false) {
+            if (!isMorningNotifyOn()) return;
+            const now = new Date();
+            if (!force && now.getHours() < 8) return;
+            const todayKey = todayISO();
+            if (!force && localStorage.getItem(MORNING_NOTIFIED_DATE_KEY) === todayKey) return;
+            const todayItems = getTodayScheduledPatients();
+            if (todayItems.length === 0) return;
+            const names = todayItems.map(x => x.patient.name).slice(0, 6).join(', ');
+            const extra = todayItems.length > 6 ? ` และอีก ${todayItems.length - 6} ราย` : '';
+            try {
+                new Notification(`HomeyPT — คิวเยี่ยมบ้านวันนี้ (${todayItems.length} เคส)`, {
+                    body: `${names}${extra}`,
+                    icon: './icon-192.png',
+                    tag: `homeypt-morning-${todayKey}`
+                });
+                localStorage.setItem(MORNING_NOTIFIED_DATE_KEY, todayKey);
+            } catch (e) {
+                console.warn('Notification error:', e);
+            }
+        }
+
+        function downloadTodayReminderICS() {
+            const todayItems = getTodayScheduledPatients();
+            if (todayItems.length === 0) {
+                showToast('ยังไม่มีคิวเยี่ยมบ้านวันนี้ครับ', 'info');
+                return;
+            }
+            const now = new Date();
+            const pad = n => String(n).padStart(2, '0');
+            const ymd = `${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}`;
+            const names = todayItems.map((it, idx) => `${idx + 1}. ${it.patient.name}${it.isFirst ? ' (เคสใหม่)' : ''}`).join('\\n');
+            const ics = [
+                'BEGIN:VCALENDAR',
+                'VERSION:2.0',
+                'PRODID:-//HomeyPT//Morning Reminder//TH',
+                'BEGIN:VEVENT',
+                `UID:homeypt-${ymd}@homeypt`,
+                `DTSTAMP:${ymd}T010000Z`,
+                `DTSTART:${ymd}T080000`,
+                `DTEND:${ymd}T083000`,
+                `SUMMARY:HomeyPT: คิวเยี่ยมบ้านวันนี้ (${todayItems.length} เคส)`,
+                `DESCRIPTION:${names}`,
+                'BEGIN:VALARM',
+                'ACTION:DISPLAY',
+                `DESCRIPTION:คิวเยี่ยมบ้านวันนี้ ${todayItems.length} เคส`,
+                'TRIGGER:PT0M',
+                'END:VALARM',
+                'END:VEVENT',
+                'END:VCALENDAR'
+            ].join('\r\n');
+            const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `homeypt-queue-${todayISO()}.ics`;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+            showToast('ดาวน์โหลดไฟล์แจ้งเตือน 08:00 น. แล้ว กดเปิดเพื่อเพิ่มลงปฏิทินมือถือได้เลยครับ');
+        }
+
+        function renderMorningReminder() {
+            const card = document.getElementById('morning-reminder-card');
+            if (!card) return;
+            const todayItems = getTodayScheduledPatients();
+            if (todayItems.length === 0) {
+                card.classList.add('hidden');
+                card.innerHTML = '';
+                return;
+            }
+            const notifyOn = isMorningNotifyOn();
+            card.classList.remove('hidden');
+            card.innerHTML = `
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div class="flex items-center gap-2 min-w-0">
+                        <div class="w-8 h-8 rounded-xl bg-white/15 flex items-center justify-center shrink-0">
+                            <i data-lucide="bell-ring" class="w-4 h-4 text-white"></i>
+                        </div>
+                        <div class="min-w-0">
+                            <p class="text-sm font-semibold leading-tight">แจ้งเตือนเช้าวันนี้ (08:00 น.) — มี ${todayItems.length} เคส</p>
+                            <p class="text-[11px] text-blue-100">กดชื่อคนไข้เพื่อเปิดประวัติ หรือเพิ่มแจ้งเตือนลงปฏิทินมือถือ</p>
+                        </div>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+                        <button type="button" onclick="toggleMorningNotification()" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg ${notifyOn ? 'bg-emerald-500/90 hover:bg-emerald-500 text-white' : 'bg-white/15 hover:bg-white/25 text-white'} text-[11px] font-medium transition-colors">
+                            <i data-lucide="${notifyOn ? 'bell-check' : 'bell'}" class="w-3.5 h-3.5"></i>
+                            ${notifyOn ? 'แจ้งเตือน 08:00 เปิดอยู่' : 'เปิดแจ้งเตือน 08:00'}
+                        </button>
+                        <button type="button" onclick="downloadTodayReminderICS()" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white text-blue-700 hover:bg-blue-50 text-[11px] font-semibold transition-colors">
+                            <i data-lucide="calendar-plus" class="w-3.5 h-3.5"></i> ลงปฏิทิน 08:00
+                        </button>
+                    </div>
+                </div>
+                <div class="flex flex-wrap gap-1.5 pt-0.5">
+                    ${todayItems.map(it => `
+                        <button type="button" onclick="openPatientDetail('${escapeHtml(it.patient.id)}')" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-white text-xs font-medium transition-colors">
+                            <span>${escapeHtml(it.patient.name)}</span>
+                            ${it.isFirst ? '<span class="px-1.5 py-0.5 rounded bg-amber-400/90 text-slate-900 text-[9px] font-bold">เคสใหม่</span>' : ''}
+                        </button>
+                    `).join('')}
+                </div>
+            `;
+        }
+
+        if (!window._morningNotifyTimer) {
+            window._morningNotifyTimer = setInterval(() => checkMorningNotification(false), 60000);
+        }
+
         function renderUpcomingVisits() {
+            renderMorningReminder();
+            checkMorningNotification(false);
             const card = document.getElementById('upcoming-visits-card');
             if (!card) return;
             const today = new Date();
@@ -3877,7 +4043,6 @@ service cloud.firestore {
             document.getElementById('search-input').value = '';
             const ctFilter = document.getElementById('filter-case-type');
             if (ctFilter) ctFilter.value = 'all';
-            document.getElementById('filter-risk').value = 'all';
             renderPatientList();
         }
 
@@ -3924,7 +4089,6 @@ service cloud.firestore {
         function renderPatientList() {
             const q = (document.getElementById('search-input').value || '').trim().toLowerCase();
             const caseTypeFilter = document.getElementById('filter-case-type')?.value || 'all';
-            const riskFilter = document.getElementById('filter-risk').value || 'all';
             const grid = document.getElementById('patients-grid');
 
             if (isCloudLoading) {
@@ -3960,17 +4124,6 @@ service cloud.firestore {
                 if (caseTypeFilter !== 'all' && normalizeCaseType(p.caseType) !== caseTypeFilter) return false;
                 const hay = [p.name, p.underlying, p.phone, p.address, p.presentHx, p.precautions].join(' ').toLowerCase();
                 if (q && !hay.includes(q)) return false;
-
-                const visits = p.visits ? [...p.visits].sort((a, b) => new Date(b.date) - new Date(a.date)) : [];
-                const latestTug = visits.length > 0 && visits[0].tug !== null && visits[0].tug !== undefined && visits[0].tug !== ''
-                    ? parseFloat(visits[0].tug)
-                    : null;
-
-                if (riskFilter === 'upcoming') return isPatientUpcoming(p);
-                if (riskFilter === 'no-visit') return visits.length === 0;
-                if (riskFilter === 'high') return latestTug !== null && latestTug > 12;
-                if (riskFilter === 'safe') return latestTug !== null && latestTug <= 12;
-                if (riskFilter === 'none') return latestTug === null;
                 return true;
             });
 

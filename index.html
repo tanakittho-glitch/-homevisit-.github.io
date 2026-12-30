@@ -1269,7 +1269,7 @@
                         <div class="flex flex-wrap items-center justify-between gap-2">
                             <span class="text-xs font-medium text-slate-700 flex items-center gap-1.5">
                                 <i data-lucide="camera" class="w-4 h-4 text-emerald-600"></i> รูปภาพ / วิดีโอประกอบท่าฝึก
-                                <span class="text-[11px] font-normal text-slate-400">(ซิงค์บน Firebase Storage)</span>
+                                <span class="text-[11px] font-normal text-slate-400">(ฟรี ไม่ผูกบัตร)</span>
                             </span>
                             <div class="flex flex-wrap items-center gap-1.5">
                                 <label class="cursor-pointer inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 hover:bg-emerald-50 hover:border-emerald-300 text-xs font-medium text-slate-700 transition-colors">
@@ -1286,8 +1286,14 @@
                                 </label>
                             </div>
                         </div>
+                        <div class="flex flex-col sm:flex-row gap-1.5">
+                            <input type="url" id="t-media-link" onkeydown="if(event.key==='Enter'){event.preventDefault();addTreatmentMediaLink();}" placeholder="แนบลิงก์ Google Drive / Google Photos / YouTube เพื่อดูข้ามเครื่อง (ไม่บังคับ)" class="flex-1 px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white focus:border-emerald-500 outline-none text-xs">
+                            <button type="button" onclick="addTreatmentMediaLink()" class="inline-flex items-center justify-center gap-1 px-3 py-1.5 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 text-xs font-medium text-slate-700 transition-colors whitespace-nowrap">
+                                <i data-lucide="link" class="w-3.5 h-3.5 text-blue-600"></i> เพิ่มลิงก์
+                            </button>
+                        </div>
                         <div id="t-media-preview" class="hidden grid grid-cols-3 sm:grid-cols-5 md:grid-cols-6 gap-2"></div>
-                        <p class="text-[10px] text-slate-400">รูปจะถูกย่อขนาดอัตโนมัติก่อนอัปโหลด • แนะนำคลิปสั้นไม่เกิน 50 MB เพื่อประหยัดพื้นที่ฟรี</p>
+                        <p class="text-[10px] text-slate-400">รูป/วิดีโอจากกล้องจะเก็บในเครื่องนี้ (ฟรี 100% ไม่ต้องผูกบัตร, รูปย่อขนาดอัตโนมัติ) • หากต้องการดูข้ามเครื่องให้วางลิงก์ Drive/Photos/YouTube ด้านบน</p>
                     </div>
                     <div class="flex flex-col-reverse sm:flex-row justify-end gap-2">
                         <button id="t-cancel-edit-btn" type="button" onclick="cancelEditTreatment()" class="hidden w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-sm font-medium transition-colors">
@@ -1774,13 +1780,6 @@
             collection,
             getDocs
         } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
-        import {
-            getStorage,
-            ref as storageRef,
-            uploadBytes,
-            getDownloadURL,
-            deleteObject
-        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-storage.js";
 
         // === สำหรับใช้งานบน GitHub Pages ถาวรข้ามเครื่อง ===
         // ฝังค่า firebaseConfig ของโปรเจกต์ home-visit-data เพื่อให้ทุกเครื่องเชื่อมฐานข้อมูลเดียวกันอัตโนมัติ
@@ -1884,7 +1883,6 @@
         let firebaseApp = null;
         let db = null;
         let auth = null;
-        let storage = null;
         let appId = EXTERNAL_APP_ID;
         let currentMode = 'none';
         let currentSource = 'none';
@@ -2025,12 +2023,6 @@
                     firebaseApp = initializeApp(resolved.config, appName);
                     db = getFirestore(firebaseApp);
                     auth = getAuth(firebaseApp);
-                    try {
-                        storage = getStorage(firebaseApp);
-                    } catch (e) {
-                        console.warn('Firebase Storage init warning:', e);
-                        storage = null;
-                    }
 
                     if (resolved.mode === 'canvas') {
                         // Canvas environment: authenticate immediately with injected token or anonymous
@@ -2209,39 +2201,6 @@
                     await this.saveTaxSettings(newTaxSettings);
                 }
                 return true;
-            },
-
-            async uploadTreatmentMedia(patientId, treatmentId, fileOrBlob, meta = {}) {
-                if (!cloudUser || !storage) {
-                    throw new Error('ยังไม่ได้เชื่อมต่อ Firebase Storage');
-                }
-                const mediaId = 'm-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7);
-                const rawName = String(meta.name || fileOrBlob.name || 'media').replace(/[^a-zA-Z0-9._-]/g, '_').slice(-60);
-                const path = `artifacts/${appId}/users/${cloudUser.uid}/patients/${patientId}/treatments/${treatmentId}/${mediaId}_${rawName}`;
-                const fileRef = storageRef(storage, path);
-                const contentType = meta.contentType || fileOrBlob.type || 'application/octet-stream';
-                await uploadBytes(fileRef, fileOrBlob, { contentType });
-                const url = await getDownloadURL(fileRef);
-                return {
-                    id: mediaId,
-                    type: contentType.startsWith('video/') ? 'video' : 'image',
-                    url,
-                    path,
-                    name: meta.name || fileOrBlob.name || rawName,
-                    size: fileOrBlob.size || 0,
-                    createdAt: new Date().toISOString()
-                };
-            },
-
-            async deleteTreatmentMedia(path) {
-                if (!cloudUser || !storage || !path) return false;
-                try {
-                    await deleteObject(storageRef(storage, path));
-                    return true;
-                } catch (e) {
-                    console.warn('Delete storage media warning:', e);
-                    return false;
-                }
             }
         };
 
@@ -5465,10 +5424,75 @@ service cloud.firestore {
             }
         }
 
-        // --- Treatment Media (Firebase Storage) ---
+        // --- Treatment Media (Free Local IndexedDB + External Drive/YouTube Links) ---
+        const HvMediaDB = {
+            _dbPromise: null,
+            _urlCache: new Map(),
+            open() {
+                if (this._dbPromise) return this._dbPromise;
+                this._dbPromise = new Promise((resolve, reject) => {
+                    if (!('indexedDB' in window)) {
+                        reject(new Error('เบราว์เซอร์นี้ไม่รองรับ IndexedDB'));
+                        return;
+                    }
+                    const req = indexedDB.open('home_visit_media_v1', 1);
+                    req.onupgradeneeded = (ev) => {
+                        const db = ev.target.result;
+                        if (!db.objectStoreNames.contains('media')) {
+                            db.createObjectStore('media', { keyPath: 'id' });
+                        }
+                    };
+                    req.onsuccess = () => resolve(req.result);
+                    req.onerror = () => reject(req.error || new Error('เปิด IndexedDB ไม่สำเร็จ'));
+                });
+                return this._dbPromise;
+            },
+            async put(record) {
+                const db = await this.open();
+                return new Promise((resolve, reject) => {
+                    const tx = db.transaction('media', 'readwrite');
+                    tx.objectStore('media').put(record);
+                    tx.oncomplete = () => resolve(record);
+                    tx.onerror = () => reject(tx.error || new Error('บันทึกไฟล์ลงเครื่องไม่สำเร็จ'));
+                });
+            },
+            async get(id) {
+                const db = await this.open();
+                return new Promise((resolve, reject) => {
+                    const tx = db.transaction('media', 'readonly');
+                    const req = tx.objectStore('media').get(id);
+                    req.onsuccess = () => resolve(req.result || null);
+                    req.onerror = () => reject(req.error || new Error('อ่านไฟล์จากเครื่องไม่สำเร็จ'));
+                });
+            },
+            async del(id) {
+                if (!id) return false;
+                if (this._urlCache.has(id)) {
+                    URL.revokeObjectURL(this._urlCache.get(id));
+                    this._urlCache.delete(id);
+                }
+                const db = await this.open();
+                return new Promise((resolve) => {
+                    const tx = db.transaction('media', 'readwrite');
+                    tx.objectStore('media').delete(id);
+                    tx.oncomplete = () => resolve(true);
+                    tx.onerror = () => resolve(false);
+                });
+            },
+            async getUrl(id) {
+                if (!id) return null;
+                if (this._urlCache.has(id)) return this._urlCache.get(id);
+                const rec = await this.get(id);
+                if (!rec || !rec.blob) return null;
+                const url = URL.createObjectURL(rec.blob);
+                this._urlCache.set(id, url);
+                return url;
+            }
+        };
+
         let pendingTreatmentFiles = [];
         let existingTreatmentMedia = [];
-        let removedTreatmentMediaPaths = [];
+        let removedTreatmentMediaIds = [];
 
         function resetTreatmentMediaState() {
             pendingTreatmentFiles.forEach(item => {
@@ -5476,24 +5500,21 @@ service cloud.firestore {
             });
             pendingTreatmentFiles = [];
             existingTreatmentMedia = [];
-            removedTreatmentMediaPaths = [];
+            removedTreatmentMediaIds = [];
+            const linkEl = document.getElementById('t-media-link');
+            if (linkEl) linkEl.value = '';
             renderTreatmentMediaPreview();
         }
 
         function handleTreatmentMediaSelect(input) {
             const files = Array.from(input?.files || []);
             if (!files.length) return;
-            const MAX_VIDEO_BYTES = 50 * 1024 * 1024;
             let added = 0;
             files.forEach(file => {
                 const isVideo = (file.type || '').startsWith('video/');
                 const isImage = (file.type || '').startsWith('image/');
                 if (!isVideo && !isImage) {
                     showToast(`ข้ามไฟล์ไม่รองรับ: ${file.name}`, 'error');
-                    return;
-                }
-                if (isVideo && file.size > MAX_VIDEO_BYTES) {
-                    showToast(`วิดีโอ ${file.name} ใหญ่เกิน 50 MB (แนะนำคลิปสั้นลงเพื่อประหยัดพื้นที่ฟรี)`, 'error');
                     return;
                 }
                 pendingTreatmentFiles.push({
@@ -5508,6 +5529,32 @@ service cloud.firestore {
             if (added > 0) renderTreatmentMediaPreview();
         }
 
+        function addTreatmentMediaLink() {
+            const input = document.getElementById('t-media-link');
+            if (!input) return;
+            const raw = input.value.trim();
+            if (!raw) return;
+            if (!/^https?:\/\/\S+/i.test(raw)) {
+                showToast('กรุณาวางลิงก์ที่ขึ้นต้นด้วย http:// หรือ https://', 'error');
+                return;
+            }
+            const label = /youtu\.?be/i.test(raw) ? 'YouTube'
+                : /drive\.google\.com/i.test(raw) ? 'Google Drive'
+                : /photos\.google\.com|photos\.app\.goo\.gl/i.test(raw) ? 'Google Photos'
+                : 'ลิงก์ภายนอก';
+            existingTreatmentMedia.push({
+                id: 'lnk-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+                source: 'link',
+                type: 'link',
+                url: raw,
+                name: label,
+                createdAt: new Date().toISOString()
+            });
+            input.value = '';
+            renderTreatmentMediaPreview();
+            showToast(`เพิ่มลิงก์ ${label} แล้ว (กดบันทึกเพื่อจัดเก็บ)`);
+        }
+
         function removeTreatmentMedia(kind, idx) {
             if (kind === 'pending') {
                 const item = pendingTreatmentFiles[idx];
@@ -5515,13 +5562,15 @@ service cloud.firestore {
                 pendingTreatmentFiles.splice(idx, 1);
             } else if (kind === 'existing') {
                 const item = existingTreatmentMedia[idx];
-                if (item?.path) removedTreatmentMediaPaths.push(item.path);
+                if (item && item.source !== 'link' && item.id) {
+                    removedTreatmentMediaIds.push(item.id);
+                }
                 existingTreatmentMedia.splice(idx, 1);
             }
             renderTreatmentMediaPreview();
         }
 
-        function renderTreatmentMediaPreview() {
+        async function renderTreatmentMediaPreview() {
             const box = document.getElementById('t-media-preview');
             if (!box) return;
             const total = existingTreatmentMedia.length + pendingTreatmentFiles.length;
@@ -5531,27 +5580,58 @@ service cloud.firestore {
                 return;
             }
             box.classList.remove('hidden');
-            const renderTile = (item, kind, idx) => {
-                const src = kind === 'existing' ? item.url : item.previewUrl;
-                const badge = kind === 'pending'
-                    ? '<span class="absolute bottom-1 left-1 px-1.5 py-0.5 rounded bg-amber-500/90 text-white text-[9px] font-medium">รออัปโหลด</span>'
-                    : '';
-                const inner = item.type === 'video'
-                    ? `<video src="${escapeHtml(src)}" class="w-full h-full object-cover" muted playsinline preload="metadata"></video>
-                       <span class="absolute inset-0 flex items-center justify-center bg-black/25 pointer-events-none"><i data-lucide="play-circle" class="w-6 h-6 text-white drop-shadow"></i></span>`
-                    : `<img src="${escapeHtml(src)}" alt="${escapeHtml(item.name || 'photo')}" class="w-full h-full object-cover">`;
+
+            const existingHtml = await Promise.all(existingTreatmentMedia.map(async (m, i) => {
+                if (m.source === 'link' || m.type === 'link') {
+                    return `
+                        <div class="relative aspect-square rounded-lg overflow-hidden border border-blue-200 bg-blue-50 flex flex-col items-center justify-center p-2 text-center">
+                            <i data-lucide="link" class="w-5 h-5 text-blue-600 mb-1"></i>
+                            <span class="text-[10px] font-medium text-blue-700 leading-tight line-clamp-2">${escapeHtml(m.name || 'ลิงก์')}</span>
+                            <span class="absolute bottom-1 left-1 px-1.5 py-0.5 rounded bg-blue-600/90 text-white text-[9px] font-medium">ข้ามเครื่อง</span>
+                            <button type="button" onclick="removeTreatmentMedia('existing', ${i})" class="absolute top-1 right-1 w-5 h-5 rounded-full bg-slate-900/75 hover:bg-rose-600 text-white flex items-center justify-center transition-colors" title="เอาออก">
+                                <i data-lucide="x" class="w-3 h-3"></i>
+                            </button>
+                        </div>
+                    `;
+                }
+                const src = m.url || (await HvMediaDB.getUrl(m.id).catch(() => null));
+                const inner = !src
+                    ? `<div class="w-full h-full flex flex-col items-center justify-center p-1 text-center text-slate-400">
+                           <i data-lucide="smartphone" class="w-5 h-5 mb-0.5"></i>
+                           <span class="text-[9px] leading-tight">อยู่เครื่องอื่น</span>
+                       </div>`
+                    : m.type === 'video'
+                        ? `<video src="${escapeHtml(src)}" class="w-full h-full object-cover" muted playsinline preload="metadata"></video>
+                           <span class="absolute inset-0 flex items-center justify-center bg-black/25 pointer-events-none"><i data-lucide="play-circle" class="w-6 h-6 text-white drop-shadow"></i></span>`
+                        : `<img src="${escapeHtml(src)}" alt="${escapeHtml(m.name || 'photo')}" class="w-full h-full object-cover">`;
                 return `
-                    <div class="relative aspect-square rounded-lg overflow-hidden border border-slate-200 bg-slate-100 group">
+                    <div class="relative aspect-square rounded-lg overflow-hidden border border-slate-200 bg-slate-100">
                         ${inner}
-                        ${badge}
-                        <button type="button" onclick="removeTreatmentMedia('${kind}', ${idx})" class="absolute top-1 right-1 w-5 h-5 rounded-full bg-slate-900/75 hover:bg-rose-600 text-white flex items-center justify-center transition-colors" title="เอาออก">
+                        <span class="absolute bottom-1 left-1 px-1.5 py-0.5 rounded bg-slate-800/80 text-white text-[9px] font-medium">ในเครื่อง</span>
+                        <button type="button" onclick="removeTreatmentMedia('existing', ${i})" class="absolute top-1 right-1 w-5 h-5 rounded-full bg-slate-900/75 hover:bg-rose-600 text-white flex items-center justify-center transition-colors" title="เอาออก">
                             <i data-lucide="x" class="w-3 h-3"></i>
                         </button>
                     </div>
                 `;
-            };
-            box.innerHTML = existingTreatmentMedia.map((m, i) => renderTile(m, 'existing', i)).join('')
-                + pendingTreatmentFiles.map((m, i) => renderTile(m, 'pending', i)).join('');
+            }));
+
+            const pendingHtml = pendingTreatmentFiles.map((item, i) => {
+                const inner = item.type === 'video'
+                    ? `<video src="${escapeHtml(item.previewUrl)}" class="w-full h-full object-cover" muted playsinline preload="metadata"></video>
+                       <span class="absolute inset-0 flex items-center justify-center bg-black/25 pointer-events-none"><i data-lucide="play-circle" class="w-6 h-6 text-white drop-shadow"></i></span>`
+                    : `<img src="${escapeHtml(item.previewUrl)}" alt="${escapeHtml(item.name || 'photo')}" class="w-full h-full object-cover">`;
+                return `
+                    <div class="relative aspect-square rounded-lg overflow-hidden border border-amber-200 bg-slate-100">
+                        ${inner}
+                        <span class="absolute bottom-1 left-1 px-1.5 py-0.5 rounded bg-amber-500/90 text-white text-[9px] font-medium">รอเซฟ</span>
+                        <button type="button" onclick="removeTreatmentMedia('pending', ${i})" class="absolute top-1 right-1 w-5 h-5 rounded-full bg-slate-900/75 hover:bg-rose-600 text-white flex items-center justify-center transition-colors" title="เอาออก">
+                            <i data-lucide="x" class="w-3 h-3"></i>
+                        </button>
+                    </div>
+                `;
+            });
+
+            box.innerHTML = existingHtml.join('') + pendingHtml.join('');
             safeCreateIcons();
         }
 
@@ -5597,24 +5677,49 @@ service cloud.firestore {
             });
         }
 
-        function openTreatmentMediaViewer(treatmentId, mediaIdx) {
+        async function openTreatmentMediaViewer(treatmentId, mediaIdx) {
             const p = patients.find(x => x.id === currentPatientId);
             const t = (p?.treatments || []).find(x => x.id === treatmentId);
             const m = t?.media?.[mediaIdx];
-            if (!m || !m.url) return;
+            if (!m) return;
+            if (m.source === 'link' || m.type === 'link') {
+                if (m.url) window.open(m.url, '_blank', 'noopener,noreferrer');
+                return;
+            }
             const modal = document.getElementById('media-viewer-modal');
             const titleEl = document.getElementById('media-viewer-title');
             const subEl = document.getElementById('media-viewer-subtitle');
             const openEl = document.getElementById('media-viewer-open');
             const bodyEl = document.getElementById('media-viewer-body');
             if (!modal || !bodyEl) return;
+
             titleEl.textContent = t.exercise || 'สื่อประกอบท่าฝึก';
             subEl.textContent = `${formatDateTH(t.date)}${m.name ? ' • ' + m.name : ''}`;
-            openEl.href = m.url;
-            if (m.type === 'video') {
-                bodyEl.innerHTML = `<video src="${escapeHtml(m.url)}" controls playsinline autoplay class="max-h-[75vh] w-auto max-w-full rounded-lg bg-black"></video>`;
+
+            let src = m.url || null;
+            if (!src && m.id) {
+                try {
+                    src = await HvMediaDB.getUrl(m.id);
+                } catch (e) {
+                    console.warn('IndexedDB read warning:', e);
+                }
+            }
+            if (!src) {
+                openEl.classList.add('hidden');
+                bodyEl.innerHTML = `
+                    <div class="p-8 text-center text-slate-300 space-y-2 max-w-sm">
+                        <i data-lucide="smartphone" class="w-10 h-10 mx-auto text-slate-500"></i>
+                        <p class="text-sm font-medium text-white">ไม่พบไฟล์นี้ในเครื่องปัจจุบัน</p>
+                        <p class="text-xs text-slate-400">ไฟล์รูป/วิดีโอนี้ถูกเก็บอยู่ในเครื่องที่ใช้บันทึกไว้ กรุณาเปิดจากเครื่องนั้น หรือแนบลิงก์ Google Drive / YouTube เพื่อดูข้ามเครื่องครับ</p>
+                    </div>`;
             } else {
-                bodyEl.innerHTML = `<img src="${escapeHtml(m.url)}" alt="${escapeHtml(m.name || 'photo')}" class="max-h-[75vh] w-auto max-w-full object-contain rounded-lg">`;
+                openEl.classList.remove('hidden');
+                openEl.href = src;
+                if (m.type === 'video') {
+                    bodyEl.innerHTML = `<video src="${escapeHtml(src)}" controls playsinline autoplay class="max-h-[75vh] w-auto max-w-full rounded-lg bg-black"></video>`;
+                } else {
+                    bodyEl.innerHTML = `<img src="${escapeHtml(src)}" alt="${escapeHtml(m.name || 'photo')}" class="max-h-[75vh] w-auto max-w-full object-contain rounded-lg">`;
+                }
             }
             modal.classList.remove('hidden');
             modal.classList.add('flex');
@@ -5629,20 +5734,6 @@ service cloud.firestore {
                 modal.classList.add('hidden');
                 modal.classList.remove('flex');
             }
-        }
-
-        function formatStorageUploadError(err) {
-            const code = err?.code || '';
-            if (code === 'storage/unauthorized') {
-                return 'ยังไม่มีสิทธิ์อัปโหลด (กรุณาตั้งค่า Storage Rules ใน Firebase Console)';
-            }
-            if (code === 'storage/bucket-not-found' || code === 'storage/project-not-found') {
-                return 'ยังไม่พบ Storage Bucket (กรุณากดเปิดใช้ Storage ใน Firebase Console ก่อน)';
-            }
-            if (code === 'storage/quota-exceeded') {
-                return 'พื้นที่ Firebase Storage เต็มโควตาแล้ว';
-            }
-            return 'อัปโหลดรูป/วิดีโอไม่สำเร็จ: ' + (err?.message || 'ตรวจสอบการเปิดใช้ Storage ใน Firebase Console');
         }
 
         function editTreatment(treatmentId) {
@@ -5723,11 +5814,18 @@ service cloud.firestore {
                     const vol = calcTreatmentVolume(t);
                     const media = Array.isArray(t.media) ? t.media : [];
                     const mediaHtml = media.length > 0
-                        ? `<div class="flex flex-wrap gap-1 mt-1 no-print">${media.map((m, idx) => `
-                            <button type="button" onclick="openTreatmentMediaViewer('${escapeHtml(t.id)}', ${idx})" class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md border ${m.type === 'video' ? 'bg-sky-50 border-sky-200 text-sky-700 hover:bg-sky-100' : 'bg-emerald-50 border-emerald-200 text-emerald-700 hover:bg-emerald-100'} text-[10px] font-medium transition-colors" title="กดเพื่อดู${m.type === 'video' ? 'วิดีโอ' : 'รูปภาพ'}">
-                                <i data-lucide="${m.type === 'video' ? 'video' : 'image'}" class="w-3 h-3"></i>
-                                ${m.type === 'video' ? 'วิดีโอ' : 'รูป'} ${idx + 1}
-                            </button>`).join('')}</div>`
+                        ? `<div class="flex flex-wrap gap-1 mt-1 no-print">${media.map((m, idx) => {
+                            const isLink = m.source === 'link' || m.type === 'link';
+                            const cls = isLink ? 'bg-blue-50 border-blue-200 text-blue-700 hover:bg-blue-100'
+                                : m.type === 'video' ? 'bg-sky-50 border-sky-200 text-sky-700 hover:bg-sky-100'
+                                : 'bg-emerald-50 border-emerald-200 text-emerald-700 hover:bg-emerald-100';
+                            const icon = isLink ? 'external-link' : (m.type === 'video' ? 'video' : 'image');
+                            const label = isLink ? (m.name || 'ลิงก์') : `${m.type === 'video' ? 'วิดีโอ' : 'รูป'} ${idx + 1}`;
+                            return `<button type="button" onclick="openTreatmentMediaViewer('${escapeHtml(t.id)}', ${idx})" class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md border ${cls} text-[10px] font-medium transition-colors" title="กดเพื่อเปิดดู">
+                                <i data-lucide="${icon}" class="w-3 h-3"></i>
+                                ${escapeHtml(label)}
+                            </button>`;
+                        }).join('')}</div>`
                         : '';
                     return `
                         <tr class="hover:bg-slate-50/70 transition-colors">
@@ -5775,27 +5873,40 @@ service cloud.firestore {
             let uploadedMedia = [...existingTreatmentMedia];
 
             if (pendingTreatmentFiles.length > 0) {
-                if (!isCloudConnected || !window.CloudDB?.uploadTreatmentMedia) {
-                    showToast('กรุณาล็อกอินและเชื่อมต่อ Firebase ก่อนอัปโหลดรูป/วิดีโอ', 'error');
-                    return;
-                }
                 if (submitBtn) submitBtn.disabled = true;
                 try {
+                    const uid = window.CloudDB?.getUserId?.() || 'local';
                     for (let i = 0; i < pendingTreatmentFiles.length; i++) {
                         const item = pendingTreatmentFiles[i];
-                        if (submitText) submitText.textContent = `กำลังอัปโหลด (${i + 1}/${pendingTreatmentFiles.length})...`;
+                        if (submitText) submitText.textContent = `กำลังบันทึกไฟล์ (${i + 1}/${pendingTreatmentFiles.length})...`;
                         const payload = item.type === 'image'
                             ? await compressImageForUpload(item.file)
                             : { blob: item.file, name: item.name, contentType: item.file.type || 'video/mp4' };
-                        const saved = await window.CloudDB.uploadTreatmentMedia(p.id, treatmentId, payload.blob, {
-                            name: payload.name,
-                            contentType: payload.contentType
+                        const mediaId = 'loc-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7);
+                        await HvMediaDB.put({
+                            id: mediaId,
+                            uid,
+                            patientId: p.id,
+                            treatmentId,
+                            type: item.type,
+                            name: payload.name || item.name,
+                            mime: payload.contentType,
+                            size: payload.blob.size || 0,
+                            blob: payload.blob,
+                            createdAt: new Date().toISOString()
                         });
-                        uploadedMedia.push(saved);
+                        uploadedMedia.push({
+                            id: mediaId,
+                            source: 'local',
+                            type: item.type,
+                            name: payload.name || item.name,
+                            size: payload.blob.size || 0,
+                            createdAt: new Date().toISOString()
+                        });
                     }
                 } catch (err) {
-                    console.error('Treatment media upload error:', err);
-                    showToast(formatStorageUploadError(err), 'error');
+                    console.error('Local media save error:', err);
+                    showToast('บันทึกไฟล์ลงเครื่องไม่สำเร็จ: ' + (err?.message || 'พื้นที่เบราว์เซอร์อาจเต็ม'), 'error');
                     if (submitBtn) submitBtn.disabled = false;
                     if (submitText) submitText.textContent = prevBtnText || 'บันทึกท่าออกกำลังกาย';
                     return;
@@ -5803,8 +5914,8 @@ service cloud.firestore {
                 if (submitBtn) submitBtn.disabled = false;
             }
 
-            if (removedTreatmentMediaPaths.length > 0 && isCloudConnected && window.CloudDB?.deleteTreatmentMedia) {
-                removedTreatmentMediaPaths.forEach(path => window.CloudDB.deleteTreatmentMedia(path));
+            if (removedTreatmentMediaIds.length > 0) {
+                removedTreatmentMediaIds.forEach(id => HvMediaDB.del(id));
             }
 
             const weightVal = document.getElementById('t-weight').value;
@@ -5883,9 +5994,9 @@ service cloud.firestore {
                 confirmText: 'ลบรายการ',
                 onConfirm: () => {
                     const target = (p.treatments || []).find(t => t.id === treatmentId);
-                    if (target && Array.isArray(target.media) && isCloudConnected && window.CloudDB?.deleteTreatmentMedia) {
+                    if (target && Array.isArray(target.media)) {
                         target.media.forEach(m => {
-                            if (m?.path) window.CloudDB.deleteTreatmentMedia(m.path);
+                            if (m && m.source !== 'link' && m.id) HvMediaDB.del(m.id);
                         });
                     }
                     p.treatments = (p.treatments || []).filter(t => t.id !== treatmentId);

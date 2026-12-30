@@ -652,118 +652,6 @@
                         </div>
                     </details>
 
-                    <!-- EMR Dynamic Assessment Module (3 Tabs: Subjective & Precautions / Physical Exam / Outcome & Plan) -->
-                    <div id="emr-dynamic-card" class="border border-blue-200/80 rounded-2xl bg-white shadow-sm overflow-hidden">
-                        <!-- Header + Category Selector -->
-                        <div class="px-4 py-3 bg-slate-50/80 border-b border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-                            <div class="flex items-center gap-2 min-w-0">
-                                <div class="w-8 h-8 rounded-xl bg-blue-600 text-white flex items-center justify-center shrink-0">
-                                    <i data-lucide="stethoscope" class="w-4 h-4"></i>
-                                </div>
-                                <div class="min-w-0">
-                                    <p class="text-sm font-bold text-slate-800 leading-tight">EMR Assessment Module</p>
-                                    <p class="text-[11px] text-slate-500 truncate">เลือกหมวดหมู่โรคเพื่อแสดงเฉพาะฟิลด์ที่จำเป็น</p>
-                                </div>
-                            </div>
-                            <div class="flex items-center gap-2 shrink-0">
-                                <label for="emr-category" class="text-xs font-medium text-slate-600 whitespace-nowrap">Category:</label>
-                                <select id="emr-category" onchange="onEmrCategoryChange(this.value)" class="px-3 py-1.5 rounded-xl border border-blue-200 bg-white text-xs font-semibold text-blue-800 outline-none focus:border-blue-500">
-                                    <option value="ORTHO_PAIN">Ortho Pain (ทั่วไป)</option>
-                                    <option value="TKA">Post-op TKA (เข่า)</option>
-                                    <option value="THA">Post-op THA (สะโพก)</option>
-                                    <option value="SPINE">Post-op Spine (กระดูกสันหลัง)</option>
-                                    <option value="ACLR">Sport Rehab: ACLR</option>
-                                    <option value="SCI">SCI (บาดเจ็บไขสันหลัง)</option>
-                                </select>
-                            </div>
-                        </div>
-
-                        <!-- Real-time Precautions / Red Flag Auto-Banner -->
-                        <div id="emr-alert-banner" class="hidden px-4 py-2.5 text-xs font-medium border-b flex items-start gap-2"></div>
-
-                        <!-- 3 Sub-Tabs Bar -->
-                        <div class="px-3 pt-2.5 bg-slate-50/40 border-b border-slate-200 flex gap-1.5 overflow-x-auto" role="tablist">
-                            <button type="button" data-emr-tab="subjective" onclick="switchEmrTab('subjective')" class="emr-tab-btn px-3 py-2 rounded-t-xl text-xs font-semibold whitespace-nowrap border-b-2 transition-colors">1. Subjective &amp; Precautions</button>
-                            <button type="button" data-emr-tab="exam" onclick="switchEmrTab('exam')" class="emr-tab-btn px-3 py-2 rounded-t-xl text-xs font-semibold whitespace-nowrap border-b-2 transition-colors">2. Physical Exam</button>
-                            <button type="button" data-emr-tab="outcome" onclick="switchEmrTab('outcome')" class="emr-tab-btn px-3 py-2 rounded-t-xl text-xs font-semibold whitespace-nowrap border-b-2 transition-colors">3. Outcome &amp; Plan</button>
-                        </div>
-
-                        <!-- Dynamic Tab Panes -->
-                        <div class="p-4 text-xs">
-                            <div id="emr-pane-subjective" class="emr-pane space-y-3"></div>
-                            <div id="emr-pane-exam" class="emr-pane hidden space-y-3">
-                                <div id="emr-pane-exam-dynamic" class="space-y-3"></div>
-                                <!-- ROM & Flexibility (moved into EMR Assessment Module; persistent across category switches) -->
-                                <div class="bg-slate-50 p-3 rounded-xl border border-slate-200/80 space-y-2">
-                                    <div class="flex flex-wrap items-center justify-between gap-2">
-                                        <p class="font-semibold text-slate-700">ROM &amp; ความยืดหยุ่น (บันทึกเพิ่มเติม)</p>
-                                        <button type="button" onclick="openGoniometerModal()" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-medium transition-colors shadow-sm">
-                                            <i data-lucide="compass" class="w-3.5 h-3.5"></i> กล้องวัดมุม ROM
-                                        </button>
-                                    </div>
-                                    <textarea id="v-rom-note" rows="3" placeholder="เช่น Hip flexion R 110° / L 120°, Knee ext lag R 5°, Tight hamstring (SLR 55°), Ankle DF limited..." class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white outline-none focus:border-blue-500"></textarea>
-                                </div>
-                            </div>
-                            <div id="emr-pane-outcome" class="emr-pane hidden space-y-3"></div>
-                        </div>
-                    </div>
-
-                    <!-- Core Metrics -->
-                    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-                        <div class="col-span-2 sm:col-span-1">
-                            <label class="block text-xs font-medium text-slate-600 mb-1">วันที่ตรวจ <span class="text-rose-500">*</span></label>
-                            <input type="date" id="v-date" required onchange="updateEmrCalculations()" class="w-full px-3 py-2 rounded-xl border border-slate-200 focus:border-blue-500 outline-none text-sm">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-medium text-slate-600 mb-1">30STS (ครั้ง)</label>
-                            <input type="number" id="v-30sts" step="1" min="0" oninput="updateLiveInterpretations()" placeholder="เช่น 10" class="w-full px-3 py-2 rounded-xl border border-slate-200 focus:border-blue-500 outline-none text-sm">
-                            <p id="interp-30sts" class="text-[10px] mt-1 text-slate-400"></p>
-                        </div>
-                        <div>
-                            <label class="block text-xs font-medium text-slate-600 mb-1">TUG (วินาที)</label>
-                            <input type="number" id="v-tug" step="0.1" min="0" oninput="updateLiveInterpretations()" placeholder="เช่น 13.5" class="w-full px-3 py-2 rounded-xl border border-slate-200 focus:border-blue-500 outline-none text-sm">
-                            <input type="text" id="v-tug-device" list="assistive-devices-list" placeholder="Assistive device (TUG)" class="w-full mt-1.5 px-2.5 py-1.5 rounded-lg border border-slate-200 focus:border-blue-500 outline-none text-[11px] bg-slate-50">
-                            <p id="interp-tug" class="text-[10px] mt-1 text-slate-400"></p>
-                        </div>
-                        <div>
-                            <label class="block text-xs font-medium text-slate-600 mb-1">BBS (0-56)</label>
-                            <input type="number" id="v-bbs" min="0" max="56" step="1" oninput="updateLiveInterpretations()" placeholder="0-56" class="w-full px-3 py-2 rounded-xl border border-slate-200 focus:border-blue-500 outline-none text-sm">
-                            <p id="interp-bbs" class="text-[10px] mt-1 text-slate-400"></p>
-                        </div>
-                        <div>
-                            <label class="block text-xs font-medium text-slate-600 mb-1">FRT (ซม.)</label>
-                            <input type="number" id="v-frt" min="0" step="0.5" oninput="updateLiveInterpretations()" placeholder="เช่น 20" class="w-full px-3 py-2 rounded-xl border border-slate-200 focus:border-blue-500 outline-none text-sm">
-                            <p id="interp-frt" class="text-[10px] mt-1 text-slate-400"></p>
-                        </div>
-                        <div>
-                            <label class="block text-xs font-medium text-slate-600 mb-1">Pain (0-10)</label>
-                            <input type="number" id="v-pain" min="0" max="10" step="1" placeholder="0-10" class="w-full px-3 py-2 rounded-xl border border-slate-200 focus:border-blue-500 outline-none text-sm">
-                        </div>
-                    </div>
-
-                    <!-- Income / Fee per Visit -->
-                    <div class="bg-slate-50/70 border border-slate-200 rounded-xl p-3.5 grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
-                        <div>
-                            <label class="block text-xs font-medium text-slate-700 mb-1">รายรับจากการเข้าเคส (บาท)</label>
-                            <input type="number" id="v-fee" min="0" step="1" placeholder="เช่น 1500" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white focus:border-blue-500 outline-none text-sm">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-medium text-slate-600 mb-1">ภาษีหัก ณ ที่จ่าย (ถ้ามี, บาท)</label>
-                            <div class="flex gap-1.5">
-                                <input type="number" id="v-wht" min="0" step="0.01" placeholder="0.00" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white focus:border-blue-500 outline-none text-sm">
-                                <button type="button" onclick="calcWHT3()" class="px-2.5 py-2 rounded-xl bg-white hover:bg-blue-50 text-blue-700 border border-blue-200 text-xs font-semibold whitespace-nowrap transition-colors" title="คำนวณหัก ณ ที่จ่าย 3% ของรายรับ">3%</button>
-                            </div>
-                        </div>
-                        <div>
-                            <label class="block text-xs font-medium text-slate-600 mb-1">ช่องทางรับเงิน</label>
-                            <select id="v-payment-method" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white focus:border-blue-500 outline-none text-sm">
-                                <option value="โอนเงิน">โอนเงิน</option>
-                                <option value="เงินสด">เงินสด</option>
-                                <option value="บริษัท/คลินิกจ่าย">บริษัท/คลินิกจ่าย (50 ทวิ)</option>
-                            </select>
-                        </div>
-                    </div>
-
                     <!-- Interactive Body Map (Pain / Numbness) -->
                     <details id="bodymap-panel" class="group border border-slate-200 rounded-xl bg-slate-50/40 open:bg-white transition-colors text-xs">
                         <summary class="flex items-center justify-between px-4 py-3 cursor-pointer text-sm font-medium text-slate-700 select-none">
@@ -858,124 +746,220 @@
                         </div>
                     </details>
 
-                    <!-- Collapsible Neuro / Balance / MMT Group (auto-collapsed for Ortho & Sport Rehab) -->
-                    <details id="neuro-balance-wrapper" open class="group border border-slate-200/80 rounded-xl bg-white">
-                        <summary class="flex items-center justify-between px-4 py-2.5 cursor-pointer text-xs font-medium text-slate-600 select-none hover:bg-slate-50/70 rounded-xl">
-                            <span class="flex items-center gap-2">
-                                <i data-lucide="list-checks" class="w-4 h-4 text-slate-400"></i>
-                                แบบประเมินการทรงตัว &amp; MMT (หมวด 1–3)
-                                <span id="nb-wrapper-hint" class="hidden text-[10px] px-2 py-0.5 rounded-full bg-slate-100 text-slate-500">พับไว้สำหรับ Ortho/Sport</span>
-                            </span>
-                            <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400 group-open:rotate-180 transition-transform"></i>
-                        </summary>
-                        <div class="p-3 pt-1 space-y-3">
-
-                    <!-- Accordion 1: Additional Balance Assessments (Gait Speed 4m & Fall History) -->
-                    <details class="group border border-slate-200 rounded-xl bg-slate-50/50 open:bg-white transition-colors">
-                        <summary class="flex items-center justify-between px-4 py-3 cursor-pointer text-sm font-semibold text-slate-700 select-none">
-                            <span class="flex items-center gap-2"><i data-lucide="scale" class="w-4 h-4 text-blue-600"></i> 1. แบบประเมินการทรงตัวเพิ่มเติม (Gait Speed 4m &amp; ประวัติล้ม)</span>
-                            <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400 group-open:rotate-180 transition-transform"></i>
-                        </summary>
-                        <div class="px-4 pb-4 pt-2 border-t border-slate-100 space-y-4 text-xs">
-                            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-                                <div>
-                                    <label class="block font-medium text-slate-600 mb-1">Gait Speed 4m (วินาที)</label>
-                                    <input type="number" id="v-gait-time" step="0.1" min="0" oninput="calcGaitSpeed()" placeholder="เช่น 5.0 วิ" class="w-full px-3 py-2 rounded-lg border border-slate-200 outline-none text-sm">
+                    <!-- EMR Dynamic Assessment Module (3 Tabs: Subjective & Precautions / Physical Exam / Outcome & Plan) -->
+                    <div id="emr-dynamic-card" class="border border-blue-200/80 rounded-2xl bg-white shadow-sm overflow-hidden">
+                        <!-- Header + Category Selector -->
+                        <div class="px-4 py-3 bg-slate-50/80 border-b border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                            <div class="flex items-center gap-2 min-w-0">
+                                <div class="w-8 h-8 rounded-xl bg-blue-600 text-white flex items-center justify-center shrink-0">
+                                    <i data-lucide="stethoscope" class="w-4 h-4"></i>
                                 </div>
-                                <div>
-                                    <label class="block font-medium text-slate-600 mb-1">ความเร็วการเดิน (m/s)</label>
-                                    <input type="number" id="v-gait-speed" step="0.01" readonly placeholder="คำนวณอัตโนมัติ" class="w-full px-3 py-2 rounded-lg border border-slate-200 bg-slate-100 text-slate-700 outline-none text-sm">
-                                </div>
-                                <div>
-                                    <label class="block font-medium text-slate-600 mb-1">Assistive device (Gait Speed 4m)</label>
-                                    <input type="text" id="v-gait-device" list="assistive-devices-list" placeholder="เช่น ไม่ใช้, Walker, Cane" class="w-full px-3 py-2 rounded-lg border border-slate-200 bg-white outline-none text-sm">
-                                </div>
-                                <div>
-                                    <label class="block font-medium text-slate-600 mb-1">ประวัติล้ม 6 เดือนที่ผ่านมา (ครั้ง)</label>
-                                    <input type="number" id="v-falls-6m" min="0" placeholder="0" class="w-full px-3 py-2 rounded-lg border border-slate-200 outline-none text-sm">
+                                <div class="min-w-0">
+                                    <p class="text-sm font-bold text-slate-800 leading-tight">EMR Assessment Module</p>
+                                    <p class="text-[11px] text-slate-500 truncate">เลือกหมวดหมู่โรคเพื่อแสดงเฉพาะฟิลด์ที่จำเป็น</p>
                                 </div>
                             </div>
-                        </div>
-                    </details>
-
-                    <!-- Accordion 2: Static & Dynamic Standing Balance -->
-                    <details class="group border border-slate-200 rounded-xl bg-slate-50/50 open:bg-white transition-colors">
-                        <summary class="flex items-center justify-between px-4 py-3 cursor-pointer text-sm font-semibold text-slate-700 select-none">
-                            <span class="flex items-center gap-2"><i data-lucide="person-standing" class="w-4 h-4 text-blue-600"></i> 2. Static &amp; Dynamic Standing Balance</span>
-                            <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400 group-open:rotate-180 transition-transform"></i>
-                        </summary>
-                        <div class="px-4 pb-4 pt-3 border-t border-slate-100 space-y-4 text-xs">
-                            <div>
-                                <p class="font-semibold text-slate-700 mb-2">Static Standing Balance (ระยะเวลา/ระดับความมั่นคง)</p>
-                                <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
-                                    <div>
-                                        <label class="block text-slate-500 mb-1">Feet Together (EO)</label>
-                                        <input type="text" id="sb-ft-eo" placeholder="เช่น >30s / Good" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white">
-                                    </div>
-                                    <div>
-                                        <label class="block text-slate-500 mb-1">Feet Together (EC)</label>
-                                        <input type="text" id="sb-ft-ec" placeholder="เช่น 20s / Fair" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white">
-                                    </div>
-                                    <div>
-                                        <label class="block text-slate-500 mb-1">Semi-Tandem</label>
-                                        <input type="text" id="sb-semi" placeholder="เช่น 10s" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white">
-                                    </div>
-                                    <div>
-                                        <label class="block text-slate-500 mb-1">Tandem</label>
-                                        <input type="text" id="sb-tandem" placeholder="เช่น 5s" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white">
-                                    </div>
-                                    <div>
-                                        <label class="block text-slate-500 mb-1">Single-Leg (L)</label>
-                                        <input type="text" id="sb-sls-l" placeholder="เช่น 4s" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white">
-                                    </div>
-                                    <div>
-                                        <label class="block text-slate-500 mb-1">Single-Leg (R)</label>
-                                        <input type="text" id="sb-sls-r" placeholder="เช่น 3s" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white">
-                                    </div>
-                                </div>
-                            </div>
-                            <div>
-                                <p class="font-semibold text-slate-700 mb-2">Dynamic Standing Balance (ติ๊กสิ่งที่ทำได้มั่นคง)</p>
-                                <div class="flex flex-wrap gap-2">
-                                    <label class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-slate-50 rounded-lg border border-slate-200 cursor-pointer"><input type="checkbox" name="db-check" value="Weight shifting หน้า-หลัง/ซ้าย-ขวา" class="rounded text-blue-600"> Weight shifting</label>
-                                    <label class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-slate-50 rounded-lg border border-slate-200 cursor-pointer"><input type="checkbox" name="db-check" value="Reaching forward/lateral" class="rounded text-blue-600"> Reaching forward/lateral</label>
-                                    <label class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-slate-50 rounded-lg border border-slate-200 cursor-pointer"><input type="checkbox" name="db-check" value="Turning 360°" class="rounded text-blue-600"> Turning 360°</label>
-                                    <label class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-slate-50 rounded-lg border border-slate-200 cursor-pointer"><input type="checkbox" name="db-check" value="Dual-task (เดินพร้อมนับเลข/พูดคุย)" class="rounded text-blue-600"> Dual-task walking</label>
-                                    <label class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-slate-50 rounded-lg border border-slate-200 cursor-pointer"><input type="checkbox" name="db-check" value="Stepping over obstacle" class="rounded text-blue-600"> Stepping over obstacle</label>
-                                    <label class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-slate-50 rounded-lg border border-slate-200 cursor-pointer"><input type="checkbox" name="db-check" value="Tandem walk" class="rounded text-blue-600"> Tandem walk</label>
-                                </div>
-                                <div class="mt-3 max-w-sm">
-                                    <label class="block font-medium text-slate-600 mb-1">Assistive device สำหรับการทดสอบการเดิน / Dynamic tests อื่นๆ</label>
-                                    <input type="text" id="v-dynamic-device" list="assistive-devices-list" placeholder="เช่น ไม่ใช้, Single Cane, Walker หรือระบุเพิ่มเติม" class="w-full px-3 py-1.5 rounded-lg border border-slate-200 bg-white outline-none text-xs">
-                                </div>
+                            <div class="flex items-center gap-2 shrink-0">
+                                <label for="emr-category" class="text-xs font-medium text-slate-600 whitespace-nowrap">Category:</label>
+                                <select id="emr-category" onchange="onEmrCategoryChange(this.value)" class="px-3 py-1.5 rounded-xl border border-blue-200 bg-white text-xs font-semibold text-blue-800 outline-none focus:border-blue-500">
+                                    <option value="ORTHO_PAIN">Ortho Pain (ทั่วไป)</option>
+                                    <option value="TKA">Post-op TKA (เข่า)</option>
+                                    <option value="THA">Post-op THA (สะโพก)</option>
+                                    <option value="SPINE">Post-op Spine (กระดูกสันหลัง)</option>
+                                    <option value="ACLR">Sport Rehab: ACLR</option>
+                                    <option value="SCI">SCI (บาดเจ็บไขสันหลัง)</option>
+                                </select>
                             </div>
                         </div>
-                    </details>
 
-                    <!-- Accordion 3: Lower Extremity MMT -->
-                    <details class="group border border-slate-200 rounded-xl bg-slate-50/50 open:bg-white transition-colors">
-                        <summary class="flex items-center justify-between px-4 py-3 cursor-pointer text-sm font-semibold text-slate-700 select-none">
-                            <span class="flex items-center gap-2"><i data-lucide="biceps-flexed" class="w-4 h-4 text-blue-600"></i> 3. MMT กล้ามเนื้อขา (แยกซ้าย L / ขวา R)</span>
-                            <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400 group-open:rotate-180 transition-transform"></i>
-                        </summary>
-                        <div class="px-4 pb-4 pt-3 border-t border-slate-100 overflow-x-auto">
-                            <table class="w-full text-xs text-left min-w-[320px]">
-                                <thead class="text-slate-500 border-b border-slate-200">
-                                    <tr>
-                                        <th class="py-2 pr-3 font-semibold">มัดกล้ามเนื้อ (Lower Extremity)</th>
-                                        <th class="py-2 px-2 font-semibold text-center w-28">Left (L)</th>
-                                        <th class="py-2 px-2 font-semibold text-center w-28">Right (R)</th>
-                                    </tr>
-                                </thead>
-                                <tbody id="mmt-table-body" class="divide-y divide-slate-100"></tbody>
-                            </table>
+                        <!-- Real-time Precautions / Red Flag Auto-Banner -->
+                        <div id="emr-alert-banner" class="hidden px-4 py-2.5 text-xs font-medium border-b flex items-start gap-2"></div>
+
+                        <!-- Core Metrics & Date (Integrated in EMR Assessment) -->
+                        <div class="px-4 sm:px-5 py-4 bg-slate-50/40 border-b border-slate-100 space-y-2">
+                            <p class="text-[11px] font-semibold text-slate-500 uppercase tracking-wide">วันที่ตรวจ &amp; ค่าประเมินหลัก (Functional Metrics)</p>
+                            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3.5">
+                        <div class="col-span-2 sm:col-span-1">
+                            <label class="block text-xs font-medium text-slate-600 mb-1">วันที่ตรวจ <span class="text-rose-500">*</span></label>
+                            <input type="date" id="v-date" required onchange="updateEmrCalculations()" class="w-full px-3 py-2 rounded-xl border border-slate-200 focus:border-blue-500 outline-none text-sm">
                         </div>
-                    </details>
-
+                        <div>
+                            <label class="block text-xs font-medium text-slate-600 mb-1">30STS (ครั้ง)</label>
+                            <input type="number" id="v-30sts" step="1" min="0" oninput="updateLiveInterpretations()" placeholder="เช่น 10" class="w-full px-3 py-2 rounded-xl border border-slate-200 focus:border-blue-500 outline-none text-sm">
+                            <p id="interp-30sts" class="text-[10px] mt-1 text-slate-400"></p>
                         </div>
-                    </details><!-- /neuro-balance-wrapper -->
+                        <div>
+                            <label class="block text-xs font-medium text-slate-600 mb-1">TUG (วินาที)</label>
+                            <input type="number" id="v-tug" step="0.1" min="0" oninput="updateLiveInterpretations()" placeholder="เช่น 13.5" class="w-full px-3 py-2 rounded-xl border border-slate-200 focus:border-blue-500 outline-none text-sm">
+                            <input type="text" id="v-tug-device" list="assistive-devices-list" placeholder="Assistive device (TUG)" class="w-full mt-1.5 px-2.5 py-1.5 rounded-lg border border-slate-200 focus:border-blue-500 outline-none text-[11px] bg-slate-50">
+                            <p id="interp-tug" class="text-[10px] mt-1 text-slate-400"></p>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-slate-600 mb-1">BBS (0-56)</label>
+                            <input type="number" id="v-bbs" min="0" max="56" step="1" oninput="updateLiveInterpretations()" placeholder="0-56" class="w-full px-3 py-2 rounded-xl border border-slate-200 focus:border-blue-500 outline-none text-sm">
+                            <p id="interp-bbs" class="text-[10px] mt-1 text-slate-400"></p>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-slate-600 mb-1">FRT (ซม.)</label>
+                            <input type="number" id="v-frt" min="0" step="0.5" oninput="updateLiveInterpretations()" placeholder="เช่น 20" class="w-full px-3 py-2 rounded-xl border border-slate-200 focus:border-blue-500 outline-none text-sm">
+                            <p id="interp-frt" class="text-[10px] mt-1 text-slate-400"></p>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-slate-600 mb-1">Pain (0-10)</label>
+                            <input type="number" id="v-pain" min="0" max="10" step="1" placeholder="0-10" class="w-full px-3 py-2 rounded-xl border border-slate-200 focus:border-blue-500 outline-none text-sm">
+                        </div>
+                    </div>
+                        </div>
 
-                    <div class="space-y-2">
+                        <!-- 3 Sub-Tabs Bar -->
+                        <div class="px-3 pt-2.5 bg-slate-50/40 border-b border-slate-200 flex gap-1.5 overflow-x-auto" role="tablist">
+                            <button type="button" data-emr-tab="subjective" onclick="switchEmrTab('subjective')" class="emr-tab-btn px-3 py-2 rounded-t-xl text-xs font-semibold whitespace-nowrap border-b-2 transition-colors">1. Subjective &amp; Precautions</button>
+                            <button type="button" data-emr-tab="exam" onclick="switchEmrTab('exam')" class="emr-tab-btn px-3 py-2 rounded-t-xl text-xs font-semibold whitespace-nowrap border-b-2 transition-colors">2. Physical Exam</button>
+                            <button type="button" data-emr-tab="outcome" onclick="switchEmrTab('outcome')" class="emr-tab-btn px-3 py-2 rounded-t-xl text-xs font-semibold whitespace-nowrap border-b-2 transition-colors">3. Outcome &amp; Plan</button>
+                        </div>
+
+                        <!-- Dynamic Tab Panes -->
+                        <div class="p-4 sm:p-5 text-xs">
+                            <div id="emr-pane-subjective" class="emr-pane space-y-4"></div>
+                            <div id="emr-pane-exam" class="emr-pane hidden space-y-4">
+                                <div id="emr-pane-exam-dynamic" class="space-y-4"></div>
+                                <!-- ROM & Flexibility (moved into EMR Assessment Module; persistent across category switches) -->
+                                <div class="bg-slate-50 p-3 rounded-xl border border-slate-200/80 space-y-2">
+                                    <div class="flex flex-wrap items-center justify-between gap-2">
+                                        <p class="font-semibold text-slate-700">ROM &amp; ความยืดหยุ่น (บันทึกเพิ่มเติม)</p>
+                                        <button type="button" onclick="openGoniometerModal()" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-medium transition-colors shadow-sm">
+                                            <i data-lucide="compass" class="w-3.5 h-3.5"></i> กล้องวัดมุม ROM
+                                        </button>
+                                    </div>
+                                    <textarea id="v-rom-note" rows="3" placeholder="เช่น Hip flexion R 110° / L 120°, Knee ext lag R 5°, Tight hamstring (SLR 55°), Ankle DF limited..." class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white outline-none focus:border-blue-500"></textarea>
+                                </div>
+
+                                                    <!-- Collapsible Neuro / Balance / MMT Group (auto-collapsed for Ortho & Sport Rehab) -->
+                                <details id="neuro-balance-wrapper" open class="group border border-slate-200/80 rounded-xl bg-white">
+                                    <summary class="flex items-center justify-between px-4 py-2.5 cursor-pointer text-xs font-medium text-slate-600 select-none hover:bg-slate-50/70 rounded-xl">
+                                        <span class="flex items-center gap-2">
+                                            <i data-lucide="list-checks" class="w-4 h-4 text-slate-400"></i>
+                                            แบบประเมินการทรงตัว &amp; MMT (หมวด 1–3)
+                                            <span id="nb-wrapper-hint" class="hidden text-[10px] px-2 py-0.5 rounded-full bg-slate-100 text-slate-500">พับไว้สำหรับ Ortho/Sport</span>
+                                        </span>
+                                        <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400 group-open:rotate-180 transition-transform"></i>
+                                    </summary>
+                                    <div class="p-3 pt-1 space-y-3">
+            
+                                <!-- Accordion 1: Additional Balance Assessments (Gait Speed 4m & Fall History) -->
+                                <details class="group border border-slate-200 rounded-xl bg-slate-50/50 open:bg-white transition-colors">
+                                    <summary class="flex items-center justify-between px-4 py-3 cursor-pointer text-sm font-semibold text-slate-700 select-none">
+                                        <span class="flex items-center gap-2"><i data-lucide="scale" class="w-4 h-4 text-blue-600"></i> 1. แบบประเมินการทรงตัวเพิ่มเติม (Gait Speed 4m &amp; ประวัติล้ม)</span>
+                                        <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400 group-open:rotate-180 transition-transform"></i>
+                                    </summary>
+                                    <div class="px-4 pb-4 pt-2 border-t border-slate-100 space-y-4 text-xs">
+                                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                                            <div>
+                                                <label class="block font-medium text-slate-600 mb-1">Gait Speed 4m (วินาที)</label>
+                                                <input type="number" id="v-gait-time" step="0.1" min="0" oninput="calcGaitSpeed()" placeholder="เช่น 5.0 วิ" class="w-full px-3 py-2 rounded-lg border border-slate-200 outline-none text-sm">
+                                            </div>
+                                            <div>
+                                                <label class="block font-medium text-slate-600 mb-1">ความเร็วการเดิน (m/s)</label>
+                                                <input type="number" id="v-gait-speed" step="0.01" readonly placeholder="คำนวณอัตโนมัติ" class="w-full px-3 py-2 rounded-lg border border-slate-200 bg-slate-100 text-slate-700 outline-none text-sm">
+                                            </div>
+                                            <div>
+                                                <label class="block font-medium text-slate-600 mb-1">Assistive device (Gait Speed 4m)</label>
+                                                <input type="text" id="v-gait-device" list="assistive-devices-list" placeholder="เช่น ไม่ใช้, Walker, Cane" class="w-full px-3 py-2 rounded-lg border border-slate-200 bg-white outline-none text-sm">
+                                            </div>
+                                            <div>
+                                                <label class="block font-medium text-slate-600 mb-1">ประวัติล้ม 6 เดือนที่ผ่านมา (ครั้ง)</label>
+                                                <input type="number" id="v-falls-6m" min="0" placeholder="0" class="w-full px-3 py-2 rounded-lg border border-slate-200 outline-none text-sm">
+                                            </div>
+                                        </div>
+                                    </div>
+                                </details>
+            
+                                <!-- Accordion 2: Static & Dynamic Standing Balance -->
+                                <details class="group border border-slate-200 rounded-xl bg-slate-50/50 open:bg-white transition-colors">
+                                    <summary class="flex items-center justify-between px-4 py-3 cursor-pointer text-sm font-semibold text-slate-700 select-none">
+                                        <span class="flex items-center gap-2"><i data-lucide="person-standing" class="w-4 h-4 text-blue-600"></i> 2. Static &amp; Dynamic Standing Balance</span>
+                                        <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400 group-open:rotate-180 transition-transform"></i>
+                                    </summary>
+                                    <div class="px-4 pb-4 pt-3 border-t border-slate-100 space-y-4 text-xs">
+                                        <div>
+                                            <p class="font-semibold text-slate-700 mb-2">Static Standing Balance (ระยะเวลา/ระดับความมั่นคง)</p>
+                                            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
+                                                <div>
+                                                    <label class="block text-slate-500 mb-1">Feet Together (EO)</label>
+                                                    <input type="text" id="sb-ft-eo" placeholder="เช่น >30s / Good" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white">
+                                                </div>
+                                                <div>
+                                                    <label class="block text-slate-500 mb-1">Feet Together (EC)</label>
+                                                    <input type="text" id="sb-ft-ec" placeholder="เช่น 20s / Fair" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white">
+                                                </div>
+                                                <div>
+                                                    <label class="block text-slate-500 mb-1">Semi-Tandem</label>
+                                                    <input type="text" id="sb-semi" placeholder="เช่น 10s" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white">
+                                                </div>
+                                                <div>
+                                                    <label class="block text-slate-500 mb-1">Tandem</label>
+                                                    <input type="text" id="sb-tandem" placeholder="เช่น 5s" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white">
+                                                </div>
+                                                <div>
+                                                    <label class="block text-slate-500 mb-1">Single-Leg (L)</label>
+                                                    <input type="text" id="sb-sls-l" placeholder="เช่น 4s" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white">
+                                                </div>
+                                                <div>
+                                                    <label class="block text-slate-500 mb-1">Single-Leg (R)</label>
+                                                    <input type="text" id="sb-sls-r" placeholder="เช่น 3s" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white">
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div>
+                                            <p class="font-semibold text-slate-700 mb-2">Dynamic Standing Balance (ติ๊กสิ่งที่ทำได้มั่นคง)</p>
+                                            <div class="flex flex-wrap gap-2">
+                                                <label class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-slate-50 rounded-lg border border-slate-200 cursor-pointer"><input type="checkbox" name="db-check" value="Weight shifting หน้า-หลัง/ซ้าย-ขวา" class="rounded text-blue-600"> Weight shifting</label>
+                                                <label class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-slate-50 rounded-lg border border-slate-200 cursor-pointer"><input type="checkbox" name="db-check" value="Reaching forward/lateral" class="rounded text-blue-600"> Reaching forward/lateral</label>
+                                                <label class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-slate-50 rounded-lg border border-slate-200 cursor-pointer"><input type="checkbox" name="db-check" value="Turning 360°" class="rounded text-blue-600"> Turning 360°</label>
+                                                <label class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-slate-50 rounded-lg border border-slate-200 cursor-pointer"><input type="checkbox" name="db-check" value="Dual-task (เดินพร้อมนับเลข/พูดคุย)" class="rounded text-blue-600"> Dual-task walking</label>
+                                                <label class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-slate-50 rounded-lg border border-slate-200 cursor-pointer"><input type="checkbox" name="db-check" value="Stepping over obstacle" class="rounded text-blue-600"> Stepping over obstacle</label>
+                                                <label class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-slate-50 rounded-lg border border-slate-200 cursor-pointer"><input type="checkbox" name="db-check" value="Tandem walk" class="rounded text-blue-600"> Tandem walk</label>
+                                            </div>
+                                            <div class="mt-3 max-w-sm">
+                                                <label class="block font-medium text-slate-600 mb-1">Assistive device สำหรับการทดสอบการเดิน / Dynamic tests อื่นๆ</label>
+                                                <input type="text" id="v-dynamic-device" list="assistive-devices-list" placeholder="เช่น ไม่ใช้, Single Cane, Walker หรือระบุเพิ่มเติม" class="w-full px-3 py-1.5 rounded-lg border border-slate-200 bg-white outline-none text-xs">
+                                            </div>
+                                        </div>
+                                    </div>
+                                </details>
+            
+                                <!-- Accordion 3: Lower Extremity MMT -->
+                                <details class="group border border-slate-200 rounded-xl bg-slate-50/50 open:bg-white transition-colors">
+                                    <summary class="flex items-center justify-between px-4 py-3 cursor-pointer text-sm font-semibold text-slate-700 select-none">
+                                        <span class="flex items-center gap-2"><i data-lucide="biceps-flexed" class="w-4 h-4 text-blue-600"></i> 3. MMT กล้ามเนื้อขา (แยกซ้าย L / ขวา R)</span>
+                                        <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400 group-open:rotate-180 transition-transform"></i>
+                                    </summary>
+                                    <div class="px-4 pb-4 pt-3 border-t border-slate-100 overflow-x-auto">
+                                        <table class="w-full text-xs text-left min-w-[320px]">
+                                            <thead class="text-slate-500 border-b border-slate-200">
+                                                <tr>
+                                                    <th class="py-2 pr-3 font-semibold">มัดกล้ามเนื้อ (Lower Extremity)</th>
+                                                    <th class="py-2 px-2 font-semibold text-center w-28">Left (L)</th>
+                                                    <th class="py-2 px-2 font-semibold text-center w-28">Right (R)</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody id="mmt-table-body" class="divide-y divide-slate-100"></tbody>
+                                        </table>
+                                    </div>
+                                </details>
+            
+                                    </div>
+                                </details><!-- /neuro-balance-wrapper -->
+                            </div>
+                            <div id="emr-pane-outcome" class="emr-pane hidden space-y-4"></div>
+                        </div>
+                    </div>
+
+
+
+
+
+                    <div class="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 space-y-3 shadow-sm">
                         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5">
                             <label class="block text-xs font-medium text-slate-600">บันทึกการตรวจ / การรักษา / คำแนะนำ (Treatment Note)</label>
                             <div class="flex flex-wrap gap-1.5 text-[11px]">
@@ -987,6 +971,29 @@
                         </div>
                         <textarea id="v-note" rows="3" placeholder="สรุปการตอบสนองของคนไข้ การรักษาที่ให้ในวันนี้ และแผนติดตามครั้งถัดไป..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-blue-500 outline-none text-sm"></textarea>
                     </div>
+
+                    <div class="bg-slate-50/70 border border-slate-200 rounded-2xl p-4 sm:p-5 grid grid-cols-1 sm:grid-cols-3 gap-4 items-end">
+                        <div>
+                            <label class="block text-xs font-medium text-slate-700 mb-1">รายรับจากการเข้าเคส (บาท)</label>
+                            <input type="number" id="v-fee" min="0" step="1" placeholder="เช่น 1500" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white focus:border-blue-500 outline-none text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-slate-600 mb-1">ภาษีหัก ณ ที่จ่าย (ถ้ามี, บาท)</label>
+                            <div class="flex gap-1.5">
+                                <input type="number" id="v-wht" min="0" step="0.01" placeholder="0.00" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white focus:border-blue-500 outline-none text-sm">
+                                <button type="button" onclick="calcWHT3()" class="px-2.5 py-2 rounded-xl bg-white hover:bg-blue-50 text-blue-700 border border-blue-200 text-xs font-semibold whitespace-nowrap transition-colors" title="คำนวณหัก ณ ที่จ่าย 3% ของรายรับ">3%</button>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-slate-600 mb-1">ช่องทางรับเงิน</label>
+                            <select id="v-payment-method" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white focus:border-blue-500 outline-none text-sm">
+                                <option value="โอนเงิน">โอนเงิน</option>
+                                <option value="เงินสด">เงินสด</option>
+                                <option value="บริษัท/คลินิกจ่าย">บริษัท/คลินิกจ่าย (50 ทวิ)</option>
+                            </select>
+                        </div>
+                    </div>
+
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
                         <div class="flex items-center gap-2.5">
                             <label for="v-next-date" class="text-xs font-medium text-slate-600 whitespace-nowrap flex items-center gap-1.5">

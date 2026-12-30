@@ -1,16 +1,22 @@
 {
-  "name": "Home visit data",
-  "short_name": "Home visit",
+  "name": "HomeyPT",
+  "short_name": "HomeyPT",
   "description": "ระบบบันทึกข้อมูลกายภาพบำบัดเยี่ยมบ้าน ติดตามอาการ ความเสี่ยงหกล้ม โปรแกรมฝึก และรายรับรายเคส",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#f8fafc",
-  "theme_color": "#2563eb",
+  "theme_color": "#205ad7",
   "icons": [
     {
-      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='40' fill='%232563eb'/%3E%3Cpath d='M28 102h32l18-38 26 70 20-48 14 16h26' fill='none' stroke='%23ffffff' stroke-width='14' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E",
-      "sizes": "192x192 512x512",
-      "type": "image/svg+xml",
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
       "purpose": "any maskable"
     }
   ]

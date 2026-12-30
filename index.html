@@ -391,17 +391,23 @@
         <!-- VIEW 3: PATIENT DETAIL, EXAMINATION & PROGRESSION -->
         <section id="view-detail" class="hidden space-y-6">
             <!-- Header Bar -->
-            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
-                <div class="flex items-start gap-3">
-                    <button type="button" onclick="navigate('dashboard')" class="no-print mt-0.5 p-2 rounded-xl border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 transition-colors" aria-label="กลับหน้ารายชื่อ">
+            <div class="flex flex-col md:flex-row md:items-start justify-between gap-4">
+                <div class="flex items-start gap-3 min-w-0">
+                    <button type="button" onclick="navigate('dashboard')" class="no-print mt-0.5 p-2 rounded-xl border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 transition-colors shrink-0" aria-label="กลับหน้ารายชื่อ">
                         <i data-lucide="arrow-left" class="w-4 h-4"></i>
                     </button>
-                    <div>
-                        <h2 id="detail-name" class="text-2xl font-bold text-slate-800">-</h2>
-                        <p id="detail-meta" class="text-sm text-slate-500">-</p>
+                    <div class="min-w-0">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <h2 id="detail-name" class="text-2xl font-bold text-slate-800">-</h2>
+                            <span id="detail-next-visit-badge" class="hidden inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-blue-50 border border-blue-200 text-blue-700 text-xs font-semibold whitespace-nowrap">
+                                <i data-lucide="calendar-clock" class="w-3.5 h-3.5"></i>
+                                <span id="detail-next-visit-text">-</span>
+                            </span>
+                        </div>
+                        <p id="detail-meta" class="text-sm text-slate-500 mt-0.5">-</p>
                     </div>
                 </div>
-                <div class="no-print flex flex-wrap gap-2">
+                <div class="no-print flex flex-wrap gap-2 shrink-0">
                     <button type="button" onclick="openTreatmentView()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium transition-colors">
                         <i data-lucide="dumbbell" class="w-4 h-4"></i> Treatment
                     </button>
@@ -417,12 +423,15 @@
                 </div>
             </div>
 
-            <!-- Red Flags / Precautions Alert Banner (always visible when set) -->
-            <div id="detail-precautions-banner" class="hidden rounded-2xl border border-rose-300 bg-rose-50 px-4 py-3 text-xs text-rose-900 flex items-start gap-2.5 print-card">
-                <i data-lucide="alert-triangle" class="w-4 h-4 text-rose-600 shrink-0 mt-0.5"></i>
-                <div class="min-w-0">
-                    <p class="font-bold text-rose-800">ข้อควรระวัง / สัญญาณอันตราย (Precautions / Red Flags)</p>
-                    <p id="detail-precautions-text" class="mt-0.5 whitespace-pre-line leading-relaxed"></p>
+            <!-- Red Flags / Precautions & Safety Alerts Banner (auto-populated) -->
+            <div id="detail-precautions-banner" class="hidden rounded-2xl border border-rose-300 bg-rose-50/90 px-4 py-3 text-xs text-rose-900 space-y-2 print-card">
+                <div class="flex items-start gap-2">
+                    <i data-lucide="shield-alert" class="w-4 h-4 text-rose-600 shrink-0 mt-0.5"></i>
+                    <div class="min-w-0 flex-1 space-y-1.5">
+                        <p class="font-bold text-rose-800">Red Flags / Precautions &amp; Safety Alerts</p>
+                        <div id="detail-safety-badges" class="flex flex-wrap gap-1.5"></div>
+                        <p id="detail-precautions-text" class="hidden whitespace-pre-line leading-relaxed text-rose-900"></p>
+                    </div>
                 </div>
             </div>
 
@@ -442,19 +451,22 @@
             <!-- TAB 1: OVERVIEW & CHART -->
             <div id="detail-pane-overview" class="detail-pane space-y-5">
 
-            <!-- Profile & Medical History Card -->
+            <!-- Profile & Quick Actions Card -->
             <div class="bg-white rounded-2xl border border-slate-200 p-5 grid grid-cols-1 md:grid-cols-3 gap-4 text-sm print-card">
-                <div class="space-y-1.5">
-                    <p class="text-xs font-medium text-slate-500">โรคประจำตัว &amp; ติดต่อ</p>
-                    <p class="font-semibold text-slate-800" id="detail-underlying">-</p>
-                    <p class="text-xs text-slate-600">โทร: <span id="detail-phone">-</span></p>
-                    <div class="text-xs text-slate-600 flex flex-wrap items-center gap-2">
-                        <span>ที่อยู่: <span id="detail-address">-</span></span>
-                        <a id="detail-map-link" href="#" target="_blank" rel="noopener noreferrer" class="hidden no-print inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 text-[11px] font-medium transition-colors">
-                            <i data-lucide="navigation" class="w-3 h-3"></i> เปิดนำทาง
+                <div class="space-y-2.5">
+                    <p class="text-xs font-medium text-slate-500">โรคประจำตัว &amp; ติดต่อด่วน</p>
+                    <p class="font-semibold text-slate-800 leading-snug" id="detail-underlying">-</p>
+                    <div class="no-print flex flex-wrap gap-2">
+                        <a id="detail-call-link" href="#" class="hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-semibold transition-colors">
+                            <i data-lucide="phone-call" class="w-3.5 h-3.5"></i> โทรออก
+                        </a>
+                        <a id="detail-map-link" href="#" target="_blank" rel="noopener noreferrer" class="hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 text-xs font-semibold transition-colors">
+                            <i data-lucide="map-pin" class="w-3.5 h-3.5"></i> เปิดแผนที่
                         </a>
                     </div>
-                    <p class="text-xs text-slate-400">เยี่ยมครั้งแรก: <span id="detail-first-date">-</span></p>
+                    <p id="detail-phone-print" class="hidden text-xs text-slate-600">โทร: <span id="detail-phone">-</span></p>
+                    <p id="detail-address-row" class="text-xs text-slate-500 leading-relaxed line-clamp-2"><span id="detail-address">-</span></p>
+                    <p id="detail-first-date-row" class="text-[11px] text-slate-400">เยี่ยมครั้งแรก: <span id="detail-first-date">-</span></p>
                 </div>
                 <div class="space-y-1.5 md:border-l md:border-slate-100 md:pl-4">
                     <p class="text-xs font-medium text-slate-500">Present History</p>
@@ -465,6 +477,9 @@
                     <p id="detail-past-hx" class="text-xs text-slate-700 leading-relaxed whitespace-pre-line">-</p>
                 </div>
             </div>
+
+            <!-- Goal & Plan / Last Home Exercise Card (auto-hidden when empty) -->
+            <div id="detail-goal-plan-card" class="hidden bg-blue-50/50 border border-blue-200/80 rounded-2xl p-4 space-y-2.5 print-card"></div>
 
             <!-- Progress Snapshot (First vs Latest Visit, auto-hidden when < 2 points) -->
             <div id="progress-snapshot-card" class="hidden bg-white rounded-2xl border border-slate-200 p-4 space-y-3 print-card"></div>
@@ -479,7 +494,7 @@
                         </h3>
                         <p id="chart-subtitle" class="text-xs text-slate-500">30-Second Chair Stand Test (ยิ่งมากยิ่งแข็งแรง)</p>
                     </div>
-                    <div class="no-print flex flex-wrap gap-1.5">
+                    <div id="chart-tabs-bar" class="no-print flex flex-wrap gap-1.5">
                         <button type="button" id="chart-tab-30sts" onclick="switchChart('30sts')" class="chart-tab px-3 py-1.5 rounded-lg text-xs font-semibold bg-blue-600 text-white transition-colors">30STS</button>
                         <button type="button" id="chart-tab-tug" onclick="switchChart('tug')" class="chart-tab px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition-colors">TUG</button>
                         <button type="button" id="chart-tab-bbs" onclick="switchChart('bbs')" class="chart-tab px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition-colors">BBS</button>
@@ -637,16 +652,6 @@
                                             <input type="number" id="v-spo2-post" min="0" max="100" step="1" placeholder="98" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white">
                                         </div>
                                     </div>
-                                </div>
-                            </div>
-                            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-                                <div>
-                                    <label class="block font-medium text-slate-600 mb-1">อุปกรณ์ช่วยเดินหลัก (ในชีวิตประจำวัน)</label>
-                                    <input type="text" id="v-device" list="assistive-devices-list" placeholder="เช่น ไม่ใช้, Cane, Walker" class="w-full px-3 py-1.5 rounded-lg border border-slate-200 bg-white">
-                                </div>
-                                <div class="sm:col-span-2 flex flex-wrap items-center gap-4 pt-2">
-                                    <label class="inline-flex items-center gap-1.5 cursor-pointer"><input type="checkbox" id="v-vision" class="rounded text-blue-600"> มีปัญหาการมองเห็น / แว่นตา</label>
-                                    <label class="inline-flex items-center gap-1.5 cursor-pointer"><input type="checkbox" id="v-meds-risk" class="rounded text-rose-600"> ยาเสี่ยงง่วง/หน้ามืด</label>
                                 </div>
                             </div>
                         </div>
@@ -4956,9 +4961,9 @@ service cloud.firestore {
             document.getElementById('v-spo2-pre').value = isEditMode ? (v.spo2Pre ?? '') : '';
             document.getElementById('v-spo2-30m').value = isEditMode ? (v.spo230m ?? '') : '';
             document.getElementById('v-spo2-post').value = isEditMode ? (v.spo2Post ?? '') : '';
-            document.getElementById('v-device').value = v.device || '';
-            document.getElementById('v-vision').checked = Boolean(v.visionIssue);
-            document.getElementById('v-meds-risk').checked = Boolean(v.medsRisk);
+            const vDevEl = document.getElementById('v-device'); if (vDevEl) vDevEl.value = v.device || '';
+            const vVisEl = document.getElementById('v-vision'); if (vVisEl) vVisEl.checked = Boolean(v.visionIssue);
+            const vMedEl = document.getElementById('v-meds-risk'); if (vMedEl) vMedEl.checked = Boolean(v.medsRisk);
 
             const sb = v.staticBal || {};
             document.getElementById('sb-ft-eo').value = sb.feetEO || '';
@@ -5050,20 +5055,52 @@ service cloud.firestore {
                 return;
             }
 
-            document.getElementById('detail-name').textContent = p.name || '-';
-            const vCount = (p.visits || []).length;
-            const ageText = (p.age !== null && p.age !== undefined && p.age !== '') ? `อายุ ${p.age} ปี` : 'ไม่ระบุอายุ';
-            const visitText = vCount === 0
-                ? (p.firstDate ? `รอเยี่ยมครั้งแรก (${formatDateTH(p.firstDate)})` : 'รอเยี่ยมครั้งแรก')
-                : `${vCount} ครั้งที่เข้าเยี่ยม`;
+            const hasVal = (v) => v !== null && v !== undefined && String(v).trim() !== '' && String(v).trim() !== '-';
+            const visits = [...(p.visits || [])].sort((a, b) => new Date(a.date) - new Date(b.date));
+            const latestVisit = visits.length > 0 ? visits[visits.length - 1] : null;
+            const latestWithNext = [...visits].reverse().find(v => hasVal(v.nextVisitDate));
             const pCaseType = normalizeCaseType(p.caseType);
+            const isOrthoGroup = ['ortho_pain', 'postop_tka', 'postop_tha', 'postop_spine', 'postop_acl', 'sport'].includes(pCaseType);
+
+            // --- 1. Header & Prominent Next Visit Pill ---
+            document.getElementById('detail-name').textContent = p.name || '-';
+            const vCount = visits.length;
+            const ageText = hasVal(p.age) ? `อายุ ${p.age} ปี` : '';
+            const visitText = vCount === 0
+                ? 'รอเยี่ยมครั้งแรก'
+                : `${vCount} ครั้งที่เข้าเยี่ยม`;
             const postOpBits = isPostOpType(pCaseType)
                 ? [p.surgeryDate ? formatPostOpAge(p.surgeryDate) : '', p.weightBearing ? `WB: ${p.weightBearing}` : '', p.surgerySide ? `Side: ${p.surgerySide}` : '', p.approach || ''].filter(Boolean)
                 : [];
-            document.getElementById('detail-meta').textContent = `${CASE_TYPES[pCaseType].label}${postOpBits.length ? ' • ' + postOpBits.join(' • ') : ''} • ${p.gender || '-'} • ${ageText} • ${visitText}`;
-            document.getElementById('detail-underlying').textContent = p.underlying || 'ไม่ระบุโรคประจำตัว';
-            document.getElementById('detail-phone').textContent = p.phone || '-';
-            document.getElementById('detail-address').textContent = p.address || '-';
+            document.getElementById('detail-meta').textContent = [CASE_TYPES[pCaseType].label, ...postOpBits, p.gender, ageText, visitText].filter(hasVal).join(' • ');
+
+            const nextBadge = document.getElementById('detail-next-visit-badge');
+            const nextText = document.getElementById('detail-next-visit-text');
+            const nextDate = latestWithNext ? latestWithNext.nextVisitDate : (vCount === 0 ? p.firstDate : '');
+            if (nextBadge && nextText) {
+                if (hasVal(nextDate)) {
+                    nextText.textContent = vCount === 0 ? `นัดแรก: ${formatDateTH(nextDate)}` : `นัดถัดไป: ${formatDateTH(nextDate)}`;
+                    nextBadge.classList.remove('hidden');
+                } else {
+                    nextBadge.classList.add('hidden');
+                }
+            }
+
+            // --- Quick Actions (Call & Map — hide long raw URLs) ---
+            document.getElementById('detail-underlying').textContent = hasVal(p.underlying) ? p.underlying : 'ไม่ระบุโรคประจำตัว';
+            const callLink = document.getElementById('detail-call-link');
+            const phonePrint = document.getElementById('detail-phone-print');
+            const cleanPhone = String(p.phone || '').replace(/[^\d+]/g, '');
+            document.getElementById('detail-phone').textContent = p.phone || '';
+            if (callLink) {
+                if (cleanPhone) {
+                    callLink.href = `tel:${cleanPhone}`;
+                    callLink.classList.remove('hidden');
+                    if (phonePrint) phonePrint.classList.add('hidden');
+                } else {
+                    callLink.classList.add('hidden');
+                }
+            }
             const detailMapLink = document.getElementById('detail-map-link');
             const detailMapsUrl = getGoogleMapsUrl(p);
             if (detailMapLink) {
@@ -5074,22 +5111,125 @@ service cloud.firestore {
                     detailMapLink.classList.add('hidden');
                 }
             }
+            const addrRow = document.getElementById('detail-address-row');
+            const addrRaw = String(p.address || '').trim();
+            if (addrRow) {
+                // Hide raw URL from address line so it stays clean behind the button
+                if (addrRaw && !/^https?:\/\//i.test(addrRaw)) {
+                    document.getElementById('detail-address').textContent = addrRaw;
+                    addrRow.classList.remove('hidden');
+                } else {
+                    addrRow.classList.add('hidden');
+                }
+            }
+            const firstDateRow = document.getElementById('detail-first-date-row');
+            if (firstDateRow) {
+                if (hasVal(p.firstDate)) {
+                    document.getElementById('detail-first-date').textContent = formatDateTH(p.firstDate);
+                    firstDateRow.classList.remove('hidden');
+                } else {
+                    firstDateRow.classList.add('hidden');
+                }
+            }
+            document.getElementById('detail-present-hx').textContent = hasVal(p.presentHx) ? p.presentHx : 'ยังไม่มีบันทึก';
+            document.getElementById('detail-past-hx').textContent = hasVal(p.pastHx) ? p.pastHx : 'ยังไม่มีบันทึก';
+
+            // --- 2. Auto-Populated Red Flags / Precautions & Safety Alerts Banner ---
             const precBanner = document.getElementById('detail-precautions-banner');
+            const safetyBadgesEl = document.getElementById('detail-safety-badges');
             const precTextEl = document.getElementById('detail-precautions-text');
+            const badges = [];
+            const addBadge = (text, tone = 'rose') => {
+                const cls = tone === 'amber'
+                    ? 'bg-amber-100 text-amber-900 border-amber-300'
+                    : tone === 'blue'
+                        ? 'bg-blue-100 text-blue-900 border-blue-200'
+                        : 'bg-rose-100 text-rose-800 border-rose-300';
+                badges.push(`<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full border ${cls} text-[11px] font-semibold">${escapeHtml(text)}</span>`);
+            };
+            const uLow = String(p.underlying || '').toLowerCase();
+            if (/ht|ความดัน|hypertension/.test(uLow)) addBadge('ระวัง BP พุ่ง (HT)', 'amber');
+            if (/gout|เก๊า|เกาต์/.test(uLow)) addBadge('ระวัง Gouty Attack', 'amber');
+            if (/dm|เบาหวาน|diabetes/.test(uLow)) addBadge('ระวังน้ำตาลต่ำ (DM)', 'amber');
+            if (/osteoporosis|กระดูกพรุน/.test(uLow)) addBadge('Osteoporosis', 'rose');
+            if (/heart|หัวใจ|cad|af|chf/.test(uLow)) addBadge('เฝ้าระวังโรคหัวใจ', 'rose');
+
+            // Latest Fall Risk alert
+            const latestTug = latestVisit && hasVal(latestVisit.tug) ? parseFloat(latestVisit.tug) : null;
+            const latestBbs = latestVisit && hasVal(latestVisit.bbs) ? parseFloat(latestVisit.bbs) : null;
+            if ((latestTug !== null && latestTug > 12) || (latestBbs !== null && latestBbs < 45)) {
+                addBadge(`Fall Risk สูง${latestTug !== null && latestTug > 12 ? ` (TUG ${latestTug}s)` : (latestBbs !== null && latestBbs < 45 ? ` (BBS ${latestBbs})` : '')}`, 'rose');
+            }
+
+            // Ortho / Post-op & Module auto-alerts
+            const md = latestVisit?.moduleData || {};
+            const wb = md.weightBearing || p.weightBearing || '';
+            if (isPostOpType(pCaseType) || ['TKA', 'THA', 'SPINE', 'ACLR'].includes(latestVisit?.category)) {
+                if (hasVal(wb)) addBadge(`Weight-bearing: ${wb}`, wb === 'NWB' || wb === 'TTWB' ? 'rose' : 'blue');
+                const approach = md.thaApproach || p.approach || '';
+                if (pCaseType === 'postop_tha' || latestVisit?.category === 'THA') {
+                    if (/posterior/i.test(approach)) addBadge('THA Posterior: ห้ามงอสะโพก >90° / ห้ามไขว้ขา / ห้าม IR', 'rose');
+                    else if (/anterior/i.test(approach)) addBadge('THA Anterior: ระวัง Ext + ER', 'amber');
+                }
+                if (pCaseType === 'postop_spine' || latestVisit?.category === 'SPINE') {
+                    addBadge('Spine BLT Precautions: ห้ามก้ม / ยกหนัก / บิดตัว', 'rose');
+                }
+                if (pCaseType === 'postop_tka' || latestVisit?.category === 'TKA') {
+                    addBadge('Post-op TKA: เฝ้าระวัง DVT / แผล / Full Ext', 'amber');
+                }
+            }
+            if (latestVisit?.category === 'SCI' && EMR_T6_OR_ABOVE.has(md.sciNli)) {
+                addBadge(`⚠ เฝ้าระวัง Autonomic Dysreflexia (${md.sciNli})`, 'rose');
+            }
+
             const precVal = String(p.precautions || '').trim();
-            if (precBanner && precTextEl) {
-                if (precVal) {
-                    precTextEl.textContent = precVal;
+            if (precBanner && safetyBadgesEl && precTextEl) {
+                if (badges.length > 0 || precVal) {
+                    safetyBadgesEl.innerHTML = badges.join('');
+                    safetyBadgesEl.classList.toggle('hidden', badges.length === 0);
+                    if (precVal) {
+                        precTextEl.textContent = precVal;
+                        precTextEl.classList.remove('hidden');
+                    } else {
+                        precTextEl.classList.add('hidden');
+                    }
                     precBanner.classList.remove('hidden');
                 } else {
                     precBanner.classList.add('hidden');
                 }
             }
-            document.getElementById('detail-first-date').textContent = formatDateTH(p.firstDate);
-            document.getElementById('detail-present-hx').textContent = p.presentHx || '-';
-            document.getElementById('detail-past-hx').textContent = p.pastHx || '-';
 
-            const visits = [...(p.visits || [])].sort((a, b) => new Date(a.date) - new Date(b.date));
+            // --- 3. Goal & Plan / Last Home Exercise Card ---
+            const goalCard = document.getElementById('detail-goal-plan-card');
+            if (goalCard) {
+                const planFocus = md.planSummary || (latestVisit && hasVal(latestVisit.note) ? latestVisit.note : '');
+                const treats = [...(p.treatments || [])].sort((a, b) => new Date(a.date) - new Date(b.date));
+                let hepHtml = '';
+                let hepDateLabel = '';
+                if (treats.length > 0) {
+                    const lastTrDate = treats[treats.length - 1].date;
+                    hepDateLabel = formatDateTH(lastTrDate);
+                    const lastTrList = treats.filter(t => t.date === lastTrDate);
+                    hepHtml = lastTrList.map(t => `<span class="inline-flex items-center px-2 py-0.5 rounded-lg bg-white border border-blue-200 text-[11px] font-medium text-slate-700">${escapeHtml(t.exercise)} ${escapeHtml(t.sets)}×${escapeHtml(t.reps)}</span>`).join('');
+                }
+                if (hasVal(planFocus) || hepHtml) {
+                    goalCard.classList.remove('hidden');
+                    goalCard.innerHTML = `
+                        <div class="flex items-center justify-between gap-2">
+                            <p class="text-xs font-bold text-blue-900 flex items-center gap-1.5">
+                                <i data-lucide="target" class="w-4 h-4 text-blue-600"></i> Goal &amp; Plan ปัจจุบัน / Last Home Exercise
+                            </p>
+                            ${hepDateLabel ? `<span class="text-[11px] text-blue-600/80">โปรแกรมฝึก ${hepDateLabel}</span>` : ''}
+                        </div>
+                        ${hasVal(planFocus) ? `<p class="text-xs text-slate-700 leading-relaxed"><b class="text-slate-800">โฟกัส/แผนล่าสุด:</b> ${escapeHtml(planFocus)}</p>` : ''}
+                        ${hepHtml ? `<div class="flex flex-wrap gap-1.5">${hepHtml}</div>` : ''}
+                    `;
+                } else {
+                    goalCard.classList.add('hidden');
+                    goalCard.innerHTML = '';
+                }
+            }
+
             document.getElementById('visits-count').textContent = visits.length;
 
             if (!editingVisitId) {
@@ -5100,74 +5240,130 @@ service cloud.firestore {
                 }
             }
 
-            // Render Latest Physical Examination Summary Card
+            // --- 4 & 5. Dynamic Case-Type Driven Overview Summary (NO Vital Signs, hide empty fields!) ---
             const summaryCard = document.getElementById('latest-exam-summary-card');
             const summaryContent = document.getElementById('latest-exam-summary-content');
-            const latestExam = [...visits].reverse().find(v =>
-                v.bbs != null || v.frt != null || v.gaitSpeed != null || v.mmt || v.dynamicBal || v.gait || v.device || v.bpPre || v.bp30m || v.bpPost || v.hrPre || v.hr30m || v.hrPost || v.spo2Pre || v.spo230m || v.spo2Post || v.romNote || (v.specialty && specialtySummaryHtml(v.specialty)) || bodyMapSummaryHtml(v.bodyMap) || v.nextVisitDate
-            );
+            const latestExam = latestVisit;
+
+            const kvLine = (label, val, suffix = '') => hasVal(val)
+                ? `<p>${label}: <b>${escapeHtml(val)}${suffix}</b></p>`
+                : '';
 
             if (latestExam) {
                 summaryCard.classList.remove('hidden');
                 document.getElementById('summary-exam-date').textContent = formatDateTH(latestExam.date);
-                const mmtText = latestExam.mmt
-                    ? Object.entries(latestExam.mmt).map(([k, v]) => `${escapeHtml(k)}: L ${escapeHtml(v.l || '-')} / R ${escapeHtml(v.r || '-')}`).join(' • ')
-                    : '-';
-                const romSummary = latestExam.romNote
-                    ? escapeHtml(latestExam.romNote)
-                    : ((latestExam.rom && latestExam.rom.length) ? escapeHtml(latestExam.rom.join(', ')) : '-');
-                const bpText = (latestExam.bpPre || latestExam.bp30m || latestExam.bpPost)
-                    ? `ก่อน ${escapeHtml(latestExam.bpPre || '-')} | 30 น. ${escapeHtml(latestExam.bp30m || '-')} | หลัง ${escapeHtml(latestExam.bpPost || '-')}`
-                    : (latestExam.bpSupine || latestExam.bpStand ? `นอน ${escapeHtml(latestExam.bpSupine || '-')} / ยืน ${escapeHtml(latestExam.bpStand || '-')}` : '-');
-                const hrText = (latestExam.hrPre || latestExam.hr30m || latestExam.hrPost)
-                    ? `ก่อน ${escapeHtml(latestExam.hrPre || '-')} | 30 น. ${escapeHtml(latestExam.hr30m || '-')} | หลัง ${escapeHtml(latestExam.hrPost || '-')}`
-                    : '-';
-                const spo2Text = (latestExam.spo2Pre || latestExam.spo230m || latestExam.spo2Post)
-                    ? `ก่อน ${escapeHtml(latestExam.spo2Pre || '-')} | 30 น. ${escapeHtml(latestExam.spo230m || '-')} | หลัง ${escapeHtml(latestExam.spo2Post || '-')}`
-                    : '-';
+                const em = latestExam.moduleData || {};
+                const sp = latestExam.specialty || {};
+                const mmtEntries = latestExam.mmt ? Object.entries(latestExam.mmt).filter(([_, v]) => hasVal(v?.l) || hasVal(v?.r)) : [];
+                const mmtText = mmtEntries.map(([k, v]) => `${escapeHtml(k)}: ${hasVal(v.l) ? `L ${escapeHtml(v.l)}` : ''}${hasVal(v.l) && hasVal(v.r) ? ' / ' : ''}${hasVal(v.r) ? `R ${escapeHtml(v.r)}` : ''}`).join(' • ');
+                const romSummary = hasVal(latestExam.romNote) ? latestExam.romNote : (em.tka_rom || em.tha_rom || em.acl_rom || em.op_rom || '');
 
-                summaryContent.innerHTML = `
-                    <div class="bg-slate-50 p-3 rounded-xl space-y-1">
-                        <p class="font-semibold text-blue-700">คัดกรองความเสี่ยงล้ม</p>
-                        <p>BBS: <b>${escapeHtml(latestExam.bbs ?? '-')}</b>/56 | FRT: <b>${escapeHtml(latestExam.frt ?? '-')}</b> ซม.</p>
-                        <p>TUG Device: <b>${escapeHtml(latestExam.tugDevice || '-')}</b></p>
-                        <p>Gait Speed: <b>${escapeHtml(latestExam.gaitSpeed ?? '-')}</b> m/s (${escapeHtml(latestExam.gaitDevice || '-')})</p>
-                        <p>ประวัติล้ม 6 เดือน: <b>${escapeHtml(latestExam.falls6m ?? '-')}</b> ครั้ง</p>
-                    </div>
-                    <div class="bg-slate-50 p-3 rounded-xl space-y-1">
-                        <p class="font-semibold text-blue-700">อุปกรณ์ &amp; ท่าทาง/การเดิน</p>
-                        <p>อุปกรณ์ช่วยเดินหลัก: <b>${escapeHtml(latestExam.device || '-')}</b></p>
-                        <p>Gait/Posture: ${(latestExam.gait && latestExam.gait.length) ? escapeHtml(latestExam.gait.join(', ')) : '-'}</p>
-                        <p>Dynamic Balance: ${(latestExam.dynamicBal && latestExam.dynamicBal.length) ? escapeHtml(latestExam.dynamicBal.join(', ')) : '-'}</p>
-                        <p>Assistive device (Dynamic): <b>${escapeHtml(latestExam.dynamicDevice || '-')}</b></p>
-                    </div>
-                    <div class="bg-slate-50 p-3 rounded-xl space-y-1">
-                        <p class="font-semibold text-blue-700">MMT, ROM &amp; ความดันโลหิต</p>
-                        <p class="leading-relaxed">${mmtText}</p>
-                        <p>ROM &amp; Flexibility: ${romSummary}</p>
-                        <p>BP (mmHg): <b>${bpText}</b></p>
-                        <p>HR (bpm): <b>${hrText}</b></p>
-                        <p>SpO2 (%): <b>${spo2Text}</b></p>
-                        <p>Sensation: LT ${escapeHtml(latestExam.sensation?.lt || '-')}, PP ${escapeHtml(latestExam.sensation?.pp || '-')}, Prop ${escapeHtml(latestExam.sensation?.prop || '-')}</p>
-                    </div>
-                    ${specialtySummaryHtml(latestExam.specialty) ? `
-                    <div class="md:col-span-3 bg-blue-50/60 border border-blue-100 p-3 rounded-xl space-y-1">
-                        <p class="font-semibold text-blue-800 flex items-center gap-1.5">แบบประเมินเฉพาะทาง</p>
-                        ${specialtySummaryHtml(latestExam.specialty)}
-                    </div>` : ''}
-                    ${emrSummaryHtml(latestExam) ? `
-                    <div class="md:col-span-3 bg-sky-50/70 border border-sky-200/80 p-3 rounded-xl space-y-1">
-                        <p class="font-semibold text-sky-800 flex items-center gap-1.5">สรุป EMR Module (${escapeHtml(latestExam.category || 'ORTHO_PAIN')})</p>
-                        ${emrSummaryHtml(latestExam)}
-                    </div>` : ''}
-                    ${(bodyMapSummaryHtml(latestExam.bodyMap) || latestExam.nextVisitDate) ? `
-                    <div class="md:col-span-3 bg-slate-50 border border-slate-200/80 p-3 rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                        <p>${bodyMapSummaryHtml(latestExam.bodyMap) ? `<span class="font-semibold text-slate-700">Body Map:</span> ${bodyMapSummaryHtml(latestExam.bodyMap)}` : ''}</p>
-                        ${latestExam.nextVisitDate ? `<p class="text-blue-700 font-medium whitespace-nowrap">นัดครั้งถัดไป: <b>${formatDateTH(latestExam.nextVisitDate)}</b></p>` : ''}
-                    </div>` : ''}
-                `;
+                // Build cards cleanly per caseType
+                const cards = [];
+                if (isOrthoGroup) {
+                    // Ortho / Post-op Overview: Post-op Day/Week, VAS Pain, ROM, Circumference Diff, Precautions/Tests
+                    const poDate = em.surgeryDate || p.surgeryDate;
+                    const poLines = [
+                        poDate ? kvLine('Post-op', formatPostOpAge(poDate)) : '',
+                        kvLine('Weight-bearing', em.weightBearing || p.weightBearing),
+                        kvLine('Approach', em.thaApproach || (pCaseType === 'postop_tha' ? p.approach : '')),
+                        kvLine('Graft / Brace', em.aclrGraft || em.spineBrace),
+                        kvLine('Wound status', em.tka_wound)
+                    ].filter(Boolean);
+                    if (poLines.length) cards.push(`<div class="bg-slate-50 p-3 rounded-xl space-y-1"><p class="font-semibold text-blue-700">สถานะหลังผ่าตัด / Precautions</p>${poLines.join('')}</div>`);
+
+                    const painLines = [
+                        kvLine('VAS / Pain ล่าสุด', latestExam.pain, '/10'),
+                        kvLine('NPRS Rest / Move', (hasVal(em.nprsRest) || hasVal(em.nprsMove)) ? `${em.nprsRest || '-'} / ${em.nprsMove || '-'}` : ''),
+                        kvLine('ROM (องศา)', romSummary),
+                        kvLine('Extension Lag', em.tka_extLag, '°'),
+                        em.tka_slrNoLag || em.acl_slrNoLag ? '<p>SLR without lag: <b>ผ่าน</b></p>' : ''
+                    ].filter(Boolean);
+                    if (painLines.length) cards.push(`<div class="bg-slate-50 p-3 rounded-xl space-y-1"><p class="font-semibold text-blue-700">VAS Pain &amp; ROM</p>${painLines.join('')}</div>`);
+
+                    // Circumference Diff (L - R)
+                    const circPrefix = pCaseType === 'postop_acl' || latestExam.category === 'ACLR' ? 'acl' : 'tka';
+                    const circLines = [['thigh', 'Thigh 10cm'], ['mid', 'Mid-patella'], ['calf', 'Calf']].map(([k, lbl]) => {
+                        const l = em[`${circPrefix}_c_${k}_l`], r = em[`${circPrefix}_c_${k}_r`];
+                        if (!hasVal(l) && !hasVal(r)) return '';
+                        const diff = (hasVal(l) && hasVal(r)) ? Math.round((parseFloat(l) - parseFloat(r)) * 10) / 10 : null;
+                        return `<p>${lbl}: L <b>${escapeHtml(l || '-')}</b> / R <b>${escapeHtml(r || '-')}</b>${diff !== null ? ` <span class="${Math.abs(diff) >= 2 ? 'text-rose-600' : 'text-blue-700'} font-semibold">(Δ ${diff > 0 ? '+' : ''}${diff} cm)</span>` : ''}</p>`;
+                    }).filter(Boolean);
+                    const extraLines = [
+                        ...circLines,
+                        kvLine('Stroke Test', em.acl_stroke),
+                        kvLine('Outcome', (hasVal(em.outcomeTool) && hasVal(em.outcomeScore)) ? `${em.outcomeTool} ${em.outcomeScore}` : ''),
+                        kvLine('MMT (จุดอ่อนแรง)', mmtText || em.op_mmt),
+                        kvLine('Special Test', em.op_special)
+                    ].filter(Boolean);
+                    if (extraLines.length) cards.push(`<div class="bg-slate-50 p-3 rounded-xl space-y-1"><p class="font-semibold text-blue-700">Circumference &amp; ผลตรวจเฉพาะทาง</p>${extraLines.join('')}</div>`);
+                } else {
+                    // Neuro / Elderly Overview: TUG, BBS, 30STS, Gait Speed, Fall Risk, Sitting Balance, MMT/ROM
+                    const riskText = (latestTug !== null && latestTug > 12) || (latestBbs !== null && latestBbs < 45)
+                        ? '<span class="px-1.5 py-0.5 rounded bg-rose-100 text-rose-700 text-[10px] font-bold">Fall Risk สูง</span>'
+                        : (latestTug !== null || latestBbs !== null) ? '<span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700 text-[10px] font-bold">ความเสี่ยงต่ำ</span>' : '';
+                    const fallLines = [
+                        kvLine('TUG', latestExam.tug, `s${hasVal(latestExam.tugDevice) ? ` (${escapeHtml(latestExam.tugDevice)})` : ''}`),
+                        kvLine('BBS', latestExam.bbs, '/56'),
+                        kvLine('30STS', latestExam.sts30, ' ครั้ง'),
+                        kvLine('5xSTS', sp.neuro?.sts5x, 's'),
+                        kvLine('Gait Speed', latestExam.gaitSpeed, ` m/s${hasVal(latestExam.gaitDevice) ? ` (${escapeHtml(latestExam.gaitDevice)})` : ''}`),
+                        kvLine('FRT', latestExam.frt, ' ซม.'),
+                        kvLine('ประวัติล้ม 6 เดือน', latestExam.falls6m, ' ครั้ง')
+                    ].filter(Boolean);
+                    if (fallLines.length) cards.push(`<div class="bg-slate-50 p-3 rounded-xl space-y-1"><p class="font-semibold text-blue-700 flex items-center justify-between gap-1">คัดกรองความเสี่ยงล้ม ${riskText}</p>${fallLines.join('')}</div>`);
+
+                    const mobLines = [
+                        kvLine('อุปกรณ์ช่วยเดินหลัก', latestExam.device),
+                        kvLine('Sitting Balance', (hasVal(sp.neuro?.sitStatic) || hasVal(sp.neuro?.sitDynamic)) ? `Static ${sp.neuro?.sitStatic || '-'} / Dynamic ${sp.neuro?.sitDynamic || '-'}` : ''),
+                        kvLine('Gait/Posture', (latestExam.gait && latestExam.gait.length) ? latestExam.gait.join(', ') : ''),
+                        kvLine('Dynamic Balance', (latestExam.dynamicBal && latestExam.dynamicBal.length) ? latestExam.dynamicBal.join(', ') : ''),
+                        kvLine('Coordination', sp.neuro?.coordination)
+                    ].filter(Boolean);
+                    if (mobLines.length) cards.push(`<div class="bg-slate-50 p-3 rounded-xl space-y-1"><p class="font-semibold text-blue-700">การทรงตัว &amp; การเดิน</p>${mobLines.join('')}</div>`);
+
+                    const mmtRomLines = [
+                        mmtText ? `<p class="leading-relaxed">MMT: ${mmtText}</p>` : '',
+                        kvLine('ROM &amp; ความยืดหยุ่น', romSummary),
+                        kvLine('Pain', latestExam.pain, '/10'),
+                        kvLine('Shoulder sublux / Pain', sp.neuro?.shoulderSublux)
+                    ].filter(Boolean);
+                    if (mmtRomLines.length) cards.push(`<div class="bg-slate-50 p-3 rounded-xl space-y-1"><p class="font-semibold text-blue-700">MMT, ROM &amp; ข้อสังเกต</p>${mmtRomLines.join('')}</div>`);
+                }
+
+                // Append Body Map if present
+                const bmHtml = bodyMapSummaryHtml(latestExam.bodyMap);
+                if (bmHtml) {
+                    cards.push(`<div class="md:col-span-3 bg-slate-50 border border-slate-200/80 p-3 rounded-xl text-xs"><span class="font-semibold text-slate-700">Body Map:</span> ${bmHtml}</div>`);
+                }
+
+                summaryContent.innerHTML = cards.length > 0
+                    ? cards.join('')
+                    : `<div class="md:col-span-3 py-3 text-center text-slate-400 text-xs">ยังไม่มีการบันทึกผลการตรวจร่างกายใน Visit นี้</div>`;
             } else {
                 summaryCard.classList.add('hidden');
+            }
+
+            // Auto-configure Progression Chart tabs & default metric per caseType
+            const chartTabsToShow = isOrthoGroup ? ['pain', '30sts', 'tug', 'gait'] : ['30sts', 'tug', 'bbs', 'frt', 'gait', 'pain'];
+            ['30sts', 'tug', 'bbs', 'frt', 'gait', 'pain'].forEach(k => {
+                const btn = document.getElementById(`chart-tab-${k}`);
+                if (btn) btn.classList.toggle('hidden', !chartTabsToShow.includes(k));
+            });
+            if (window._lastOverviewPatientId !== p.id) {
+                window._lastOverviewPatientId = p.id;
+                currentChartType = isOrthoGroup ? 'pain' : '30sts';
+            } else if (!chartTabsToShow.includes(currentChartType)) {
+                currentChartType = chartTabsToShow[0];
+            }
+            document.querySelectorAll('.chart-tab').forEach(btn => {
+                btn.classList.remove('bg-blue-600', 'text-white');
+                btn.classList.add('bg-slate-100', 'text-slate-600');
+            });
+            const activeChartBtn = document.getElementById(`chart-tab-${currentChartType}`);
+            if (activeChartBtn) {
+                activeChartBtn.classList.remove('bg-slate-100', 'text-slate-600');
+                activeChartBtn.classList.add('bg-blue-600', 'text-white');
             }
 
             const tbody = document.getElementById('visits-table-body');
@@ -5323,9 +5519,9 @@ service cloud.firestore {
                 spo2Pre: document.getElementById('v-spo2-pre').value.trim(),
                 spo230m: document.getElementById('v-spo2-30m').value.trim(),
                 spo2Post: document.getElementById('v-spo2-post').value.trim(),
-                device: document.getElementById('v-device').value.trim(),
-                visionIssue: document.getElementById('v-vision').checked,
-                medsRisk: document.getElementById('v-meds-risk').checked,
+                device: document.getElementById('v-device') ? document.getElementById('v-device').value.trim() : (existingVisitForPreserve?.device || ''),
+                visionIssue: document.getElementById('v-vision') ? document.getElementById('v-vision').checked : Boolean(existingVisitForPreserve?.visionIssue),
+                medsRisk: document.getElementById('v-meds-risk') ? document.getElementById('v-meds-risk').checked : Boolean(existingVisitForPreserve?.medsRisk),
                 staticBal: {
                     feetEO: document.getElementById('sb-ft-eo').value.trim(),
                     feetEC: document.getElementById('sb-ft-ec').value.trim(),
@@ -5412,12 +5608,12 @@ service cloud.firestore {
             if (progressionChart) progressionChart.destroy();
 
             const chartConfigs = {
-                '30sts': { key: 'sts30', label: '30STS (ครั้ง)', subtitle: '30-Second Chair Stand Test (ยิ่งมากยิ่งแข็งแรง)', color: '#2563eb', bg: 'rgba(37, 99, 235, 0.10)', unit: 'ครั้ง' },
-                'tug': { key: 'tug', label: 'TUG (วินาที)', subtitle: 'Timed Up and Go Test (ยิ่งน้อยยิ่งคล่องตัว; >12s เฝ้าระวังหกล้ม)', color: '#0284c7', bg: 'rgba(2, 132, 199, 0.12)', unit: 'วินาที' },
-                'bbs': { key: 'bbs', label: 'BBS (คะแนน)', subtitle: 'Berg Balance Scale 0–56 (≥45 ความเสี่ยงหกล้มต่ำ)', color: '#4f46e5', bg: 'rgba(79, 70, 229, 0.12)', unit: 'คะแนน' },
-                'frt': { key: 'frt', label: 'FRT (ซม.)', subtitle: 'Functional Reach Test (ยิ่งมากยิ่งทรงตัวขณะเอื้อมได้ดี)', color: '#0891b2', bg: 'rgba(8, 145, 178, 0.12)', unit: 'ซม.' },
-                'gait': { key: 'gaitSpeed', label: 'Gait Speed (m/s)', subtitle: 'ความเร็วการเดิน 4 เมตร (m/s; ≥0.8–1.0 m/s ปลอดภัยในชุมชน)', color: '#059669', bg: 'rgba(5, 150, 105, 0.12)', unit: 'm/s' },
-                'pain': { key: 'pain', label: 'Pain Score (0–10)', subtitle: 'ระดับความปวด (ยิ่งน้อยยิ่งดี)', color: '#d97706', bg: 'rgba(217, 119, 6, 0.12)', unit: '/10' }
+                '30sts': { key: 'sts30', label: '30STS (ครั้ง)', subtitle: '30-Second Chair Stand Test (ยิ่งมากยิ่งแข็งแรง)', color: '#2563eb', bg: 'rgba(37, 99, 235, 0.10)', unit: 'ครั้ง', ref: null },
+                'tug': { key: 'tug', label: 'TUG (วินาที)', subtitle: 'Timed Up and Go Test (เส้นประแดง = Cutoff 12s เฝ้าระวังหกล้ม)', color: '#0284c7', bg: 'rgba(2, 132, 199, 0.12)', unit: 'วินาที', ref: { value: 12, label: 'Cutoff 12s (เสี่ยงล้ม)', color: '#e11d48' } },
+                'bbs': { key: 'bbs', label: 'BBS (คะแนน)', subtitle: 'Berg Balance Scale 0–56 (เส้นประเขียว = Cutoff 45 ความเสี่ยงต่ำ)', color: '#4f46e5', bg: 'rgba(79, 70, 229, 0.12)', unit: 'คะแนน', ref: { value: 45, label: 'Cutoff 45 (เสี่ยงต่ำ)', color: '#059669' } },
+                'frt': { key: 'frt', label: 'FRT (ซม.)', subtitle: 'Functional Reach Test (เส้นประ = 15 ซม. เฝ้าระวังหกล้ม)', color: '#0891b2', bg: 'rgba(8, 145, 178, 0.12)', unit: 'ซม.', ref: { value: 15, label: 'Cutoff 15 ซม.', color: '#d97706' } },
+                'gait': { key: 'gaitSpeed', label: 'Gait Speed (m/s)', subtitle: 'ความเร็วการเดิน 4 เมตร (เส้นประเขียว = 0.8 m/s ปลอดภัยในชุมชน)', color: '#059669', bg: 'rgba(5, 150, 105, 0.12)', unit: 'm/s', ref: { value: 0.8, label: 'Cutoff 0.8 m/s', color: '#059669' } },
+                'pain': { key: 'pain', label: 'Pain Score (0–10)', subtitle: 'ระดับความปวด (เส้นประส้ม = 4/10 ปวดปานกลาง)', color: '#d97706', bg: 'rgba(217, 119, 6, 0.12)', unit: '/10', ref: { value: 4, label: 'ปวดปานกลาง (4/10)', color: '#d97706' } }
             };
 
             const cfg = chartConfigs[currentChartType] || chartConfigs['30sts'];
@@ -5426,6 +5622,48 @@ service cloud.firestore {
             const filtered = visits.filter(v => v[cfg.key] !== null && v[cfg.key] !== undefined && v[cfg.key] !== '');
             const labels = filtered.map(v => formatDateTH(v.date));
             const data = filtered.map(v => Number(v[cfg.key]));
+
+            const maxVal = data.length ? Math.max(...data) : 0;
+            const suggestedMax = currentChartType === 'pain'
+                ? 10
+                : currentChartType === 'bbs'
+                    ? 56
+                    : cfg.ref
+                        ? Math.max(maxVal, cfg.ref.value) * 1.18
+                        : undefined;
+
+            const referenceLinePlugin = {
+                id: 'referenceLine',
+                afterDatasetsDraw(chart) {
+                    if (!cfg.ref) return;
+                    const yScale = chart.scales.y;
+                    const xScale = chart.scales.x;
+                    if (!yScale || !xScale) return;
+                    const y = yScale.getPixelForValue(cfg.ref.value);
+                    if (y < chart.chartArea.top || y > chart.chartArea.bottom) return;
+                    const c = chart.ctx;
+                    c.save();
+                    c.beginPath();
+                    c.setLineDash([6, 5]);
+                    c.strokeStyle = cfg.ref.color;
+                    c.lineWidth = 1.75;
+                    c.moveTo(chart.chartArea.left, y);
+                    c.lineTo(chart.chartArea.right, y);
+                    c.stroke();
+                    c.setLineDash([]);
+                    c.font = '600 10px Prompt, sans-serif';
+                    const tw = c.measureText(cfg.ref.label).width;
+                    const bx = chart.chartArea.right - tw - 12;
+                    const by = Math.max(chart.chartArea.top + 2, y - 18);
+                    c.fillStyle = 'rgba(255,255,255,0.92)';
+                    c.fillRect(bx, by, tw + 10, 15);
+                    c.fillStyle = cfg.ref.color;
+                    c.textAlign = 'left';
+                    c.textBaseline = 'middle';
+                    c.fillText(cfg.ref.label, bx + 5, by + 7.5);
+                    c.restore();
+                }
+            };
 
             progressionChart = new Chart(ctx, {
                 type: 'line',
@@ -5440,12 +5678,13 @@ service cloud.firestore {
                         pointBackgroundColor: '#ffffff',
                         pointBorderColor: cfg.color,
                         pointBorderWidth: 2.5,
-                        pointRadius: 5,
-                        pointHoverRadius: 7,
+                        pointRadius: data.length === 1 ? 7 : 5,
+                        pointHoverRadius: 8,
                         fill: true,
                         tension: 0
                     }]
                 },
+                plugins: [referenceLinePlugin],
                 options: {
                     responsive: true,
                     maintainAspectRatio: false,
@@ -5464,7 +5703,7 @@ service cloud.firestore {
                         x: { grid: { display: false }, ticks: { font: { family: 'Prompt', size: 11 } } },
                         y: {
                             beginAtZero: true,
-                            suggestedMax: currentChartType === 'pain' ? 10 : (currentChartType === 'bbs' ? 56 : undefined),
+                            suggestedMax,
                             grid: { color: '#f1f5f9' },
                             ticks: { font: { family: 'Prompt', size: 11 } }
                         }

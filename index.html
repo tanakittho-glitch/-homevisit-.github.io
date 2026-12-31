@@ -224,7 +224,7 @@
             <div id="cloud-status-banner" class="hidden no-print rounded-2xl border px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs"></div>
 
             <!-- Stats Grid -->
-            <div id="dashboard-stats" class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4"></div>
+            <div id="dashboard-stats" class="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4"></div>
 
             <!-- Morning 08:00 Reminder Banner (auto-hidden when no cases today) -->
             <div id="morning-reminder-card" class="hidden no-print bg-gradient-to-r from-blue-600 to-blue-700 text-white rounded-2xl p-4 shadow-sm space-y-2.5"></div>
@@ -362,6 +362,10 @@
                             <input type="text" id="p-approach" list="p-approach-list" class="sp-in" placeholder="ระบุ...">
                             <datalist id="p-approach-list"></datalist>
                         </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1.5">Diagnosis / การวินิจฉัยโรค</label>
+                        <input type="text" id="p-diagnosis" placeholder="เช่น OA Knee, Stroke Lt. hemiparesis, Post-op TKA" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-blue-500 outline-none text-sm">
                     </div>
                     <div>
                         <label class="block text-xs font-semibold text-slate-700 mb-1.5">โรคประจำตัว (Underlying Disease)</label>
@@ -3739,11 +3743,6 @@ service cloud.firestore {
         function renderDashboard() {
             const totalPatients = patients.length;
             const totalVisits = patients.reduce((sum, p) => sum + (p.visits ? p.visits.length : 0), 0);
-            const highRiskCount = patients.filter(p => {
-                if (!p.visits || p.visits.length === 0) return false;
-                const sorted = [...p.visits].sort((a, b) => new Date(b.date) - new Date(a.date));
-                return sorted[0].tug !== null && sorted[0].tug !== undefined && sorted[0].tug !== '' && parseFloat(sorted[0].tug) > 12;
-            }).length;
 
             const currentYear = String(new Date().getFullYear());
             const yearIncome = patients.reduce((sum, p) => {
@@ -3753,21 +3752,17 @@ service cloud.firestore {
             }, 0);
 
             document.getElementById('dashboard-stats').innerHTML = `
-                <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
-                    <p class="text-xs text-slate-500 font-medium">คนไข้ทั้งหมด</p>
-                    <p class="text-2xl font-bold text-slate-800 mt-1">${totalPatients} <span class="text-sm font-normal text-slate-500">ราย</span></p>
+                <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-sm">
+                    <p class="text-xs sm:text-sm text-slate-500 font-medium">คนไข้ทั้งหมด</p>
+                    <p class="text-2xl sm:text-3xl font-bold text-slate-800 mt-1">${totalPatients} <span class="text-sm font-normal text-slate-500">ราย</span></p>
                 </div>
-                <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
-                    <p class="text-xs text-slate-500 font-medium">บันทึกการเยี่ยมบ้าน</p>
-                    <p class="text-2xl font-bold text-blue-600 mt-1">${totalVisits} <span class="text-sm font-normal text-slate-500">ครั้ง</span></p>
+                <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-sm">
+                    <p class="text-xs sm:text-sm text-slate-500 font-medium">บันทึกการเยี่ยมบ้าน</p>
+                    <p class="text-2xl sm:text-3xl font-bold text-blue-600 mt-1">${totalVisits} <span class="text-sm font-normal text-slate-500">ครั้ง</span></p>
                 </div>
-                <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
-                    <p class="text-xs text-slate-500 font-medium">เฝ้าระวังหกล้ม (TUG &gt; 12s)</p>
-                    <p class="text-2xl font-bold text-amber-600 mt-1">${highRiskCount} <span class="text-sm font-normal text-slate-500">ราย</span></p>
-                </div>
-                <div onclick="navigate('income')" class="bg-white p-4 rounded-2xl border border-slate-200 hover:border-blue-300 transition-colors cursor-pointer">
-                    <p class="text-xs text-slate-500 font-medium flex items-center justify-between">รายรับปี ${currentYear} <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-slate-400"></i></p>
-                    <p class="text-2xl font-bold text-emerald-600 mt-1">${formatMoney(yearIncome)} <span class="text-xs font-normal text-slate-500">บาท</span></p>
+                <div onclick="navigate('income')" class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 hover:border-blue-300 shadow-sm transition-colors cursor-pointer">
+                    <p class="text-xs sm:text-sm text-slate-500 font-medium flex items-center justify-between">รายรับปี ${currentYear} <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400"></i></p>
+                    <p class="text-2xl sm:text-3xl font-bold text-emerald-600 mt-1">${formatMoney(yearIncome)} <span class="text-xs sm:text-sm font-normal text-slate-500">บาท</span></p>
                 </div>
             `;
 
@@ -3974,37 +3969,54 @@ service cloud.firestore {
             items.sort((a, b) => a.diffDays - b.diffDays);
 
             if (items.length === 0) {
-                card.classList.add('hidden');
+                card.className = 'hidden';
                 card.innerHTML = '';
                 return;
             }
 
-            card.classList.remove('hidden');
+            const hasUrgent = items.some(it => it.diffDays <= 0);
+            card.className = hasUrgent
+                ? 'no-print rounded-2xl border-2 border-rose-200 bg-rose-50/40 p-5 sm:p-6 shadow-sm space-y-4'
+                : 'no-print rounded-2xl border-2 border-orange-200 bg-orange-50/40 p-5 sm:p-6 shadow-sm space-y-4';
+            const iconBg = hasUrgent ? 'bg-rose-500' : 'bg-orange-500';
+            const iconName = hasUrgent ? 'alert-circle' : 'bell-ring';
+            const titleCls = hasUrgent ? 'text-rose-900' : 'text-orange-900';
+            const subCls = hasUrgent ? 'text-rose-700/80' : 'text-orange-700/80';
+
             card.innerHTML = `
-                <div class="flex items-center justify-between gap-2">
-                    <p class="text-xs font-semibold text-slate-700 flex items-center gap-1.5">
-                        <i data-lucide="calendar-clock" class="w-4 h-4 text-blue-600"></i>
-                        นัดเยี่ยมใกล้ถึง (${items.length} ราย)
-                    </p>
-                    <span class="text-[11px] text-slate-400">วันนี้ / 7 วันข้างหน้า</span>
+                <div class="flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-3.5 min-w-0">
+                        <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl ${iconBg} text-white flex items-center justify-center shrink-0 shadow-sm">
+                            <i data-lucide="${iconName}" class="w-6 h-6 sm:w-7 sm:h-7"></i>
+                        </div>
+                        <div class="min-w-0">
+                            <p class="text-base sm:text-lg font-bold ${titleCls} leading-tight">นัดเยี่ยมใกล้ถึง (${items.length} ราย)</p>
+                            <p class="text-xs sm:text-sm ${subCls} mt-0.5">${hasUrgent ? 'มีเคสเลยนัดหรือถึงกำหนดวันนี้' : 'กำหนดนัดภายใน 7 วันข้างหน้า'}</p>
+                        </div>
+                    </div>
                 </div>
-                <div class="flex flex-wrap gap-2">
+                <div class="flex flex-wrap gap-2.5">
                     ${items.map(it => {
-                        const badgeText = it.diffDays < 0
+                        const isOverdue = it.diffDays < 0;
+                        const isToday = it.diffDays === 0;
+                        const badgeText = isOverdue
                             ? `เลยนัด ${Math.abs(it.diffDays)} วัน`
-                            : it.diffDays === 0
+                            : isToday
                                 ? 'วันนี้'
                                 : `อีก ${it.diffDays} วัน`;
-                        const badgeCls = it.diffDays < 0
-                            ? 'bg-rose-50 text-rose-700 border-rose-200'
-                            : it.diffDays === 0
-                                ? 'bg-blue-50 text-blue-700 border-blue-200'
-                                : 'bg-slate-50 text-slate-600 border-slate-200';
+                        const chipCls = isOverdue
+                            ? 'bg-white border-rose-300 hover:border-rose-400'
+                            : isToday
+                                ? 'bg-white border-rose-200 hover:border-rose-400'
+                                : 'bg-white border-orange-200 hover:border-orange-400';
+                        const statusCls = (isOverdue || isToday)
+                            ? 'bg-rose-100 text-rose-800'
+                            : 'bg-orange-100 text-orange-800';
                         return `
-                            <button type="button" onclick="openPatientDetail('${escapeHtml(it.patient.id)}')" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border ${badgeCls} hover:border-blue-300 text-xs transition-colors">
-                                <span class="font-medium text-slate-800">${escapeHtml(it.patient.name)}</span>
-                                <span class="text-[10px] font-semibold">${badgeText}</span>
-                                <span class="text-[10px] text-slate-400">(${formatDateTH(it.nextDate)})</span>
+                            <button type="button" onclick="openPatientDetail('${escapeHtml(it.patient.id)}')" class="inline-flex flex-wrap items-center gap-2 px-4 py-2.5 rounded-xl border ${chipCls} text-sm font-semibold shadow-sm transition-all">
+                                <span class="text-slate-800">${escapeHtml(it.patient.name)}</span>
+                                <span class="px-2 py-0.5 rounded-full text-xs font-bold ${statusCls}">${badgeText}</span>
+                                <span class="text-xs font-normal text-slate-500">(${formatDateTH(it.nextDate)})</span>
                             </button>
                         `;
                     }).join('')}
@@ -4095,7 +4107,7 @@ service cloud.firestore {
 
             const filtered = patients.filter(p => {
                 if (caseTypeFilter !== 'all' && normalizeCaseType(p.caseType) !== caseTypeFilter) return false;
-                const hay = [p.name, p.underlying, p.phone, p.address, p.presentHx, p.precautions].join(' ').toLowerCase();
+                const hay = [p.name, p.diagnosis, p.underlying, p.phone, p.address, p.presentHx, p.precautions].join(' ').toLowerCase();
                 if (q && !hay.includes(q)) return false;
                 return true;
             });
@@ -4117,41 +4129,43 @@ service cloud.firestore {
                     ? (p.firstDate || '')
                     : ((visits.find(v => v.nextVisitDate) || {}).nextVisitDate || '');
                 const footerParts = [];
-                if (latest && latest.date) footerParts.push(`<span>เยี่ยมล่าสุด <b class="text-slate-700 font-medium">${formatDateTH(latest.date)}</b></span>`);
-                if (latestNextVisit) footerParts.push(`<span class="text-blue-700">นัดถัดไป <b class="font-medium">${formatDateTH(latestNextVisit)}</b></span>`);
+                if (latest && latest.date) footerParts.push(`<span>เยี่ยมล่าสุด <b class="text-slate-700 font-semibold">${formatDateTH(latest.date)}</b></span>`);
+                if (latestNextVisit) footerParts.push(`<span class="text-blue-700">นัดถัดไป <b class="font-semibold">${formatDateTH(latestNextVisit)}</b></span>`);
                 const initial = escapeHtml((p.name || 'ผ').replace(/^(นาย|นางสาว|นาง|ด\.ช\.|ด\.ญ\.)/, '').trim().charAt(0) || 'ผ');
                 const mapsUrl = getGoogleMapsUrl(p);
                 const precautions = String(p.precautions || '').trim();
+                const diagnosis = String(p.diagnosis || '').trim();
                 return `
-                    <div onclick="openPatientDetail('${escapeHtml(p.id)}')" class="bg-white rounded-2xl border border-slate-200 hover:border-blue-300 hover:shadow-sm p-5 transition-all cursor-pointer flex flex-col justify-between gap-3">
+                    <div onclick="openPatientDetail('${escapeHtml(p.id)}')" class="bg-white rounded-2xl border border-slate-200 hover:border-blue-300 hover:shadow-sm p-5 sm:p-6 transition-all cursor-pointer flex flex-col justify-between gap-3.5">
                         ${precautions ? `
-                            <div class="flex items-start gap-1.5 px-3 py-1.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-[11px] font-medium">
-                                <i data-lucide="alert-triangle" class="w-3.5 h-3.5 text-rose-600 shrink-0 mt-0.5"></i>
+                            <div class="flex items-start gap-2 px-3.5 py-2 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-medium">
+                                <i data-lucide="alert-triangle" class="w-4 h-4 text-rose-600 shrink-0 mt-0.5"></i>
                                 <span class="line-clamp-2">${escapeHtml(precautions)}</span>
                             </div>` : ''}
                         <div class="flex items-start justify-between gap-3">
-                            <div class="flex items-start gap-3 min-w-0">
-                                <div class="w-10 h-10 rounded-xl bg-blue-50 text-blue-700 border border-blue-100 font-semibold text-sm flex items-center justify-center shrink-0">
+                            <div class="flex items-start gap-3.5 min-w-0">
+                                <div class="w-11 h-11 rounded-xl bg-blue-50 text-blue-700 border border-blue-100 font-bold text-base flex items-center justify-center shrink-0">
                                     ${initial}
                                 </div>
                                 <div class="min-w-0">
                                     <div class="flex items-center gap-2 flex-wrap">
-                                        <h3 class="text-sm font-semibold text-slate-800 truncate">${escapeHtml(p.name)}</h3>
+                                        <h3 class="text-base sm:text-lg font-bold text-slate-800 truncate">${escapeHtml(p.name)}</h3>
                                         ${caseTypeBadgeHtml(p.caseType)}
-                                        ${visits.length === 0 ? `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium bg-amber-50 text-amber-700 border border-amber-200/80">รอเยี่ยมครั้งแรก</span>` : ''}
+                                        ${visits.length === 0 ? `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-amber-50 text-amber-700 border border-amber-200/80">รอเยี่ยมครั้งแรก</span>` : ''}
                                     </div>
-                                    <p class="text-xs text-slate-500 mt-0.5">${escapeHtml(p.gender || 'ไม่ระบุเพศ')} • ${p.age !== null && p.age !== undefined && p.age !== '' ? escapeHtml(p.age) + ' ปี' : 'ไม่ระบุอายุ'} • ${visits.length === 0 ? 'ยังไม่มี Visit' : `เยี่ยม ${visits.length} ครั้ง`}</p>
-                                    <p class="text-xs text-slate-600 mt-1 truncate">${escapeHtml(p.underlying || 'ไม่ระบุโรคประจำตัว')}</p>
+                                    <p class="text-sm text-slate-500 mt-0.5">${escapeHtml(p.gender || 'ไม่ระบุเพศ')} • ${p.age !== null && p.age !== undefined && p.age !== '' ? escapeHtml(p.age) + ' ปี' : 'ไม่ระบุอายุ'} • ${visits.length === 0 ? 'ยังไม่มี Visit' : `เยี่ยม ${visits.length} ครั้ง`}</p>
+                                    ${diagnosis ? `<p class="text-sm font-medium text-blue-700 mt-1 line-clamp-1">Dx: ${escapeHtml(diagnosis)}</p>` : ''}
+                                    <p class="text-sm text-slate-600 mt-0.5 truncate">${escapeHtml(p.underlying || 'ไม่ระบุโรคประจำตัว')}</p>
                                 </div>
                             </div>
                             <div class="flex items-center gap-1.5 shrink-0">
-                                ${mapsUrl ? `<a href="${escapeHtml(mapsUrl)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 text-[11px] font-medium transition-colors" title="เปิดนำทาง"><i data-lucide="navigation" class="w-3 h-3"></i> นำทาง</a>` : ''}
+                                ${mapsUrl ? `<a href="${escapeHtml(mapsUrl)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 text-xs font-semibold transition-colors" title="เปิดนำทาง"><i data-lucide="navigation" class="w-3.5 h-3.5"></i> นำทาง</a>` : ''}
                                 <i data-lucide="chevron-right" class="w-4 h-4 text-slate-300"></i>
                             </div>
                         </div>
 
                         ${footerParts.length ? `
-                        <div class="pt-2.5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-[11px] text-slate-500">
+                        <div class="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-xs sm:text-sm text-slate-500">
                             ${footerParts.join('<span class="text-slate-300 hidden sm:inline">•</span>')}
                         </div>` : ''}
                     </div>
@@ -4645,6 +4659,7 @@ service cloud.firestore {
                 weightBearing: (document.getElementById('p-weight-bearing')?.value || '').trim(),
                 surgerySide: (document.getElementById('p-surgery-side')?.value || '').trim(),
                 approach: (document.getElementById('p-approach')?.value || '').trim(),
+                diagnosis: (document.getElementById('p-diagnosis')?.value || '').trim(),
                 underlying: document.getElementById('p-underlying').value.trim(),
                 presentHx: document.getElementById('p-present-hx').value.trim(),
                 pastHx: document.getElementById('p-past-hx').value.trim()
@@ -4703,6 +4718,8 @@ service cloud.firestore {
             if (document.getElementById('p-surgery-side')) document.getElementById('p-surgery-side').value = p.surgerySide || '';
             if (document.getElementById('p-approach')) document.getElementById('p-approach').value = p.approach || '';
             togglePostOpPatientFields();
+            const dxEl = document.getElementById('p-diagnosis');
+            if (dxEl) dxEl.value = p.diagnosis || '';
             document.getElementById('p-underlying').value = p.underlying || '';
             document.getElementById('p-present-hx').value = p.presentHx || '';
             document.getElementById('p-past-hx').value = p.pastHx || '';

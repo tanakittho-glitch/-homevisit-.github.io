@@ -415,9 +415,6 @@
                     </div>
                 </div>
                 <div class="no-print flex flex-wrap gap-2 shrink-0">
-                    <button type="button" onclick="openTreatmentView()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium transition-colors">
-                        <i data-lucide="dumbbell" class="w-4 h-4"></i> Treatment
-                    </button>
                     <button type="button" onclick="editCurrentPatient()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 text-sm font-medium transition-colors">
                         <i data-lucide="edit-3" class="w-4 h-4 text-slate-500"></i> แก้ไขประวัติ
                     </button>
@@ -713,10 +710,10 @@
                             </div>
 
                             <!-- 3D Canvas Container -->
-                            <div id="bm-3d-wrap" class="relative w-full h-[360px] sm:h-[420px] rounded-xl border border-slate-200 bg-gradient-to-b from-slate-50 via-white to-slate-100 overflow-hidden touch-none select-none">
-                                <div id="bm-3d-hint" class="absolute bottom-2 left-2.5 right-2.5 flex items-center justify-between text-[10px] text-slate-500 pointer-events-none z-10">
-                                    <span id="bm-mode-hint" class="px-2 py-0.5 rounded-md bg-white/85 border border-slate-200/80 backdrop-blur-sm">โหมดปักจุดปวด: คลิก/ลากบนตัวหุ่น 3D</span>
-                                    <span class="px-2 py-0.5 rounded-md bg-white/85 border border-slate-200/80 backdrop-blur-sm hidden sm:inline">ขวา (R) ← หน้า → ซ้าย (L)</span>
+                            <div id="bm-3d-wrap" class="relative w-full h-[380px] sm:h-[440px] rounded-xl border border-slate-200 bg-gradient-to-b from-sky-50/80 via-slate-50 to-blue-100/60 overflow-hidden touch-none select-none">
+                                <div id="bm-3d-hint" class="absolute bottom-2 left-2.5 right-2.5 flex items-center justify-between text-[10px] text-slate-600 pointer-events-none z-10">
+                                    <span id="bm-mode-hint" class="px-2 py-0.5 rounded-md bg-white/90 border border-slate-200/80 backdrop-blur-sm">ลากบนตัวหุ่นเพื่อปักจุด • ลากพื้นที่ว่างเพื่อหมุน</span>
+                                    <span class="px-2 py-0.5 rounded-md bg-white/90 border border-slate-200/80 backdrop-blur-sm hidden sm:inline">ขวา (R) ← หน้า → ซ้าย (L)</span>
                                 </div>
                                 <div id="bm-3d-fallback" class="hidden absolute inset-0 flex flex-col items-center justify-center p-4 text-center text-slate-500 bg-slate-50">
                                     <i data-lucide="box" class="w-8 h-8 text-slate-300 mb-2"></i>
@@ -759,46 +756,49 @@
                         <div id="emr-alert-banner" class="hidden px-4 py-2.5 text-xs font-medium border-b flex items-start gap-2"></div>
 
                         <!-- Core Metrics & Date (Integrated in EMR Assessment) -->
-                        <div class="px-4 sm:px-5 py-4 bg-slate-50/40 border-b border-slate-100 space-y-2">
-                            <p class="text-[11px] font-semibold text-slate-500 uppercase tracking-wide">วันที่ตรวจ &amp; ค่าประเมินหลัก (Functional Metrics)</p>
-                            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3.5">
-                        <div class="col-span-2 sm:col-span-1">
-                            <label class="block text-xs font-medium text-slate-600 mb-1">วันที่ตรวจ <span class="text-rose-500">*</span></label>
-                            <input type="date" id="v-date" required onchange="updateEmrCalculations()" class="w-full px-3 py-2 rounded-xl border border-slate-200 focus:border-blue-500 outline-none text-sm">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-medium text-slate-600 mb-1">30STS (ครั้ง)</label>
-                            <input type="number" id="v-30sts" step="1" min="0" oninput="updateLiveInterpretations()" placeholder="เช่น 10" class="w-full px-3 py-2 rounded-xl border border-slate-200 focus:border-blue-500 outline-none text-sm">
-                            <p id="interp-30sts" class="text-[10px] mt-1 text-slate-400"></p>
-                        </div>
-                        <div>
-                            <label class="block text-xs font-medium text-slate-600 mb-1">TUG (วินาที)</label>
-                            <input type="number" id="v-tug" step="0.1" min="0" oninput="updateLiveInterpretations()" placeholder="เช่น 13.5" class="w-full px-3 py-2 rounded-xl border border-slate-200 focus:border-blue-500 outline-none text-sm">
-                            <input type="text" id="v-tug-device" list="assistive-devices-list" placeholder="Assistive device (TUG)" class="w-full mt-1.5 px-2.5 py-1.5 rounded-lg border border-slate-200 focus:border-blue-500 outline-none text-[11px] bg-slate-50">
-                            <p id="interp-tug" class="text-[10px] mt-1 text-slate-400"></p>
-                        </div>
-                        <div>
-                            <label class="block text-xs font-medium text-slate-600 mb-1">BBS (0-56)</label>
-                            <input type="number" id="v-bbs" min="0" max="56" step="1" oninput="updateLiveInterpretations()" placeholder="0-56" class="w-full px-3 py-2 rounded-xl border border-slate-200 focus:border-blue-500 outline-none text-sm">
-                            <p id="interp-bbs" class="text-[10px] mt-1 text-slate-400"></p>
-                        </div>
-                        <div>
-                            <label class="block text-xs font-medium text-slate-600 mb-1">FRT (ซม.)</label>
-                            <input type="number" id="v-frt" min="0" step="0.5" oninput="updateLiveInterpretations()" placeholder="เช่น 20" class="w-full px-3 py-2 rounded-xl border border-slate-200 focus:border-blue-500 outline-none text-sm">
-                            <p id="interp-frt" class="text-[10px] mt-1 text-slate-400"></p>
-                        </div>
-                        <div>
-                            <label class="block text-xs font-medium text-slate-600 mb-1">Pain (0-10)</label>
-                            <input type="number" id="v-pain" min="0" max="10" step="1" placeholder="0-10" class="w-full px-3 py-2 rounded-xl border border-slate-200 focus:border-blue-500 outline-none text-sm">
-                        </div>
-                    </div>
+                        <div class="px-4 sm:px-5 py-4 bg-slate-50/40 border-b border-slate-100 space-y-2.5">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <p class="text-[11px] font-semibold text-slate-500 uppercase tracking-wide">วันที่ตรวจ &amp; ค่าประเมินหลัก (Functional Metrics)</p>
+                                <span id="emr-metrics-hint" class="text-[11px] text-blue-600 font-medium hidden"></span>
+                            </div>
+                            <div id="emr-metrics-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3.5">
+                                <div id="metric-wrap-date" class="col-span-2 sm:col-span-1">
+                                    <label class="block text-xs font-medium text-slate-600 mb-1">วันที่ตรวจ <span class="text-rose-500">*</span></label>
+                                    <input type="date" id="v-date" required onchange="updateEmrCalculations()" class="w-full px-3 py-2 rounded-xl border border-slate-200 focus:border-blue-500 outline-none text-sm bg-white">
+                                </div>
+                                <div id="metric-wrap-30sts">
+                                    <label class="block text-xs font-medium text-slate-600 mb-1">30STS (ครั้ง)</label>
+                                    <input type="number" id="v-30sts" step="1" min="0" oninput="updateLiveInterpretations()" placeholder="เช่น 10" class="w-full px-3 py-2 rounded-xl border border-slate-200 focus:border-blue-500 outline-none text-sm bg-white">
+                                    <p id="interp-30sts" class="text-[10px] mt-1 text-slate-400"></p>
+                                </div>
+                                <div id="metric-wrap-tug">
+                                    <label class="block text-xs font-medium text-slate-600 mb-1">TUG (วินาที)</label>
+                                    <input type="number" id="v-tug" step="0.1" min="0" oninput="updateLiveInterpretations()" placeholder="เช่น 13.5" class="w-full px-3 py-2 rounded-xl border border-slate-200 focus:border-blue-500 outline-none text-sm bg-white">
+                                    <input type="text" id="v-tug-device" list="assistive-devices-list" placeholder="Assistive device (TUG)" class="w-full mt-1.5 px-2.5 py-1.5 rounded-lg border border-slate-200 focus:border-blue-500 outline-none text-[11px] bg-white">
+                                    <p id="interp-tug" class="text-[10px] mt-1 text-slate-400"></p>
+                                </div>
+                                <div id="metric-wrap-bbs">
+                                    <label class="block text-xs font-medium text-slate-600 mb-1">BBS (0-56)</label>
+                                    <input type="number" id="v-bbs" min="0" max="56" step="1" oninput="updateLiveInterpretations()" placeholder="0-56" class="w-full px-3 py-2 rounded-xl border border-slate-200 focus:border-blue-500 outline-none text-sm bg-white">
+                                    <p id="interp-bbs" class="text-[10px] mt-1 text-slate-400"></p>
+                                </div>
+                                <div id="metric-wrap-frt">
+                                    <label class="block text-xs font-medium text-slate-600 mb-1">FRT (ซม.)</label>
+                                    <input type="number" id="v-frt" min="0" step="0.5" oninput="updateLiveInterpretations()" placeholder="เช่น 20" class="w-full px-3 py-2 rounded-xl border border-slate-200 focus:border-blue-500 outline-none text-sm bg-white">
+                                    <p id="interp-frt" class="text-[10px] mt-1 text-slate-400"></p>
+                                </div>
+                                <div id="metric-wrap-pain">
+                                    <label class="block text-xs font-medium text-slate-600 mb-1">Pain (0-10)</label>
+                                    <input type="number" id="v-pain" min="0" max="10" step="1" placeholder="0-10" class="w-full px-3 py-2 rounded-xl border border-slate-200 focus:border-blue-500 outline-none text-sm bg-white">
+                                </div>
+                            </div>
                         </div>
 
                         <!-- 3 Sub-Tabs Bar -->
-                        <div class="px-3 pt-2.5 bg-slate-50/40 border-b border-slate-200 flex gap-1.5 overflow-x-auto" role="tablist">
-                            <button type="button" data-emr-tab="subjective" onclick="switchEmrTab('subjective')" class="emr-tab-btn px-3 py-2 rounded-t-xl text-xs font-semibold whitespace-nowrap border-b-2 transition-colors">1. Subjective &amp; Precautions</button>
-                            <button type="button" data-emr-tab="exam" onclick="switchEmrTab('exam')" class="emr-tab-btn px-3 py-2 rounded-t-xl text-xs font-semibold whitespace-nowrap border-b-2 transition-colors">2. Physical Exam</button>
-                            <button type="button" data-emr-tab="outcome" onclick="switchEmrTab('outcome')" class="emr-tab-btn px-3 py-2 rounded-t-xl text-xs font-semibold whitespace-nowrap border-b-2 transition-colors">3. Outcome &amp; Plan</button>
+                        <div class="px-4 pt-3 pb-2.5 bg-slate-50/60 border-b border-slate-200 flex gap-2 overflow-x-auto" role="tablist">
+                            <button type="button" data-emr-tab="subjective" onclick="switchEmrTab('subjective')" class="emr-tab-btn px-4 py-2.5 sm:px-5 sm:py-3 rounded-xl text-sm sm:text-base font-bold whitespace-nowrap border transition-all">1. Subjective &amp; Precautions</button>
+                            <button type="button" data-emr-tab="exam" onclick="switchEmrTab('exam')" class="emr-tab-btn px-4 py-2.5 sm:px-5 sm:py-3 rounded-xl text-sm sm:text-base font-bold whitespace-nowrap border transition-all">2. Physical Exam</button>
+                            <button type="button" data-emr-tab="outcome" onclick="switchEmrTab('outcome')" class="emr-tab-btn px-4 py-2.5 sm:px-5 sm:py-3 rounded-xl text-sm sm:text-base font-bold whitespace-nowrap border transition-all">3. Outcome &amp; Plan</button>
                         </div>
 
                         <!-- Dynamic Tab Panes -->
@@ -953,6 +953,11 @@
                             </div>
                         </div>
                         <textarea id="v-note" rows="3" placeholder="สรุปการตอบสนองของคนไข้ การรักษาที่ให้ในวันนี้ และแผนติดตามครั้งถัดไป..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-blue-500 outline-none text-sm"></textarea>
+                        <div class="pt-1 flex justify-end">
+                            <button type="button" onclick="openTreatmentView()" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shadow-sm transition-colors">
+                                <i data-lucide="dumbbell" class="w-4 h-4"></i> บันทึกโปรแกรมฝึก / Treatment
+                            </button>
+                        </div>
                     </div>
 
                     <div class="bg-slate-50/70 border border-slate-200 rounded-2xl p-4 sm:p-5 grid grid-cols-1 sm:grid-cols-3 gap-4 items-end">
@@ -4422,10 +4427,10 @@ service cloud.firestore {
         };
 
         const BM_MODE_HINTS = {
-            pain: 'โหมดจุดปวด (Pain): คลิกหรือลากบนตัวหุ่น 3D เพื่อปักจุดสีแดง',
-            numb: 'โหมดจุดชา/เสียว (Numb): คลิกหรือลากบนตัวหุ่น 3D เพื่อปักจุดสีน้ำเงิน',
-            tender: 'โหมดกดเจ็บ (Tenderness ×): คลิกบนตัวหุ่น 3D เพื่อวางเครื่องหมาย × สีส้ม/แดง',
-            rotate: 'โหมดหมุนมุมกล้อง: ลากเพื่อหมุน / เลื่อนหรือถ่างนิ้วเพื่อซูม'
+            pain: 'จุดปวด (Pain): ลากบนตัวหุ่นเพื่อปักจุดแดง • ลากพื้นที่ว่างเพื่อหมุน/ซูม',
+            numb: 'จุดชา (Numb): ลากบนตัวหุ่นเพื่อปักจุดน้ำเงิน • ลากพื้นที่ว่างเพื่อหมุน/ซูม',
+            tender: 'กดเจ็บ (Tenderness ×): แตะบนตัวหุ่นเพื่อวาง × • ลากพื้นที่ว่างเพื่อหมุน/ซูม',
+            rotate: 'โหมดหมุนมุมกล้อง: ลากที่ใดก็ได้เพื่อหมุน / เลื่อนหรือถ่างนิ้วเพื่อซูม'
         };
 
         function initBodyMap() {
@@ -4451,22 +4456,26 @@ service cloud.firestore {
 
         function buildHumanMeshGroup() {
             const group = new THREE.Group();
+            // Natural warm skin tone so Pain (rose), Numb (blue), and Tenderness × (orange-red) stand out sharply
             const skinMat = new THREE.MeshStandardMaterial({
-                color: 0xe2e8f0,
+                color: 0xdfb191,
                 roughness: 0.62,
-                metalness: 0.05
+                metalness: 0.02
             });
             const jointMat = new THREE.MeshStandardMaterial({
-                color: 0xdbe4ee,
-                roughness: 0.58,
-                metalness: 0.06
+                color: 0xd6a584,
+                roughness: 0.64,
+                metalness: 0.02
             });
-            const accentMat = new THREE.MeshStandardMaterial({
-                color: 0x94a3b8,
-                roughness: 0.7,
-                metalness: 0.05
+            const contourMat = new THREE.MeshStandardMaterial({
+                color: 0xc28f6e,
+                roughness: 0.72,
+                metalness: 0.02
             });
             const meshes = [];
+
+            const makeLathe = (pts, segs = 28) =>
+                new THREE.LatheGeometry(pts.map(([r, y]) => new THREE.Vector2(r, y)), segs);
 
             const addPart = (geo, pos, rot, partKey, mat = skinMat, scale = null) => {
                 const m = new THREE.Mesh(geo, mat);
@@ -4474,61 +4483,120 @@ service cloud.firestore {
                 if (rot) m.rotation.set(rot[0], rot[1], rot[2]);
                 if (scale) m.scale.set(scale[0], scale[1], scale[2]);
                 m.userData.partKey = partKey;
-                m.castShadow = false;
-                m.receiveShadow = false;
+                m.castShadow = true;
+                m.receiveShadow = true;
                 group.add(m);
                 meshes.push(m);
                 return m;
             };
 
-            // Head & Neck (facing +Z; anatomical Right = -X, anatomical Left = +X)
-            addPart(new THREE.SphereGeometry(0.115, 22, 18), [0, 1.66, 0], null, 'head', skinMat, [0.92, 1.08, 0.96]);
-            // Subtle nose/brow cue so Front vs Back is instantly unmistakable
-            addPart(new THREE.BoxGeometry(0.024, 0.042, 0.03), [0, 1.655, 0.112], null, 'head', accentMat);
-            addPart(new THREE.BoxGeometry(0.11, 0.012, 0.018), [0, 1.69, 0.098], null, 'head', accentMat);
-            addPart(new THREE.CylinderGeometry(0.048, 0.056, 0.11, 16), [0, 1.50, 0], null, 'neck', skinMat);
-
-            // Torso (Chest/Upper back, Waist/Lower back, Pelvis/Hips)
-            addPart(new THREE.CylinderGeometry(0.195, 0.155, 0.30, 20), [0, 1.31, 0], null, 'upper_torso', skinMat, [1.05, 1, 0.62]);
-            addPart(new THREE.CylinderGeometry(0.152, 0.162, 0.24, 20), [0, 1.06, 0], null, 'lower_torso', skinMat, [1.0, 1, 0.62]);
-            addPart(new THREE.SphereGeometry(0.168, 20, 14), [0, 0.90, 0], null, 'pelvis', jointMat, [1.06, 0.62, 0.66]);
-
-            // Subtle midline sternum / spine orientation strip
-            addPart(new THREE.BoxGeometry(0.008, 0.42, 0.008), [0, 1.20, 0.105], null, 'upper_torso', accentMat);
-
-            // Limbs (sideSign: -1 = Right/ขวา, +1 = Left/ซ้าย)
-            [-1, 1].forEach(sideSign => {
-                const side = sideSign === -1 ? 'r' : 'l';
-                // Shoulders
-                addPart(new THREE.SphereGeometry(0.068, 16, 14), [sideSign * 0.235, 1.40, 0], null, `shoulder_${side}`, jointMat);
-                // Upper arm
-                addPart(new THREE.CylinderGeometry(0.048, 0.040, 0.28, 16), [sideSign * 0.275, 1.24, 0], [0, 0, sideSign * 0.16], `upperarm_${side}`, skinMat);
-                // Elbow
-                addPart(new THREE.SphereGeometry(0.042, 14, 12), [sideSign * 0.302, 1.09, 0], null, `elbow_${side}`, jointMat);
-                // Forearm
-                addPart(new THREE.CylinderGeometry(0.039, 0.031, 0.25, 16), [sideSign * 0.322, 0.955, 0.01], [0.06, 0, sideSign * 0.10], `forearm_${side}`, skinMat);
-                // Hand / Wrist
-                addPart(new THREE.SphereGeometry(0.036, 14, 12), [sideSign * 0.34, 0.81, 0.02], null, `hand_${side}`, jointMat, [0.75, 1.35, 0.55]);
-
-                // Thigh
-                addPart(new THREE.CylinderGeometry(0.088, 0.064, 0.39, 18), [sideSign * 0.108, 0.67, 0], [0, 0, sideSign * -0.04], `thigh_${side}`, skinMat);
-                // Knee
-                addPart(new THREE.SphereGeometry(0.062, 16, 14), [sideSign * 0.104, 0.46, 0.008], null, `knee_${side}`, jointMat, [0.98, 1.02, 1.05]);
-                // Lower leg / Calf
-                addPart(new THREE.CylinderGeometry(0.060, 0.040, 0.37, 18), [sideSign * 0.104, 0.26, -0.005], null, `calf_${side}`, skinMat, [0.95, 1, 1.08]);
-                // Ankle & Foot
-                addPart(new THREE.SphereGeometry(0.041, 14, 12), [sideSign * 0.104, 0.07, 0], null, `ankle_${side}`, jointMat);
-                addPart(new THREE.BoxGeometry(0.082, 0.048, 0.19), [sideSign * 0.104, 0.026, 0.055], null, `foot_${side}`, skinMat);
+            // Head (smooth sculpted cranium + subtle jaw/face cues for unmistakable Front vs Back)
+            const headGeo = makeLathe([
+                [0.01, -0.115], [0.052, -0.104], [0.082, -0.07],
+                [0.098, -0.015], [0.108, 0.04], [0.102, 0.095],
+                [0.076, 0.132], [0.035, 0.148], [0.004, 0.152]
+            ], 28);
+            addPart(headGeo, [0, 1.635, 0], null, 'head', skinMat, [0.95, 1.0, 1.02]);
+            // Subtle nose bridge, brow & ears (facing +Z; anatomical Right = -X, Left = +X)
+            addPart(new THREE.SphereGeometry(0.016, 12, 10), [0, 1.648, 0.104], null, 'head', jointMat, [0.78, 1.45, 0.95]);
+            addPart(new THREE.CylinderGeometry(0.006, 0.006, 0.085, 10), [0, 1.682, 0.093], [0, 0, Math.PI / 2], 'head', contourMat, [1, 1, 0.65]);
+            [-1, 1].forEach(s => {
+                addPart(new THREE.SphereGeometry(0.022, 12, 10), [s * 0.098, 1.652, -0.008], null, 'head', jointMat, [0.42, 1.15, 0.72]);
             });
 
-            // Subtle floor disc so depth & orientation feel grounded
+            // Neck (smooth trapezius-to-jaw transition)
+            const neckGeo = makeLathe([
+                [0.082, -0.06], [0.056, -0.025], [0.049, 0.02], [0.052, 0.068], [0.048, 0.09]
+            ], 24);
+            addPart(neckGeo, [0, 1.495, -0.004], null, 'neck', skinMat, [1.02, 1.0, 0.96]);
+
+            // Continuous Sculpted Torso (Pelvis -> Hips -> Waist -> Ribcage/Chest -> Upper Back/Shoulders)
+            const torsoLowerGeo = makeLathe([
+                [0.02, -0.17], [0.095, -0.15], [0.148, -0.10],
+                [0.168, -0.03], [0.162, 0.045], [0.146, 0.115], [0.138, 0.16]
+            ], 32);
+            addPart(torsoLowerGeo, [0, 0.985, 0], null, 'lower_torso', skinMat, [1.06, 1.0, 0.68]);
+
+            const pelvisBaseGeo = new THREE.SphereGeometry(0.168, 24, 18);
+            addPart(pelvisBaseGeo, [0, 0.89, -0.008], null, 'pelvis', jointMat, [1.04, 0.64, 0.70]);
+
+            const torsoUpperGeo = makeLathe([
+                [0.138, -0.16], [0.145, -0.11], [0.166, -0.02],
+                [0.188, 0.07], [0.194, 0.13], [0.168, 0.18], [0.092, 0.21], [0.065, 0.22]
+            ], 32);
+            addPart(torsoUpperGeo, [0, 1.275, 0], null, 'upper_torso', skinMat, [1.06, 1.0, 0.66]);
+
+            // Subtle anatomical landmarks: clavicles, sternum groove (front), spine groove (back)
+            [-1, 1].forEach(s => {
+                addPart(new THREE.CylinderGeometry(0.009, 0.009, 0.12, 10), [s * 0.088, 1.425, 0.078], [0, s * -0.18, s * 1.43], 'upper_torso', contourMat, [1, 1, 0.6]);
+            });
+            addPart(new THREE.CylinderGeometry(0.005, 0.005, 0.28, 8), [0, 1.25, 0.12], null, 'upper_torso', contourMat, [1, 1, 0.5]);
+            addPart(new THREE.CylinderGeometry(0.006, 0.006, 0.44, 8), [0, 1.18, -0.106], null, 'lower_torso', contourMat, [1, 1, 0.5]);
+
+            // Smooth contoured limbs (sideSign: -1 = Right/ขวา, +1 = Left/ซ้าย)
+            const upperArmGeo = makeLathe([
+                [0.038, -0.145], [0.041, -0.08], [0.048, 0.0], [0.052, 0.08], [0.046, 0.145]
+            ], 22);
+            const forearmGeo = makeLathe([
+                [0.028, -0.13], [0.031, -0.06], [0.039, 0.03], [0.042, 0.09], [0.037, 0.13]
+            ], 22);
+            const thighGeo = makeLathe([
+                [0.056, -0.205], [0.062, -0.12], [0.076, -0.01], [0.089, 0.10], [0.094, 0.175], [0.078, 0.21]
+            ], 26);
+            const calfGeo = makeLathe([
+                [0.038, -0.195], [0.042, -0.12], [0.052, -0.03], [0.064, 0.06], [0.062, 0.13], [0.055, 0.19]
+            ], 26);
+
+            [-1, 1].forEach(sideSign => {
+                const side = sideSign === -1 ? 'r' : 'l';
+                // Deltoid / Shoulder
+                addPart(new THREE.SphereGeometry(0.066, 20, 16), [sideSign * 0.228, 1.395, 0], null, `shoulder_${side}`, jointMat, [0.96, 1.05, 0.94]);
+                // Upper arm
+                addPart(upperArmGeo, [sideSign * 0.268, 1.245, -0.004], [0, 0, sideSign * 0.15], `upperarm_${side}`, skinMat);
+                // Rounded elbow
+                addPart(new THREE.SphereGeometry(0.041, 18, 14), [sideSign * 0.292, 1.10, -0.006], null, `elbow_${side}`, jointMat, [0.95, 1.0, 0.95]);
+                // Forearm
+                addPart(forearmGeo, [sideSign * 0.312, 0.968, 0.008], [0.08, 0, sideSign * 0.10], `forearm_${side}`, skinMat);
+                // Wrist & Sculpted hand + thumb cue
+                addPart(new THREE.SphereGeometry(0.036, 18, 14), [sideSign * 0.328, 0.818, 0.022], null, `hand_${side}`, jointMat, [0.62, 1.55, 0.88]);
+                addPart(new THREE.SphereGeometry(0.014, 10, 8), [sideSign * 0.308, 0.835, 0.05], null, `hand_${side}`, skinMat, [0.85, 1.6, 0.85]);
+
+                // Gluteal / Hip rounded cap
+                addPart(new THREE.SphereGeometry(0.092, 18, 14), [sideSign * 0.096, 0.885, -0.052], null, 'pelvis', skinMat, [0.92, 0.95, 0.84]);
+                // Thigh
+                addPart(thighGeo, [sideSign * 0.104, 0.675, 0.0], [0, 0, sideSign * -0.03], `thigh_${side}`, skinMat, [0.98, 1.0, 1.02]);
+                // Knee + subtle patella landmark on front
+                addPart(new THREE.SphereGeometry(0.058, 20, 16), [sideSign * 0.102, 0.468, 0.008], null, `knee_${side}`, jointMat, [0.96, 1.04, 1.0]);
+                addPart(new THREE.SphereGeometry(0.024, 14, 12), [sideSign * 0.102, 0.474, 0.058], null, `knee_${side}`, contourMat, [1.05, 1.15, 0.42]);
+                // Lower leg / Calf
+                addPart(calfGeo, [sideSign * 0.102, 0.268, -0.006], null, `calf_${side}`, skinMat, [0.94, 1.0, 1.08]);
+                // Ankle & Sculpted foot (heel + rounded forefoot)
+                addPart(new THREE.SphereGeometry(0.039, 18, 14), [sideSign * 0.102, 0.072, -0.004], null, `ankle_${side}`, jointMat);
+                addPart(new THREE.SphereGeometry(0.044, 16, 12), [sideSign * 0.102, 0.030, -0.002], null, `foot_${side}`, skinMat, [0.92, 0.68, 1.0]);
+                addPart(new THREE.SphereGeometry(0.048, 18, 12), [sideSign * 0.102, 0.024, 0.088], null, `foot_${side}`, skinMat, [0.96, 0.50, 1.55]);
+            });
+
+            // Thin circular shadow-receiving base disc beneath feet
             const floor = new THREE.Mesh(
-                new THREE.CircleGeometry(0.48, 36),
-                new THREE.MeshBasicMaterial({ color: 0xe2e8f0, transparent: true, opacity: 0.45 })
+                new THREE.CircleGeometry(0.56, 48),
+                new THREE.MeshStandardMaterial({
+                    color: 0xe2e8f0,
+                    roughness: 0.92,
+                    metalness: 0.0
+                })
             );
             floor.rotation.x = -Math.PI / 2;
             floor.position.y = 0.0;
+            floor.receiveShadow = true;
             group.add(floor);
+
+            const ring = new THREE.Mesh(
+                new THREE.RingGeometry(0.54, 0.565, 48),
+                new THREE.MeshBasicMaterial({ color: 0xcbd5e1, side: THREE.DoubleSide })
+            );
+            ring.rotation.x = -Math.PI / 2;
+            ring.position.y = 0.001;
+            group.add(ring);
 
             return { group, meshes };
         }
@@ -4578,16 +4646,39 @@ service cloud.firestore {
                 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
                 renderer.setSize(width, height);
                 renderer.outputEncoding = THREE.sRGBEncoding;
+                renderer.toneMapping = THREE.ACESFilmicToneMapping;
+                renderer.toneMappingExposure = 1.02;
+                renderer.shadowMap.enabled = true;
+                renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+                renderer.domElement.style.touchAction = 'none';
                 wrap.appendChild(renderer.domElement);
 
-                // Clean clinical studio lighting
-                scene.add(new THREE.AmbientLight(0xffffff, 0.72));
-                const keyLight = new THREE.DirectionalLight(0xffffff, 0.68);
-                keyLight.position.set(2.5, 4, 3);
+                // Studio 3-point lighting for realistic skin depth & soft shadows
+                const hemiLight = new THREE.HemisphereLight(0xf0f7ff, 0xf3e4d6, 0.72);
+                hemiLight.position.set(0, 4, 0);
+                scene.add(hemiLight);
+
+                const keyLight = new THREE.DirectionalLight(0xfffaf2, 0.85);
+                keyLight.position.set(2.4, 4.2, 3.2);
+                keyLight.castShadow = true;
+                keyLight.shadow.mapSize.width = 1024;
+                keyLight.shadow.mapSize.height = 1024;
+                keyLight.shadow.camera.near = 1;
+                keyLight.shadow.camera.far = 12;
+                keyLight.shadow.camera.left = -1.6;
+                keyLight.shadow.camera.right = 1.6;
+                keyLight.shadow.camera.top = 2.4;
+                keyLight.shadow.camera.bottom = -0.5;
+                keyLight.shadow.bias = -0.0005;
                 scene.add(keyLight);
-                const fillLight = new THREE.DirectionalLight(0xdbeafe, 0.38);
-                fillLight.position.set(-3, 2, -2);
+
+                const fillLight = new THREE.DirectionalLight(0xdbeafe, 0.42);
+                fillLight.position.set(-2.8, 2.2, 2.0);
                 scene.add(fillLight);
+
+                const rimLight = new THREE.DirectionalLight(0xe0f2fe, 0.52);
+                rimLight.position.set(-0.5, 2.8, -3.2);
+                scene.add(rimLight);
 
                 const { group, meshes } = buildHumanMeshGroup();
                 scene.add(group);
@@ -4596,7 +4687,7 @@ service cloud.firestore {
                 scene.add(markersGroup);
 
                 const controls = new THREE.OrbitControls(camera, renderer.domElement);
-                controls.target.set(0, 0.92, 0);
+                controls.target.set(0, 0.90, 0);
                 controls.enableDamping = true;
                 controls.dampingFactor = 0.08;
                 controls.minDistance = 1.1;
@@ -4643,9 +4734,10 @@ service cloud.firestore {
 
         function applyBodyMapControlsMode() {
             if (!bm3D.controls) return;
-            bm3D.controls.enabled = (bodyMapMode === 'rotate');
+            // Smart routing keeps OrbitControls enabled by default; it pauses only while dragging on the body mesh
+            bm3D.controls.enabled = true;
             if (bm3D.renderer?.domElement) {
-                bm3D.renderer.domElement.style.cursor = bodyMapMode === 'rotate' ? 'grab' : 'crosshair';
+                bm3D.renderer.domElement.style.cursor = bodyMapMode === 'rotate' ? 'grab' : 'grab';
             }
         }
 
@@ -4727,34 +4819,72 @@ service cloud.firestore {
         }
 
         function bindBodyMap3DPointerEvents(domEl) {
-            const onDown = (ev) => {
-                if (bodyMapMode === 'rotate') return;
-                const pt = ev.touches ? ev.touches[0] : ev;
-                const hit = raycastBodyMap(pt.clientX, pt.clientY);
-                if (!hit) return;
-                ev.preventDefault();
-                bm3D.isDrawing = (bodyMapMode === 'pain' || bodyMapMode === 'numb');
-                bm3D.lastDrawPos = null;
-                addBodyMap3DPoint(hit, bodyMapMode);
+            let isOrbiting = false;
+
+            const onPointerDown = (ev) => {
+                if (bodyMapMode === 'rotate') {
+                    isOrbiting = true;
+                    if (bm3D.controls) bm3D.controls.enabled = true;
+                    domEl.style.cursor = 'grabbing';
+                    return;
+                }
+                const hit = raycastBodyMap(ev.clientX, ev.clientY);
+                if (hit) {
+                    // Clicked ON body mesh: temporarily pause OrbitControls & paint/mark
+                    ev.stopPropagation();
+                    ev.preventDefault();
+                    isOrbiting = false;
+                    if (bm3D.controls) bm3D.controls.enabled = false;
+                    bm3D.isDrawing = (bodyMapMode === 'pain' || bodyMapMode === 'numb');
+                    bm3D.lastDrawPos = null;
+                    domEl.style.cursor = 'crosshair';
+                    addBodyMap3DPoint(hit, bodyMapMode);
+                } else {
+                    // Clicked empty space: allow OrbitControls to rotate/zoom immediately
+                    isOrbiting = true;
+                    bm3D.isDrawing = false;
+                    if (bm3D.controls) bm3D.controls.enabled = true;
+                    domEl.style.cursor = 'grabbing';
+                }
             };
-            const onMove = (ev) => {
-                if (!bm3D.isDrawing || (bodyMapMode !== 'pain' && bodyMapMode !== 'numb')) return;
-                const pt = ev.touches ? ev.touches[0] : ev;
-                const hit = raycastBodyMap(pt.clientX, pt.clientY);
-                if (!hit) return;
-                ev.preventDefault();
-                addBodyMap3DPoint(hit, bodyMapMode);
+
+            const onPointerMove = (ev) => {
+                if (bm3D.isDrawing && (bodyMapMode === 'pain' || bodyMapMode === 'numb')) {
+                    const hit = raycastBodyMap(ev.clientX, ev.clientY);
+                    if (hit) {
+                        ev.preventDefault();
+                        addBodyMap3DPoint(hit, bodyMapMode);
+                    }
+                    return;
+                }
+                if (isOrbiting) {
+                    domEl.style.cursor = 'grabbing';
+                    return;
+                }
+                // Hover feedback on desktop: crosshair over model, grab over empty space
+                if (ev.pointerType === 'mouse') {
+                    if (bodyMapMode === 'rotate') {
+                        domEl.style.cursor = 'grab';
+                    } else {
+                        const hit = raycastBodyMap(ev.clientX, ev.clientY);
+                        domEl.style.cursor = hit ? 'crosshair' : 'grab';
+                    }
+                }
             };
-            const onUp = () => {
+
+            const onPointerUp = () => {
                 bm3D.isDrawing = false;
                 bm3D.lastDrawPos = null;
+                isOrbiting = false;
+                if (bm3D.controls) bm3D.controls.enabled = true;
+                domEl.style.cursor = 'grab';
             };
-            domEl.addEventListener('mousedown', onDown);
-            window.addEventListener('mousemove', onMove);
-            window.addEventListener('mouseup', onUp);
-            domEl.addEventListener('touchstart', onDown, { passive: false });
-            domEl.addEventListener('touchmove', onMove, { passive: false });
-            window.addEventListener('touchend', onUp);
+
+            // Use capture phase on pointerdown so we decide before OrbitControls consumes the event
+            domEl.addEventListener('pointerdown', onPointerDown, true);
+            window.addEventListener('pointermove', onPointerMove);
+            window.addEventListener('pointerup', onPointerUp);
+            window.addEventListener('pointercancel', onPointerUp);
         }
 
         function setBodyMapMode(mode) {
@@ -7416,7 +7546,43 @@ service cloud.firestore {
             return 'ORTHO_PAIN';
         }
 
+        function applyEmrMetricsVisibility(cat) {
+            const grid = document.getElementById('emr-metrics-grid');
+            const hint = document.getElementById('emr-metrics-hint');
+            const wDate = document.getElementById('metric-wrap-date');
+            const w30 = document.getElementById('metric-wrap-30sts');
+            const wTug = document.getElementById('metric-wrap-tug');
+            const wBbs = document.getElementById('metric-wrap-bbs');
+            const wFrt = document.getElementById('metric-wrap-frt');
+            const wPain = document.getElementById('metric-wrap-pain');
+            if (!grid) return;
+
+            // Keep all inputs in DOM (toggle hidden only) so saved/typed values are never lost
+            if (wDate) wDate.classList.remove('hidden');
+            if (wPain) wPain.classList.remove('hidden');
+
+            if (cat === 'NEURO') {
+                [w30, wTug, wBbs, wFrt].forEach(el => el && el.classList.remove('hidden'));
+                grid.className = 'grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3.5';
+                if (wDate) wDate.className = 'col-span-2 sm:col-span-1';
+                if (hint) { hint.textContent = 'Neuro: แสดงครบทุกตัวชี้วัด'; hint.classList.remove('hidden'); }
+            } else if (cat === 'TKA' || cat === 'THA') {
+                [w30, wTug].forEach(el => el && el.classList.remove('hidden'));
+                [wBbs, wFrt].forEach(el => el && el.classList.add('hidden'));
+                grid.className = 'grid grid-cols-2 sm:grid-cols-4 gap-3.5';
+                if (wDate) wDate.className = 'col-span-2 sm:col-span-1';
+                if (hint) { hint.textContent = `${cat}: แสดง 30STS, TUG & Pain`; hint.classList.remove('hidden'); }
+            } else {
+                // ORTHO_PAIN, SPINE, ACLR, SCI: show only Date & Pain
+                [w30, wTug, wBbs, wFrt].forEach(el => el && el.classList.add('hidden'));
+                grid.className = 'grid grid-cols-1 sm:grid-cols-2 gap-3.5 max-w-md';
+                if (wDate) wDate.className = '';
+                if (hint) { hint.textContent = 'แสดงเฉพาะวันที่ตรวจ & Pain'; hint.classList.remove('hidden'); }
+            }
+        }
+
         function applyEmrBalanceVisibility(cat) {
+            applyEmrMetricsVisibility(cat);
             const wrapper = document.getElementById('neuro-balance-wrapper');
             const hint = document.getElementById('nb-wrapper-hint');
             const acc1 = document.getElementById('nb-acc-1');
@@ -7454,10 +7620,10 @@ service cloud.firestore {
             emrState.tab = tab || 'subjective';
             document.querySelectorAll('.emr-tab-btn').forEach(btn => {
                 const active = btn.getAttribute('data-emr-tab') === emrState.tab;
-                btn.className = `emr-tab-btn px-3 py-2 rounded-t-xl text-xs font-semibold whitespace-nowrap border-b-2 transition-colors ${
+                btn.className = `emr-tab-btn px-4 py-2.5 sm:px-5 sm:py-3 rounded-xl text-sm sm:text-base font-bold whitespace-nowrap border transition-all ${
                     active
-                        ? 'border-blue-600 text-blue-700 bg-white'
-                        : 'border-transparent text-slate-500 hover:text-slate-700'
+                        ? 'bg-blue-600 text-white border-blue-600 shadow-sm'
+                        : 'bg-slate-100 hover:bg-blue-50 text-slate-700 border-slate-200'
                 }`;
             });
             ['subjective', 'exam', 'outcome'].forEach(k => {

@@ -30,6 +30,9 @@
 
     <!-- Chart.js -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Three.js (r128) & OrbitControls for 3D Interactive Body Map -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
 
     <style>
         body {
@@ -661,97 +664,67 @@
                         </div>
                     </details>
 
-                    <!-- Interactive Body Map (Pain / Numbness) -->
+                    <!-- Interactive 3D Body Map (Pain / Numbness / Tenderness ×) -->
                     <details id="bodymap-panel" class="group border border-slate-200 rounded-xl bg-slate-50/40 open:bg-white transition-colors text-xs">
                         <summary class="flex items-center justify-between px-4 py-3 cursor-pointer text-sm font-medium text-slate-700 select-none">
-                            <span class="flex items-center gap-2">
-                                <i data-lucide="scan-line" class="w-4 h-4 text-blue-600"></i> แผนภาพจุดปวด / ชา (Body Map)
+                            <span class="flex items-center gap-2 flex-wrap">
+                                <i data-lucide="box" class="w-4 h-4 text-blue-600"></i> แผนภาพจุดปวด / ชา 3D (Body Map)
                                 <span id="bm-count-badge" class="hidden text-[10px] font-medium px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-100">0 จุด</span>
                             </span>
                             <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400 group-open:rotate-180 transition-transform"></i>
                         </summary>
                         <div class="px-4 pb-4 pt-3 border-t border-slate-100 space-y-3">
+                            <!-- Mode Toolbar -->
                             <div class="flex flex-wrap items-center justify-between gap-2">
-                                <div class="flex gap-1.5">
-                                    <button type="button" data-bm-mode="pain" onclick="setBodyMapMode('pain')" class="bm-mode-btn px-3 py-1 rounded-lg font-medium bg-rose-600 text-white transition-colors">จุดปวด (Pain)</button>
-                                    <button type="button" data-bm-mode="numb" onclick="setBodyMapMode('numb')" class="bm-mode-btn px-3 py-1 rounded-lg font-medium bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 transition-colors">จุดชา/เสียว (Numb)</button>
+                                <div class="flex flex-wrap gap-1.5">
+                                    <button type="button" data-bm-mode="pain" onclick="setBodyMapMode('pain')" class="bm-mode-btn inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg font-medium bg-rose-600 text-white transition-colors">
+                                        <span class="w-2 h-2 rounded-full bg-white"></span> จุดปวด (Pain)
+                                    </button>
+                                    <button type="button" data-bm-mode="numb" onclick="setBodyMapMode('numb')" class="bm-mode-btn inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg font-medium bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 transition-colors">
+                                        <span class="w-2 h-2 rounded-full bg-blue-500"></span> จุดชา/เสียว (Numb)
+                                    </button>
+                                    <button type="button" data-bm-mode="tender" onclick="setBodyMapMode('tender')" class="bm-mode-btn inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg font-medium bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 transition-colors">
+                                        <span class="font-bold text-orange-600 leading-none">×</span> กดเจ็บ (Tenderness ×)
+                                    </button>
+                                    <button type="button" data-bm-mode="rotate" onclick="setBodyMapMode('rotate')" class="bm-mode-btn inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg font-medium bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 transition-colors">
+                                        <i data-lucide="rotate-3d" class="w-3.5 h-3.5"></i> หมุนมุมกล้อง (Rotate)
+                                    </button>
                                 </div>
-                                <button type="button" onclick="clearBodyMap()" class="px-2.5 py-1 rounded-lg border border-slate-200 text-slate-500 hover:bg-slate-50 text-[11px] transition-colors">ล้างจุดทั้งหมด</button>
-                            </div>
-
-                            <div class="grid grid-cols-2 gap-3 max-w-md mx-auto">
-                                <!-- Anterior (Front) -->
-                                <div class="flex flex-col items-center bg-slate-50/70 rounded-xl border border-slate-200/80 p-2">
-                                    <span class="text-[11px] font-medium text-slate-500 mb-1">ด้านหน้า (Front)</span>
-                                    <svg viewBox="0 0 120 260" class="w-full max-w-[140px] h-auto select-none" aria-label="แผนภาพร่างกายด้านหน้า">
-                                        <!-- Silhouette -->
-                                        <g fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.5">
-                                            <circle cx="60" cy="24" r="14"/>
-                                            <rect x="54" y="38" width="12" height="9" rx="3"/>
-                                            <path d="M36 52 Q60 44 84 52 L88 118 Q60 124 32 118 Z"/>
-                                            <path d="M36 52 L22 96 L18 134 L27 136 L34 99 L40 68 Z"/>
-                                            <path d="M84 52 L98 96 L102 134 L93 136 L86 99 L80 68 Z"/>
-                                            <path d="M33 118 L40 190 L43 242 L53 242 L56 190 L58 130 L62 130 L64 190 L67 242 L77 242 L80 190 L87 118 Z"/>
-                                        </g>
-                                        <!-- Hotspots (Front) -->
-                                        <g class="bm-hotspots" cursor="pointer">
-                                            <circle data-bm-zone="ศีรษะ/คอหน้า" cx="60" cy="36" r="8" fill="#ffffff" fill-opacity="0.7" stroke="#94a3b8" stroke-width="1"/>
-                                            <circle data-bm-zone="ไหล่ขวา (หน้า)" cx="37" cy="56" r="8" fill="#ffffff" fill-opacity="0.7" stroke="#94a3b8" stroke-width="1"/>
-                                            <circle data-bm-zone="ไหล่ซ้าย (หน้า)" cx="83" cy="56" r="8" fill="#ffffff" fill-opacity="0.7" stroke="#94a3b8" stroke-width="1"/>
-                                            <circle data-bm-zone="อก/ลำตัวหน้า" cx="60" cy="82" r="10" fill="#ffffff" fill-opacity="0.7" stroke="#94a3b8" stroke-width="1"/>
-                                            <circle data-bm-zone="ศอก/แขนขวา" cx="27" cy="95" r="7" fill="#ffffff" fill-opacity="0.7" stroke="#94a3b8" stroke-width="1"/>
-                                            <circle data-bm-zone="ศอก/แขนซ้าย" cx="93" cy="95" r="7" fill="#ffffff" fill-opacity="0.7" stroke="#94a3b8" stroke-width="1"/>
-                                            <circle data-bm-zone="มือ/ข้อมือขวา" cx="21" cy="130" r="7" fill="#ffffff" fill-opacity="0.7" stroke="#94a3b8" stroke-width="1"/>
-                                            <circle data-bm-zone="มือ/ข้อมือซ้าย" cx="99" cy="130" r="7" fill="#ffffff" fill-opacity="0.7" stroke="#94a3b8" stroke-width="1"/>
-                                            <circle data-bm-zone="สะโพกขวา (หน้า)" cx="44" cy="122" r="8" fill="#ffffff" fill-opacity="0.7" stroke="#94a3b8" stroke-width="1"/>
-                                            <circle data-bm-zone="สะโพกซ้าย (หน้า)" cx="76" cy="122" r="8" fill="#ffffff" fill-opacity="0.7" stroke="#94a3b8" stroke-width="1"/>
-                                            <circle data-bm-zone="ต้นขาหน้าขวา" cx="46" cy="152" r="8" fill="#ffffff" fill-opacity="0.7" stroke="#94a3b8" stroke-width="1"/>
-                                            <circle data-bm-zone="ต้นขาหน้าซ้าย" cx="74" cy="152" r="8" fill="#ffffff" fill-opacity="0.7" stroke="#94a3b8" stroke-width="1"/>
-                                            <circle data-bm-zone="เข่าขวา" cx="47" cy="182" r="8" fill="#ffffff" fill-opacity="0.7" stroke="#94a3b8" stroke-width="1"/>
-                                            <circle data-bm-zone="เข่าซ้าย" cx="73" cy="182" r="8" fill="#ffffff" fill-opacity="0.7" stroke="#94a3b8" stroke-width="1"/>
-                                            <circle data-bm-zone="หน้าแข้งขวา" cx="47" cy="210" r="7" fill="#ffffff" fill-opacity="0.7" stroke="#94a3b8" stroke-width="1"/>
-                                            <circle data-bm-zone="หน้าแข้งซ้าย" cx="73" cy="210" r="7" fill="#ffffff" fill-opacity="0.7" stroke="#94a3b8" stroke-width="1"/>
-                                            <circle data-bm-zone="ข้อเท้า/เท้าขวา" cx="47" cy="238" r="7" fill="#ffffff" fill-opacity="0.7" stroke="#94a3b8" stroke-width="1"/>
-                                            <circle data-bm-zone="ข้อเท้า/เท้าซ้าย" cx="73" cy="238" r="7" fill="#ffffff" fill-opacity="0.7" stroke="#94a3b8" stroke-width="1"/>
-                                        </g>
-                                    </svg>
-                                </div>
-                                <!-- Posterior (Back) -->
-                                <div class="flex flex-col items-center bg-slate-50/70 rounded-xl border border-slate-200/80 p-2">
-                                    <span class="text-[11px] font-medium text-slate-500 mb-1">ด้านหลัง (Back)</span>
-                                    <svg viewBox="0 0 120 260" class="w-full max-w-[140px] h-auto select-none" aria-label="แผนภาพร่างกายด้านหลัง">
-                                        <!-- Silhouette -->
-                                        <g fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.5">
-                                            <circle cx="60" cy="24" r="14"/>
-                                            <rect x="54" y="38" width="12" height="9" rx="3"/>
-                                            <path d="M36 52 Q60 44 84 52 L88 118 Q60 124 32 118 Z"/>
-                                            <path d="M36 52 L22 96 L18 134 L27 136 L34 99 L40 68 Z"/>
-                                            <path d="M84 52 L98 96 L102 134 L93 136 L86 99 L80 68 Z"/>
-                                            <path d="M33 118 L40 190 L43 242 L53 242 L56 190 L58 130 L62 130 L64 190 L67 242 L77 242 L80 190 L87 118 Z"/>
-                                        </g>
-                                        <!-- Hotspots (Back) -->
-                                        <g class="bm-hotspots" cursor="pointer">
-                                            <circle data-bm-zone="ท้ายทอย/คอหลัง" cx="60" cy="36" r="8" fill="#ffffff" fill-opacity="0.7" stroke="#94a3b8" stroke-width="1"/>
-                                            <circle data-bm-zone="บ่า/สะบักซ้าย" cx="39" cy="60" r="8" fill="#ffffff" fill-opacity="0.7" stroke="#94a3b8" stroke-width="1"/>
-                                            <circle data-bm-zone="บ่า/สะบักขวา" cx="81" cy="60" r="8" fill="#ffffff" fill-opacity="0.7" stroke="#94a3b8" stroke-width="1"/>
-                                            <circle data-bm-zone="หลังบน" cx="60" cy="76" r="9" fill="#ffffff" fill-opacity="0.7" stroke="#94a3b8" stroke-width="1"/>
-                                            <circle data-bm-zone="หลังล่าง/เอว" cx="60" cy="104" r="10" fill="#ffffff" fill-opacity="0.7" stroke="#94a3b8" stroke-width="1"/>
-                                            <circle data-bm-zone="สะโพก/ก้นซ้าย" cx="44" cy="126" r="8" fill="#ffffff" fill-opacity="0.7" stroke="#94a3b8" stroke-width="1"/>
-                                            <circle data-bm-zone="สะโพก/ก้นขวา" cx="76" cy="126" r="8" fill="#ffffff" fill-opacity="0.7" stroke="#94a3b8" stroke-width="1"/>
-                                            <circle data-bm-zone="ต้นขาหลังซ้าย" cx="46" cy="154" r="8" fill="#ffffff" fill-opacity="0.7" stroke="#94a3b8" stroke-width="1"/>
-                                            <circle data-bm-zone="ต้นขาหลังขวา" cx="74" cy="154" r="8" fill="#ffffff" fill-opacity="0.7" stroke="#94a3b8" stroke-width="1"/>
-                                            <circle data-bm-zone="ข้อพับเข่าซ้าย" cx="47" cy="182" r="8" fill="#ffffff" fill-opacity="0.7" stroke="#94a3b8" stroke-width="1"/>
-                                            <circle data-bm-zone="ข้อพับเข่าขวา" cx="73" cy="182" r="8" fill="#ffffff" fill-opacity="0.7" stroke="#94a3b8" stroke-width="1"/>
-                                            <circle data-bm-zone="น่องซ้าย" cx="47" cy="210" r="7" fill="#ffffff" fill-opacity="0.7" stroke="#94a3b8" stroke-width="1"/>
-                                            <circle data-bm-zone="น่องขวา" cx="73" cy="210" r="7" fill="#ffffff" fill-opacity="0.7" stroke="#94a3b8" stroke-width="1"/>
-                                            <circle data-bm-zone="ส้นเท้า/เอ็นร้อยหวายซ้าย" cx="47" cy="238" r="7" fill="#ffffff" fill-opacity="0.7" stroke="#94a3b8" stroke-width="1"/>
-                                            <circle data-bm-zone="ส้นเท้า/เอ็นร้อยหวายขวา" cx="73" cy="238" r="7" fill="#ffffff" fill-opacity="0.7" stroke="#94a3b8" stroke-width="1"/>
-                                        </g>
-                                    </svg>
+                                <div class="flex items-center gap-1.5">
+                                    <button type="button" onclick="undoBodyMap3D()" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 text-[11px] font-medium transition-colors" title="ย้อนกลับ">
+                                        <i data-lucide="undo-2" class="w-3.5 h-3.5"></i> ย้อนกลับ
+                                    </button>
+                                    <button type="button" onclick="clearBodyMap()" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-rose-600 hover:bg-rose-50 hover:border-rose-200 text-[11px] font-medium transition-colors">
+                                        ล้างทั้งหมด
+                                    </button>
                                 </div>
                             </div>
 
-                            <div id="bm-selected-summary" class="text-[11px] text-slate-500 text-center">แตะที่จุดบนแผนภาพเพื่อบันทึกตำแหน่งที่ปวดหรือชา</div>
+                            <!-- Quick Camera View Buttons -->
+                            <div class="flex flex-wrap items-center gap-1.5">
+                                <span class="text-[11px] text-slate-400 mr-0.5">มุมมอง:</span>
+                                <button type="button" onclick="setBodyMapView('front')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-blue-50 hover:text-blue-700 text-slate-600 text-[11px] font-medium transition-colors">ด้านหน้า</button>
+                                <button type="button" onclick="setBodyMapView('back')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-blue-50 hover:text-blue-700 text-slate-600 text-[11px] font-medium transition-colors">ด้านหลัง</button>
+                                <button type="button" onclick="setBodyMapView('left')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-blue-50 hover:text-blue-700 text-slate-600 text-[11px] font-medium transition-colors">ซ้าย</button>
+                                <button type="button" onclick="setBodyMapView('right')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-blue-50 hover:text-blue-700 text-slate-600 text-[11px] font-medium transition-colors">ขวา</button>
+                                <button type="button" onclick="setBodyMapView('reset')" class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:bg-slate-50 text-slate-600 text-[11px] font-medium transition-colors inline-flex items-center gap-1">
+                                    <i data-lucide="refresh-cw" class="w-3 h-3"></i> รีเซ็ตมุมกล้อง
+                                </button>
+                            </div>
+
+                            <!-- 3D Canvas Container -->
+                            <div id="bm-3d-wrap" class="relative w-full h-[360px] sm:h-[420px] rounded-xl border border-slate-200 bg-gradient-to-b from-slate-50 via-white to-slate-100 overflow-hidden touch-none select-none">
+                                <div id="bm-3d-hint" class="absolute bottom-2 left-2.5 right-2.5 flex items-center justify-between text-[10px] text-slate-500 pointer-events-none z-10">
+                                    <span id="bm-mode-hint" class="px-2 py-0.5 rounded-md bg-white/85 border border-slate-200/80 backdrop-blur-sm">โหมดปักจุดปวด: คลิก/ลากบนตัวหุ่น 3D</span>
+                                    <span class="px-2 py-0.5 rounded-md bg-white/85 border border-slate-200/80 backdrop-blur-sm hidden sm:inline">ขวา (R) ← หน้า → ซ้าย (L)</span>
+                                </div>
+                                <div id="bm-3d-fallback" class="hidden absolute inset-0 flex flex-col items-center justify-center p-4 text-center text-slate-500 bg-slate-50">
+                                    <i data-lucide="box" class="w-8 h-8 text-slate-300 mb-2"></i>
+                                    <p class="text-xs font-medium text-slate-600">ไม่สามารถโหลดโมเดล 3D ได้ (ตรวจสอบการเชื่อมต่ออินเทอร์เน็ตหรือ WebGL)</p>
+                                </div>
+                            </div>
+
+                            <div id="bm-selected-summary" class="text-[11px] text-slate-500 text-center">แตะหรือลากบนโมเดล 3D เพื่อบันทึกจุดปวด ชา หรือกดเจ็บ</div>
                         </div>
                     </details>
 
@@ -771,6 +744,7 @@
                             <div class="flex items-center gap-2 shrink-0">
                                 <label for="emr-category" class="text-xs font-medium text-slate-600 whitespace-nowrap">Category:</label>
                                 <select id="emr-category" onchange="onEmrCategoryChange(this.value)" class="px-3 py-1.5 rounded-xl border border-blue-200 bg-white text-xs font-semibold text-blue-800 outline-none focus:border-blue-500">
+                                    <option value="NEURO">Neuro (ระบบประสาท)</option>
                                     <option value="ORTHO_PAIN">Ortho Pain (ทั่วไป)</option>
                                     <option value="TKA">Post-op TKA (เข่า)</option>
                                     <option value="THA">Post-op THA (สะโพก)</option>
@@ -856,7 +830,7 @@
                                     <div class="p-3 pt-1 space-y-3">
             
                                 <!-- Accordion 1: Additional Balance Assessments (Gait Speed 4m & Fall History) -->
-                                <details class="group border border-slate-200 rounded-xl bg-slate-50/50 open:bg-white transition-colors">
+                                <details id="nb-acc-1" class="group border border-slate-200 rounded-xl bg-slate-50/50 open:bg-white transition-colors">
                                     <summary class="flex items-center justify-between px-4 py-3 cursor-pointer text-sm font-semibold text-slate-700 select-none">
                                         <span class="flex items-center gap-2"><i data-lucide="scale" class="w-4 h-4 text-blue-600"></i> 1. แบบประเมินการทรงตัวเพิ่มเติม (Gait Speed 4m &amp; ประวัติล้ม)</span>
                                         <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400 group-open:rotate-180 transition-transform"></i>
@@ -884,7 +858,7 @@
                                 </details>
             
                                 <!-- Accordion 2: Static & Dynamic Standing Balance -->
-                                <details class="group border border-slate-200 rounded-xl bg-slate-50/50 open:bg-white transition-colors">
+                                <details id="nb-acc-2" class="group border border-slate-200 rounded-xl bg-slate-50/50 open:bg-white transition-colors">
                                     <summary class="flex items-center justify-between px-4 py-3 cursor-pointer text-sm font-semibold text-slate-700 select-none">
                                         <span class="flex items-center gap-2"><i data-lucide="person-standing" class="w-4 h-4 text-blue-600"></i> 2. Static &amp; Dynamic Standing Balance</span>
                                         <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400 group-open:rotate-180 transition-transform"></i>
@@ -938,7 +912,7 @@
                                 </details>
             
                                 <!-- Accordion 3: Lower Extremity MMT -->
-                                <details class="group border border-slate-200 rounded-xl bg-slate-50/50 open:bg-white transition-colors">
+                                <details id="nb-acc-3" class="group border border-slate-200 rounded-xl bg-slate-50/50 open:bg-white transition-colors">
                                     <summary class="flex items-center justify-between px-4 py-3 cursor-pointer text-sm font-semibold text-slate-700 select-none">
                                         <span class="flex items-center gap-2"><i data-lucide="biceps-flexed" class="w-4 h-4 text-blue-600"></i> 3. MMT กล้ามเนื้อขา (แยกซ้าย L / ขวา R)</span>
                                         <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400 group-open:rotate-180 transition-transform"></i>
@@ -4415,6 +4389,10 @@ service cloud.firestore {
         }
 
         function applyNeuroBalanceCollapse(caseType) {
+            if (typeof applyEmrBalanceVisibility === 'function') {
+                applyEmrBalanceVisibility(getEmrCategory ? getEmrCategory() : mapPatientCaseTypeToEmrCategory(caseType));
+                return;
+            }
             const wrapper = document.getElementById('neuro-balance-wrapper');
             const hint = document.getElementById('nb-wrapper-hint');
             if (!wrapper) return;
@@ -4423,111 +4401,508 @@ service cloud.firestore {
             if (hint) hint.classList.toggle('hidden', isNeuro);
         }
 
-        // --- Interactive Body Map (Pain / Numbness) ---
-        let bodyMapMode = 'pain';
-        let bodyMapState = { pain: [], numb: [] };
+        // --- Interactive 3D Body Map (Three.js r128 + OrbitControls) ---
+        let bodyMapMode = 'pain'; // 'pain' | 'numb' | 'tender' | 'rotate'
+        let bodyMapState = { pain: [], numb: [], tender: [], points3d: [] };
+        let bmLegacy = { pain: [], numb: [], tender: [] };
+        const bm3D = {
+            initialized: false,
+            scene: null,
+            camera: null,
+            renderer: null,
+            controls: null,
+            bodyMeshes: [],
+            markersGroup: null,
+            raycaster: null,
+            pointer: null,
+            isDrawing: false,
+            lastDrawPos: null,
+            rafId: null,
+            wrap: null
+        };
+
+        const BM_MODE_HINTS = {
+            pain: 'โหมดจุดปวด (Pain): คลิกหรือลากบนตัวหุ่น 3D เพื่อปักจุดสีแดง',
+            numb: 'โหมดจุดชา/เสียว (Numb): คลิกหรือลากบนตัวหุ่น 3D เพื่อปักจุดสีน้ำเงิน',
+            tender: 'โหมดกดเจ็บ (Tenderness ×): คลิกบนตัวหุ่น 3D เพื่อวางเครื่องหมาย × สีส้ม/แดง',
+            rotate: 'โหมดหมุนมุมกล้อง: ลากเพื่อหมุน / เลื่อนหรือถ่างนิ้วเพื่อซูม'
+        };
 
         function initBodyMap() {
-            document.querySelectorAll('[data-bm-zone]').forEach(el => {
-                if (el.dataset.bmBound) return;
-                el.dataset.bmBound = '1';
-                el.addEventListener('click', () => toggleBodyMapZone(el.getAttribute('data-bm-zone')));
+            const panel = document.getElementById('bodymap-panel');
+            if (panel && !panel.dataset.bmToggleBound) {
+                panel.dataset.bmToggleBound = '1';
+                panel.addEventListener('toggle', () => {
+                    if (panel.open) {
+                        requestAnimationFrame(() => {
+                            if (!bm3D.initialized) initBodyMap3DScene();
+                            resizeBodyMap3D();
+                            syncBodyMap3DMarkers();
+                        });
+                    }
+                });
+            }
+            window.addEventListener('resize', () => {
+                if (bm3D.initialized && panel?.open) resizeBodyMap3D();
             });
-            renderBodyMap();
+            setBodyMapMode('pain');
+            renderBodyMapSummary();
+        }
+
+        function buildHumanMeshGroup() {
+            const group = new THREE.Group();
+            const skinMat = new THREE.MeshStandardMaterial({
+                color: 0xe2e8f0,
+                roughness: 0.62,
+                metalness: 0.05
+            });
+            const jointMat = new THREE.MeshStandardMaterial({
+                color: 0xdbe4ee,
+                roughness: 0.58,
+                metalness: 0.06
+            });
+            const accentMat = new THREE.MeshStandardMaterial({
+                color: 0x94a3b8,
+                roughness: 0.7,
+                metalness: 0.05
+            });
+            const meshes = [];
+
+            const addPart = (geo, pos, rot, partKey, mat = skinMat, scale = null) => {
+                const m = new THREE.Mesh(geo, mat);
+                m.position.set(pos[0], pos[1], pos[2]);
+                if (rot) m.rotation.set(rot[0], rot[1], rot[2]);
+                if (scale) m.scale.set(scale[0], scale[1], scale[2]);
+                m.userData.partKey = partKey;
+                m.castShadow = false;
+                m.receiveShadow = false;
+                group.add(m);
+                meshes.push(m);
+                return m;
+            };
+
+            // Head & Neck (facing +Z; anatomical Right = -X, anatomical Left = +X)
+            addPart(new THREE.SphereGeometry(0.115, 22, 18), [0, 1.66, 0], null, 'head', skinMat, [0.92, 1.08, 0.96]);
+            // Subtle nose/brow cue so Front vs Back is instantly unmistakable
+            addPart(new THREE.BoxGeometry(0.024, 0.042, 0.03), [0, 1.655, 0.112], null, 'head', accentMat);
+            addPart(new THREE.BoxGeometry(0.11, 0.012, 0.018), [0, 1.69, 0.098], null, 'head', accentMat);
+            addPart(new THREE.CylinderGeometry(0.048, 0.056, 0.11, 16), [0, 1.50, 0], null, 'neck', skinMat);
+
+            // Torso (Chest/Upper back, Waist/Lower back, Pelvis/Hips)
+            addPart(new THREE.CylinderGeometry(0.195, 0.155, 0.30, 20), [0, 1.31, 0], null, 'upper_torso', skinMat, [1.05, 1, 0.62]);
+            addPart(new THREE.CylinderGeometry(0.152, 0.162, 0.24, 20), [0, 1.06, 0], null, 'lower_torso', skinMat, [1.0, 1, 0.62]);
+            addPart(new THREE.SphereGeometry(0.168, 20, 14), [0, 0.90, 0], null, 'pelvis', jointMat, [1.06, 0.62, 0.66]);
+
+            // Subtle midline sternum / spine orientation strip
+            addPart(new THREE.BoxGeometry(0.008, 0.42, 0.008), [0, 1.20, 0.105], null, 'upper_torso', accentMat);
+
+            // Limbs (sideSign: -1 = Right/ขวา, +1 = Left/ซ้าย)
+            [-1, 1].forEach(sideSign => {
+                const side = sideSign === -1 ? 'r' : 'l';
+                // Shoulders
+                addPart(new THREE.SphereGeometry(0.068, 16, 14), [sideSign * 0.235, 1.40, 0], null, `shoulder_${side}`, jointMat);
+                // Upper arm
+                addPart(new THREE.CylinderGeometry(0.048, 0.040, 0.28, 16), [sideSign * 0.275, 1.24, 0], [0, 0, sideSign * 0.16], `upperarm_${side}`, skinMat);
+                // Elbow
+                addPart(new THREE.SphereGeometry(0.042, 14, 12), [sideSign * 0.302, 1.09, 0], null, `elbow_${side}`, jointMat);
+                // Forearm
+                addPart(new THREE.CylinderGeometry(0.039, 0.031, 0.25, 16), [sideSign * 0.322, 0.955, 0.01], [0.06, 0, sideSign * 0.10], `forearm_${side}`, skinMat);
+                // Hand / Wrist
+                addPart(new THREE.SphereGeometry(0.036, 14, 12), [sideSign * 0.34, 0.81, 0.02], null, `hand_${side}`, jointMat, [0.75, 1.35, 0.55]);
+
+                // Thigh
+                addPart(new THREE.CylinderGeometry(0.088, 0.064, 0.39, 18), [sideSign * 0.108, 0.67, 0], [0, 0, sideSign * -0.04], `thigh_${side}`, skinMat);
+                // Knee
+                addPart(new THREE.SphereGeometry(0.062, 16, 14), [sideSign * 0.104, 0.46, 0.008], null, `knee_${side}`, jointMat, [0.98, 1.02, 1.05]);
+                // Lower leg / Calf
+                addPart(new THREE.CylinderGeometry(0.060, 0.040, 0.37, 18), [sideSign * 0.104, 0.26, -0.005], null, `calf_${side}`, skinMat, [0.95, 1, 1.08]);
+                // Ankle & Foot
+                addPart(new THREE.SphereGeometry(0.041, 14, 12), [sideSign * 0.104, 0.07, 0], null, `ankle_${side}`, jointMat);
+                addPart(new THREE.BoxGeometry(0.082, 0.048, 0.19), [sideSign * 0.104, 0.026, 0.055], null, `foot_${side}`, skinMat);
+            });
+
+            // Subtle floor disc so depth & orientation feel grounded
+            const floor = new THREE.Mesh(
+                new THREE.CircleGeometry(0.48, 36),
+                new THREE.MeshBasicMaterial({ color: 0xe2e8f0, transparent: true, opacity: 0.45 })
+            );
+            floor.rotation.x = -Math.PI / 2;
+            floor.position.y = 0.0;
+            group.add(floor);
+
+            return { group, meshes };
+        }
+
+        function resolveAnatomicalLabel(partKey, hitPoint) {
+            const back = hitPoint.z < -0.01;
+            const sideThai = (s) => s === 'r' ? 'ขวา' : 'ซ้าย';
+            if (partKey === 'head') return back ? 'ท้ายทอย/ศีรษะหลัง' : 'ศีรษะ/ใบหน้า';
+            if (partKey === 'neck') return back ? 'คอหลัง' : 'คอหน้า';
+            if (partKey === 'upper_torso') return back ? 'หลังบน' : 'อก/ลำตัวหน้า';
+            if (partKey === 'lower_torso') return back ? 'หลังล่าง/เอว' : 'หน้าท้อง/เอว';
+            if (partKey === 'pelvis') {
+                const s = hitPoint.x < 0 ? 'ขวา' : 'ซ้าย';
+                return back ? `สะโพก/ก้น${s}` : `สะโพก${s} (หน้า)`;
+            }
+            const [base, s] = partKey.split('_');
+            const st = sideThai(s);
+            if (base === 'shoulder') return back ? `บ่า/สะบัก${st}` : `ไหล่${st}`;
+            if (base === 'upperarm') return `ต้นแขน${st}${back ? ' (หลัง)' : ''}`;
+            if (base === 'elbow') return `ศอก${st}`;
+            if (base === 'forearm') return `แขนล่าง${st}`;
+            if (base === 'hand') return `มือ/ข้อมือ${st}`;
+            if (base === 'thigh') return `ต้นขา${back ? 'หลัง' : 'หน้า'}${st}`;
+            if (base === 'knee') return back ? `ข้อพับเข่า${st}` : `เข่า${st}`;
+            if (base === 'calf') return back ? `น่อง${st}` : `หน้าแข้ง${st}`;
+            if (base === 'ankle' || base === 'foot') return back ? `ส้นเท้า/เอ็นร้อยหวาย${st}` : `ข้อเท้า/เท้า${st}`;
+            return 'ตำแหน่งบนร่างกาย';
+        }
+
+        function initBodyMap3DScene() {
+            const wrap = document.getElementById('bm-3d-wrap');
+            const fallback = document.getElementById('bm-3d-fallback');
+            if (!wrap) return;
+            if (typeof THREE === 'undefined' || typeof THREE.OrbitControls === 'undefined') {
+                if (fallback) fallback.classList.remove('hidden');
+                return;
+            }
+            try {
+                const width = Math.max(wrap.clientWidth, 300);
+                const height = Math.max(wrap.clientHeight, 360);
+                const scene = new THREE.Scene();
+
+                const camera = new THREE.PerspectiveCamera(34, width / height, 0.1, 50);
+                camera.position.set(0.55, 1.28, 3.15);
+
+                const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+                renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+                renderer.setSize(width, height);
+                renderer.outputEncoding = THREE.sRGBEncoding;
+                wrap.appendChild(renderer.domElement);
+
+                // Clean clinical studio lighting
+                scene.add(new THREE.AmbientLight(0xffffff, 0.72));
+                const keyLight = new THREE.DirectionalLight(0xffffff, 0.68);
+                keyLight.position.set(2.5, 4, 3);
+                scene.add(keyLight);
+                const fillLight = new THREE.DirectionalLight(0xdbeafe, 0.38);
+                fillLight.position.set(-3, 2, -2);
+                scene.add(fillLight);
+
+                const { group, meshes } = buildHumanMeshGroup();
+                scene.add(group);
+
+                const markersGroup = new THREE.Group();
+                scene.add(markersGroup);
+
+                const controls = new THREE.OrbitControls(camera, renderer.domElement);
+                controls.target.set(0, 0.92, 0);
+                controls.enableDamping = true;
+                controls.dampingFactor = 0.08;
+                controls.minDistance = 1.1;
+                controls.maxDistance = 5.5;
+                controls.enablePan = false;
+                controls.update();
+
+                bm3D.scene = scene;
+                bm3D.camera = camera;
+                bm3D.renderer = renderer;
+                bm3D.controls = controls;
+                bm3D.bodyMeshes = meshes;
+                bm3D.markersGroup = markersGroup;
+                bm3D.raycaster = new THREE.Raycaster();
+                bm3D.pointer = new THREE.Vector2();
+                bm3D.wrap = wrap;
+                bm3D.initialized = true;
+
+                applyBodyMapControlsMode();
+                bindBodyMap3DPointerEvents(renderer.domElement);
+                syncBodyMap3DMarkers();
+
+                const animate = () => {
+                    bm3D.rafId = requestAnimationFrame(animate);
+                    controls.update();
+                    renderer.render(scene, camera);
+                };
+                animate();
+                if (fallback) fallback.classList.add('hidden');
+            } catch (err) {
+                console.warn('3D Body Map init error:', err);
+                if (fallback) fallback.classList.remove('hidden');
+            }
+        }
+
+        function resizeBodyMap3D() {
+            if (!bm3D.initialized || !bm3D.wrap || !bm3D.renderer || !bm3D.camera) return;
+            const w = Math.max(bm3D.wrap.clientWidth, 260);
+            const h = Math.max(bm3D.wrap.clientHeight, 320);
+            bm3D.camera.aspect = w / h;
+            bm3D.camera.updateProjectionMatrix();
+            bm3D.renderer.setSize(w, h);
+        }
+
+        function applyBodyMapControlsMode() {
+            if (!bm3D.controls) return;
+            bm3D.controls.enabled = (bodyMapMode === 'rotate');
+            if (bm3D.renderer?.domElement) {
+                bm3D.renderer.domElement.style.cursor = bodyMapMode === 'rotate' ? 'grab' : 'crosshair';
+            }
+        }
+
+        function raycastBodyMap(clientX, clientY) {
+            if (!bm3D.initialized || !bm3D.renderer) return null;
+            const rect = bm3D.renderer.domElement.getBoundingClientRect();
+            bm3D.pointer.x = ((clientX - rect.left) / rect.width) * 2 - 1;
+            bm3D.pointer.y = -((clientY - rect.top) / rect.height) * 2 + 1;
+            bm3D.raycaster.setFromCamera(bm3D.pointer, bm3D.camera);
+            const hits = bm3D.raycaster.intersectObjects(bm3D.bodyMeshes, false);
+            if (!hits.length) return null;
+            const hit = hits[0];
+            const worldNorm = hit.face
+                ? hit.face.normal.clone().transformDirection(hit.object.matrixWorld).normalize()
+                : new THREE.Vector3(0, 0, 1);
+            return { point: hit.point.clone(), normal: worldNorm, partKey: hit.object.userData.partKey || '' };
+        }
+
+        function addBodyMap3DPoint(hit, type) {
+            if (!hit) return;
+            const p = hit.point;
+            const n = hit.normal;
+            // For drag painting (pain/numb), throttle closely spaced dots for smooth clean marks
+            if ((type === 'pain' || type === 'numb') && bm3D.lastDrawPos && p.distanceTo(bm3D.lastDrawPos) < 0.042) {
+                return;
+            }
+            bm3D.lastDrawPos = p.clone();
+            const label = resolveAnatomicalLabel(hit.partKey, p);
+            const ptObj = {
+                type,
+                pos: [Math.round(p.x * 1000) / 1000, Math.round(p.y * 1000) / 1000, Math.round(p.z * 1000) / 1000],
+                norm: [Math.round(n.x * 1000) / 1000, Math.round(n.y * 1000) / 1000, Math.round(n.z * 1000) / 1000],
+                label
+            };
+            bodyMapState.points3d.push(ptObj);
+            addMarkerMeshToScene(ptObj);
+            rebuildBodyMapLabelsFromPoints();
+            renderBodyMapSummary();
+        }
+
+        function addMarkerMeshToScene(ptObj) {
+            if (!bm3D.markersGroup || typeof THREE === 'undefined') return;
+            const [x, y, z] = ptObj.pos;
+            const [nx, ny, nz] = ptObj.norm || [0, 0, 1];
+            const norm = new THREE.Vector3(nx, ny, nz).normalize();
+            const offset = ptObj.type === 'tender' ? 0.014 : 0.008;
+            const posVec = new THREE.Vector3(x, y, z).addScaledVector(norm, offset);
+
+            if (ptObj.type === 'tender') {
+                // Crisp 3D Cross (×) flush to surface normal
+                const cross = new THREE.Group();
+                const mat = new THREE.MeshBasicMaterial({ color: 0xea580c });
+                const barGeo = new THREE.BoxGeometry(0.058, 0.015, 0.01);
+                const b1 = new THREE.Mesh(barGeo, mat);
+                b1.rotation.z = Math.PI / 4;
+                const b2 = new THREE.Mesh(barGeo, mat);
+                b2.rotation.z = -Math.PI / 4;
+                cross.add(b1, b2);
+                cross.position.copy(posVec);
+                cross.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), norm);
+                bm3D.markersGroup.add(cross);
+            } else {
+                const color = ptObj.type === 'numb' ? 0x2563eb : 0xe11d48;
+                const dot = new THREE.Mesh(
+                    new THREE.SphereGeometry(0.024, 12, 10),
+                    new THREE.MeshBasicMaterial({ color })
+                );
+                dot.position.copy(posVec);
+                bm3D.markersGroup.add(dot);
+            }
+        }
+
+        function syncBodyMap3DMarkers() {
+            if (!bm3D.markersGroup) return;
+            while (bm3D.markersGroup.children.length > 0) {
+                bm3D.markersGroup.remove(bm3D.markersGroup.children[0]);
+            }
+            (bodyMapState.points3d || []).forEach(addMarkerMeshToScene);
+        }
+
+        function bindBodyMap3DPointerEvents(domEl) {
+            const onDown = (ev) => {
+                if (bodyMapMode === 'rotate') return;
+                const pt = ev.touches ? ev.touches[0] : ev;
+                const hit = raycastBodyMap(pt.clientX, pt.clientY);
+                if (!hit) return;
+                ev.preventDefault();
+                bm3D.isDrawing = (bodyMapMode === 'pain' || bodyMapMode === 'numb');
+                bm3D.lastDrawPos = null;
+                addBodyMap3DPoint(hit, bodyMapMode);
+            };
+            const onMove = (ev) => {
+                if (!bm3D.isDrawing || (bodyMapMode !== 'pain' && bodyMapMode !== 'numb')) return;
+                const pt = ev.touches ? ev.touches[0] : ev;
+                const hit = raycastBodyMap(pt.clientX, pt.clientY);
+                if (!hit) return;
+                ev.preventDefault();
+                addBodyMap3DPoint(hit, bodyMapMode);
+            };
+            const onUp = () => {
+                bm3D.isDrawing = false;
+                bm3D.lastDrawPos = null;
+            };
+            domEl.addEventListener('mousedown', onDown);
+            window.addEventListener('mousemove', onMove);
+            window.addEventListener('mouseup', onUp);
+            domEl.addEventListener('touchstart', onDown, { passive: false });
+            domEl.addEventListener('touchmove', onMove, { passive: false });
+            window.addEventListener('touchend', onUp);
         }
 
         function setBodyMapMode(mode) {
-            bodyMapMode = mode === 'numb' ? 'numb' : 'pain';
+            const valid = ['pain', 'numb', 'tender', 'rotate'];
+            bodyMapMode = valid.includes(mode) ? mode : 'pain';
             document.querySelectorAll('.bm-mode-btn').forEach(btn => {
                 const m = btn.getAttribute('data-bm-mode');
                 const active = m === bodyMapMode;
-                btn.classList.toggle('bg-rose-600', active && m === 'pain');
-                btn.classList.toggle('bg-blue-600', active && m === 'numb');
-                btn.classList.toggle('text-white', active);
-                btn.classList.toggle('bg-white', !active);
-                btn.classList.toggle('border', !active);
-                btn.classList.toggle('border-slate-200', !active);
-                btn.classList.toggle('text-slate-600', !active);
+                btn.classList.remove('bg-rose-600', 'bg-blue-600', 'bg-orange-600', 'bg-slate-800', 'text-white', 'bg-white', 'border', 'border-slate-200', 'text-slate-600');
+                if (active) {
+                    const bg = m === 'pain' ? 'bg-rose-600' : m === 'numb' ? 'bg-blue-600' : m === 'tender' ? 'bg-orange-600' : 'bg-slate-800';
+                    btn.classList.add(bg, 'text-white');
+                } else {
+                    btn.classList.add('bg-white', 'border', 'border-slate-200', 'text-slate-600');
+                }
             });
+            const hint = document.getElementById('bm-mode-hint');
+            if (hint) hint.textContent = BM_MODE_HINTS[bodyMapMode] || '';
+            applyBodyMapControlsMode();
         }
 
-        function toggleBodyMapZone(zone) {
-            if (!zone) return;
-            const list = bodyMapState[bodyMapMode];
-            const idx = list.indexOf(zone);
-            if (idx !== -1) list.splice(idx, 1);
-            else list.push(zone);
-            renderBodyMap();
+        function setBodyMapView(view) {
+            if (!bm3D.initialized || !bm3D.camera || !bm3D.controls) return;
+            const views = {
+                front: [0, 1.0, 3.25],
+                back: [0, 1.0, -3.25],
+                left: [3.25, 1.0, 0],
+                right: [-3.25, 1.0, 0],
+                reset: [0.55, 1.28, 3.15]
+            };
+            const p = views[view] || views.reset;
+            bm3D.camera.position.set(p[0], p[1], p[2]);
+            bm3D.controls.target.set(0, 0.92, 0);
+            bm3D.controls.update();
+        }
+
+        function rebuildBodyMapLabelsFromPoints() {
+            const painSet = new Set(bmLegacy.pain);
+            const numbSet = new Set(bmLegacy.numb);
+            const tenderSet = new Set(bmLegacy.tender);
+            (bodyMapState.points3d || []).forEach(pt => {
+                if (!pt.label) return;
+                if (pt.type === 'pain') painSet.add(pt.label);
+                else if (pt.type === 'numb') numbSet.add(pt.label);
+                else if (pt.type === 'tender') tenderSet.add(pt.label);
+            });
+            bodyMapState.pain = [...painSet];
+            bodyMapState.numb = [...numbSet];
+            bodyMapState.tender = [...tenderSet];
+        }
+
+        function undoBodyMap3D() {
+            if (!bodyMapState.points3d.length) return;
+            bodyMapState.points3d.pop();
+            syncBodyMap3DMarkers();
+            rebuildBodyMapLabelsFromPoints();
+            renderBodyMapSummary();
         }
 
         function clearBodyMap() {
-            bodyMapState = { pain: [], numb: [] };
-            renderBodyMap();
+            bmLegacy = { pain: [], numb: [], tender: [] };
+            bodyMapState = { pain: [], numb: [], tender: [], points3d: [] };
+            syncBodyMap3DMarkers();
+            renderBodyMapSummary();
         }
 
         function collectBodyMap() {
-            if (!bodyMapState.pain.length && !bodyMapState.numb.length) return null;
-            return { pain: [...bodyMapState.pain], numb: [...bodyMapState.numb] };
+            rebuildBodyMapLabelsFromPoints();
+            const hasAny = bodyMapState.pain.length || bodyMapState.numb.length || bodyMapState.tender.length || bodyMapState.points3d.length;
+            if (!hasAny) return null;
+            return {
+                pain: [...bodyMapState.pain],
+                numb: [...bodyMapState.numb],
+                tender: [...bodyMapState.tender],
+                points3d: bodyMapState.points3d.map(pt => ({ ...pt, pos: [...pt.pos], norm: [...pt.norm] }))
+            };
         }
 
         function fillBodyMap(bm) {
-            bodyMapState = {
-                pain: Array.isArray(bm?.pain) ? [...bm.pain] : [],
-                numb: Array.isArray(bm?.numb) ? [...bm.numb] : []
+            const pts = Array.isArray(bm?.points3d) ? bm.points3d.map(pt => ({ ...pt })) : [];
+            const ptLabels = {
+                pain: new Set(pts.filter(x => x.type === 'pain').map(x => x.label)),
+                numb: new Set(pts.filter(x => x.type === 'numb').map(x => x.label)),
+                tender: new Set(pts.filter(x => x.type === 'tender').map(x => x.label))
             };
-            renderBodyMap();
+            // Preserve legacy 2D labels that don't have 3D points (100% backward compatible)
+            bmLegacy = {
+                pain: (Array.isArray(bm?.pain) ? bm.pain : []).filter(l => !ptLabels.pain.has(l)),
+                numb: (Array.isArray(bm?.numb) ? bm.numb : []).filter(l => !ptLabels.numb.has(l)),
+                tender: (Array.isArray(bm?.tender) ? bm.tender : []).filter(l => !ptLabels.tender.has(l))
+            };
+            bodyMapState = { pain: [], numb: [], tender: [], points3d: pts };
+            rebuildBodyMapLabelsFromPoints();
+            syncBodyMap3DMarkers();
+            renderBodyMapSummary();
         }
 
         function renderBodyMap() {
-            const painSet = new Set(bodyMapState.pain);
-            const numbSet = new Set(bodyMapState.numb);
-            document.querySelectorAll('[data-bm-zone]').forEach(el => {
-                const z = el.getAttribute('data-bm-zone');
-                const hasPain = painSet.has(z);
-                const hasNumb = numbSet.has(z);
-                if (hasPain && hasNumb) {
-                    el.setAttribute('fill', '#7c3aed');
-                    el.setAttribute('fill-opacity', '0.85');
-                    el.setAttribute('stroke', '#5b21b6');
-                } else if (hasPain) {
-                    el.setAttribute('fill', '#e11d48');
-                    el.setAttribute('fill-opacity', '0.82');
-                    el.setAttribute('stroke', '#be123c');
-                } else if (hasNumb) {
-                    el.setAttribute('fill', '#2563eb');
-                    el.setAttribute('fill-opacity', '0.82');
-                    el.setAttribute('stroke', '#1d4ed8');
-                } else {
-                    el.setAttribute('fill', '#ffffff');
-                    el.setAttribute('fill-opacity', '0.7');
-                    el.setAttribute('stroke', '#94a3b8');
-                }
-            });
+            syncBodyMap3DMarkers();
+            renderBodyMapSummary();
+        }
 
-            const total = bodyMapState.pain.length + bodyMapState.numb.length;
+        function renderBodyMapSummary() {
+            const pts = bodyMapState.points3d || [];
+            const cPain = pts.filter(x => x.type === 'pain').length;
+            const cNumb = pts.filter(x => x.type === 'numb').length;
+            const cTender = pts.filter(x => x.type === 'tender').length;
+            const totalLabels = bodyMapState.pain.length + bodyMapState.numb.length + bodyMapState.tender.length;
+            const totalCount = pts.length > 0 ? pts.length : totalLabels;
+
             const badge = document.getElementById('bm-count-badge');
             if (badge) {
-                badge.textContent = `${total} จุด`;
-                badge.classList.toggle('hidden', total === 0);
+                if (pts.length > 0) {
+                    const bParts = [];
+                    if (cPain) bParts.push(`ปวด ${cPain}`);
+                    if (cNumb) bParts.push(`ชา ${cNumb}`);
+                    if (cTender) bParts.push(`กดเจ็บ ${cTender}`);
+                    badge.textContent = bParts.join(' • ');
+                } else {
+                    badge.textContent = `${totalCount} จุด`;
+                }
+                badge.classList.toggle('hidden', totalCount === 0);
             }
+
             const summary = document.getElementById('bm-selected-summary');
             if (summary) {
-                if (total === 0) {
-                    summary.innerHTML = 'แตะที่จุดบนแผนภาพเพื่อบันทึกตำแหน่งที่ปวดหรือชา';
+                if (totalCount === 0) {
+                    summary.innerHTML = 'แตะหรือลากบนโมเดล 3D เพื่อบันทึกจุดปวด ชา หรือกดเจ็บ';
                 } else {
                     const parts = [];
-                    if (bodyMapState.pain.length) parts.push(`<span class="text-rose-600 font-medium">ปวด:</span> ${escapeHtml(bodyMapState.pain.join(', '))}`);
-                    if (bodyMapState.numb.length) parts.push(`<span class="text-blue-600 font-medium">ชา:</span> ${escapeHtml(bodyMapState.numb.join(', '))}`);
+                    if (bodyMapState.pain.length) parts.push(`<span class="text-rose-600 font-semibold">ปวด${cPain ? ` (${cPain})` : ''}:</span> ${escapeHtml(bodyMapState.pain.join(', '))}`);
+                    if (bodyMapState.numb.length) parts.push(`<span class="text-blue-600 font-semibold">ชา${cNumb ? ` (${cNumb})` : ''}:</span> ${escapeHtml(bodyMapState.numb.join(', '))}`);
+                    if (bodyMapState.tender.length) parts.push(`<span class="text-orange-600 font-semibold">กดเจ็บ ×${cTender ? ` (${cTender})` : ''}:</span> ${escapeHtml(bodyMapState.tender.join(', '))}`);
                     summary.innerHTML = parts.join(' &nbsp;•&nbsp; ');
                 }
             }
         }
 
         function bodyMapSummaryHtml(bm) {
-            if (!bm || (!bm.pain?.length && !bm.numb?.length)) return '';
+            if (!bm || (!bm.pain?.length && !bm.numb?.length && !bm.tender?.length && !bm.points3d?.length)) return '';
+            const pts = Array.isArray(bm.points3d) ? bm.points3d : [];
+            const cPain = pts.filter(x => x.type === 'pain').length;
+            const cNumb = pts.filter(x => x.type === 'numb').length;
+            const cTender = pts.filter(x => x.type === 'tender').length;
             const parts = [];
-            if (bm.pain?.length) parts.push(`<span class="text-rose-600 font-medium">ปวด:</span> ${escapeHtml(bm.pain.join(', '))}`);
-            if (bm.numb?.length) parts.push(`<span class="text-blue-600 font-medium">ชา:</span> ${escapeHtml(bm.numb.join(', '))}`);
+            if (bm.pain?.length) parts.push(`<span class="text-rose-600 font-medium">ปวด${cPain ? ` (${cPain})` : ''}:</span> ${escapeHtml(bm.pain.join(', '))}`);
+            if (bm.numb?.length) parts.push(`<span class="text-blue-600 font-medium">ชา${cNumb ? ` (${cNumb})` : ''}:</span> ${escapeHtml(bm.numb.join(', '))}`);
+            if (bm.tender?.length) parts.push(`<span class="text-orange-600 font-medium">กดเจ็บ ×${cTender ? ` (${cTender})` : ''}:</span> ${escapeHtml(bm.tender.join(', '))}`);
             return parts.join(' • ');
         }
 
@@ -7013,6 +7388,7 @@ service cloud.firestore {
 
         // --- EMR Dynamic Assessment Module (3 Tabs: Subjective & Precautions / Physical Exam / Outcome & Plan) ---
         const EMR_OUTCOMES = {
+            NEURO: ['Barthel Index', 'BBS', 'TIS', 'mRS'],
             ORTHO_PAIN: ['NDI', 'ODI', 'RMQ', 'QuickDASH', 'LEFS'],
             TKA: ['KOOS-JR', 'OKS'],
             THA: ['HOOS-JR', 'OHS'],
@@ -7028,10 +7404,11 @@ service cloud.firestore {
         ];
         const EMR_T6_OR_ABOVE = new Set(['C1','C2','C3','C4','C5','C6','C7','C8','T1','T2','T3','T4','T5','T6']);
 
-        let emrState = { tab: 'subjective', category: 'ORTHO_PAIN', data: {} };
+        let emrState = { tab: 'subjective', category: 'NEURO', data: {} };
 
         function mapPatientCaseTypeToEmrCategory(caseType) {
             const ct = normalizeCaseType(caseType);
+            if (ct === 'neuro') return 'NEURO';
             if (ct === 'postop_tka') return 'TKA';
             if (ct === 'postop_tha') return 'THA';
             if (ct === 'postop_spine') return 'SPINE';
@@ -7039,8 +7416,38 @@ service cloud.firestore {
             return 'ORTHO_PAIN';
         }
 
+        function applyEmrBalanceVisibility(cat) {
+            const wrapper = document.getElementById('neuro-balance-wrapper');
+            const hint = document.getElementById('nb-wrapper-hint');
+            const acc1 = document.getElementById('nb-acc-1');
+            const acc2 = document.getElementById('nb-acc-2');
+            const acc3 = document.getElementById('nb-acc-3');
+            if (!wrapper) return;
+
+            if (cat === 'NEURO') {
+                wrapper.classList.remove('hidden');
+                wrapper.open = true;
+                if (acc1) acc1.classList.remove('hidden');
+                if (acc2) acc2.classList.remove('hidden');
+                if (acc3) acc3.classList.remove('hidden');
+                if (hint) { hint.textContent = ''; hint.classList.add('hidden'); }
+            } else if (cat === 'TKA' || cat === 'THA') {
+                wrapper.classList.remove('hidden');
+                wrapper.open = true;
+                if (acc1) acc1.classList.remove('hidden');
+                if (acc2) acc2.classList.add('hidden');
+                if (acc3) acc3.classList.remove('hidden');
+                if (hint) { hint.textContent = 'แสดงหมวด 1 & 3'; hint.classList.remove('hidden'); }
+            } else {
+                // ORTHO_PAIN, SPINE, ACLR, SCI: hide #neuro-balance-wrapper completely (values stay in DOM & remain saved)
+                wrapper.classList.add('hidden');
+                wrapper.open = false;
+                if (hint) { hint.textContent = ''; hint.classList.add('hidden'); }
+            }
+        }
+
         function getEmrCategory() {
-            return document.getElementById('emr-category')?.value || emrState.category || 'ORTHO_PAIN';
+            return document.getElementById('emr-category')?.value || emrState.category || 'NEURO';
         }
 
         function switchEmrTab(tab) {
@@ -7087,8 +7494,9 @@ service cloud.firestore {
 
         function onEmrCategoryChange(cat) {
             emrState.data = collectEmrModuleData();
-            emrState.category = cat || 'ORTHO_PAIN';
+            emrState.category = cat || 'NEURO';
             renderEmrPanes();
+            applyEmrBalanceVisibility(emrState.category);
             updateEmrCalculations();
         }
 
@@ -7225,7 +7633,62 @@ service cloud.firestore {
 
             // --- TAB 2: Physical Exam (Dynamic by Category) ---
             let examHtml = '';
-            if (cat === 'ORTHO_PAIN') {
+            if (cat === 'NEURO') {
+                const brunnOpts = ['I','II','III','IV','V','VI'];
+                const masOpts = ['0','1','1+','2','3','4'];
+                const sitOpts = ['Good','Fair','Poor'];
+                examHtml = `
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                        <div>
+                            <label class="sp-lb">Affected Side (ข้างที่อ่อนแรง)</label>
+                            <select data-emr="neuro_affected" onchange="onEmrFieldChange()" class="sp-in">
+                                <option value="">-</option>
+                                ${['L','R','Bilateral'].map(x => `<option value="${x}" ${d.neuro_affected===x?'selected':''}>${x}</option>`).join('')}
+                            </select>
+                        </div>
+                        <div>
+                            <label class="sp-lb">Barthel Index (0–100)</label>
+                            <input type="number" min="0" max="100" step="5" data-emr="neuro_barthel" value="${escapeHtml(d.neuro_barthel || '')}" onchange="onEmrFieldChange()" placeholder="เช่น 65" class="sp-in">
+                        </div>
+                        <div>
+                            <label class="sp-lb">5xSTS (วินาที)</label>
+                            <input type="number" step="0.1" min="0" data-emr="neuro_sts5x" value="${escapeHtml(d.neuro_sts5x || '')}" onchange="onEmrFieldChange()" placeholder="เช่น 16.5" class="sp-in">
+                        </div>
+                        <div>
+                            <label class="sp-lb">Shoulder Sublux / Pain</label>
+                            <input type="text" data-emr="neuro_shoulder" value="${escapeHtml(d.neuro_shoulder || '')}" onchange="onEmrFieldChange()" placeholder="เช่น Sublux 1 finger / ปวด 4/10" class="sp-in">
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        <div class="p-3 rounded-xl bg-slate-50/70 border border-slate-200 space-y-2">
+                            <p class="font-semibold text-slate-700">Brunnstrom Stage (I–VI)</p>
+                            <div class="grid grid-cols-3 gap-2">
+                                <div><label class="sp-lb">UE</label><select data-emr="neuro_bsUe" onchange="onEmrFieldChange()" class="sp-in"><option value="">-</option>${brunnOpts.map(x => `<option value="${x}" ${d.neuro_bsUe===x?'selected':''}>Stage ${x}</option>`).join('')}</select></div>
+                                <div><label class="sp-lb">Hand</label><select data-emr="neuro_bsHand" onchange="onEmrFieldChange()" class="sp-in"><option value="">-</option>${brunnOpts.map(x => `<option value="${x}" ${d.neuro_bsHand===x?'selected':''}>Stage ${x}</option>`).join('')}</select></div>
+                                <div><label class="sp-lb">LE</label><select data-emr="neuro_bsLe" onchange="onEmrFieldChange()" class="sp-in"><option value="">-</option>${brunnOpts.map(x => `<option value="${x}" ${d.neuro_bsLe===x?'selected':''}>Stage ${x}</option>`).join('')}</select></div>
+                            </div>
+                        </div>
+                        <div class="p-3 rounded-xl bg-slate-50/70 border border-slate-200 space-y-2">
+                            <p class="font-semibold text-slate-700">MAS Spasticity &amp; Sitting Balance</p>
+                            <div class="grid grid-cols-4 gap-2">
+                                <div><label class="sp-lb">MAS UE</label><select data-emr="neuro_masUe" onchange="onEmrFieldChange()" class="sp-in"><option value="">-</option>${masOpts.map(x => `<option value="${x}" ${d.neuro_masUe===x?'selected':''}>${x}</option>`).join('')}</select></div>
+                                <div><label class="sp-lb">MAS LE</label><select data-emr="neuro_masLe" onchange="onEmrFieldChange()" class="sp-in"><option value="">-</option>${masOpts.map(x => `<option value="${x}" ${d.neuro_masLe===x?'selected':''}>${x}</option>`).join('')}</select></div>
+                                <div><label class="sp-lb">Sit Static</label><select data-emr="neuro_sitStatic" onchange="onEmrFieldChange()" class="sp-in"><option value="">-</option>${sitOpts.map(x => `<option value="${x}" ${d.neuro_sitStatic===x?'selected':''}>${x}</option>`).join('')}</select></div>
+                                <div><label class="sp-lb">Sit Dynamic</label><select data-emr="neuro_sitDynamic" onchange="onEmrFieldChange()" class="sp-in"><option value="">-</option>${sitOpts.map(x => `<option value="${x}" ${d.neuro_sitDynamic===x?'selected':''}>${x}</option>`).join('')}</select></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="p-3 rounded-xl bg-slate-50/70 border border-slate-200 space-y-1.5">
+                        <p class="font-semibold text-slate-700">Neuro Screening (ติ๊กสิ่งที่พบ)</p>
+                        <div class="flex flex-wrap gap-2">
+                            <label class="sp-chip inline-flex items-center gap-1.5 cursor-pointer"><input type="checkbox" data-emr="neuro_neglect" ${d.neuro_neglect?'checked':''} onchange="onEmrFieldChange()" class="rounded text-blue-600"> Neglect</label>
+                            <label class="sp-chip inline-flex items-center gap-1.5 cursor-pointer"><input type="checkbox" data-emr="neuro_aphasia" ${d.neuro_aphasia?'checked':''} onchange="onEmrFieldChange()" class="rounded text-blue-600"> Aphasia</label>
+                            <label class="sp-chip inline-flex items-center gap-1.5 cursor-pointer"><input type="checkbox" data-emr="neuro_dysphagia" ${d.neuro_dysphagia?'checked':''} onchange="onEmrFieldChange()" class="rounded text-blue-600"> Dysphagia</label>
+                            <label class="sp-chip inline-flex items-center gap-1.5 cursor-pointer"><input type="checkbox" data-emr="neuro_clonus" ${d.neuro_clonus?'checked':''} onchange="onEmrFieldChange()" class="rounded text-blue-600"> Clonus</label>
+                            <label class="sp-chip inline-flex items-center gap-1.5 cursor-pointer"><input type="checkbox" data-emr="neuro_cognitive" ${d.neuro_cognitive?'checked':''} onchange="onEmrFieldChange()" class="rounded text-blue-600"> Cognitive</label>
+                        </div>
+                    </div>`;
+            } else if (cat === 'ORTHO_PAIN') {
                 examHtml = `
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                         <div><label class="sp-lb">AROM / PROM (กระชับ + Painful arc)</label><input type="text" data-emr="op_rom" value="${escapeHtml(d.op_rom || '')}" onchange="onEmrFieldChange()" placeholder="เช่น Shd Flex A 120°/P 140°, Painful arc 70–110°" class="sp-in"></div>
@@ -7413,8 +7876,8 @@ service cloud.firestore {
         function populateEmrModule(v, isEditMode) {
             const p = patients.find(x => x.id === currentPatientId);
             const fallbackCat = mapPatientCaseTypeToEmrCategory(p?.caseType);
-            // Backward compatibility: old visits without category/moduleData default safely to ORTHO_PAIN / empty
-            const cat = (v && v.category) ? v.category : (isEditMode ? 'ORTHO_PAIN' : fallbackCat);
+            // Default to patient's caseType (e.g. neuro -> NEURO) for new visits or old visits without saved category
+            const cat = (v && v.category) ? v.category : fallbackCat;
             const md = (v && v.moduleData && typeof v.moduleData === 'object') ? { ...v.moduleData } : {};
             // Pre-fill Post-op header from patient profile for new visits when empty
             if (!isEditMode && p && EMR_POSTOP_CATS.includes(cat)) {
@@ -7430,6 +7893,7 @@ service cloud.firestore {
             const sel = document.getElementById('emr-category');
             if (sel) sel.value = cat;
             renderEmrPanes();
+            applyEmrBalanceVisibility(cat);
             updateEmrCalculations();
         }
 
@@ -7438,6 +7902,14 @@ service cloud.firestore {
             if (!md || typeof md !== 'object') return '';
             const bits = [];
             const e = escapeHtml;
+            if (md.neuro_affected) bits.push(`Affected: <b>${e(md.neuro_affected)}</b>`);
+            if (md.neuro_bsUe || md.neuro_bsHand || md.neuro_bsLe) bits.push(`Brunnstrom UE ${e(md.neuro_bsUe || '-')}/Hand ${e(md.neuro_bsHand || '-')}/LE ${e(md.neuro_bsLe || '-')}`);
+            if (md.neuro_masUe || md.neuro_masLe) bits.push(`MAS UE ${e(md.neuro_masUe || '-')}/LE ${e(md.neuro_masLe || '-')}`);
+            if (md.neuro_sitStatic || md.neuro_sitDynamic) bits.push(`Sitting S:${e(md.neuro_sitStatic || '-')}/D:${e(md.neuro_sitDynamic || '-')}`);
+            if (md.neuro_barthel) bits.push(`Barthel: <b>${e(md.neuro_barthel)}</b>`);
+            if (md.neuro_sts5x) bits.push(`5xSTS: <b>${e(md.neuro_sts5x)}s</b>`);
+            const scr = [md.neuro_neglect && 'Neglect', md.neuro_aphasia && 'Aphasia', md.neuro_dysphagia && 'Dysphagia', md.neuro_clonus && 'Clonus', md.neuro_cognitive && 'Cognitive'].filter(Boolean);
+            if (scr.length) bits.push(`Screen: ${scr.join(', ')}`);
             if (md.surgeryDate) bits.push(`วันผ่าตัด: <b>${formatDateTH(md.surgeryDate)}</b>${md.surgicalSide ? ` (${e(md.surgicalSide)})` : ''}${md.weightBearing ? ` • ${e(md.weightBearing)}` : ''}`);
             if (md.nprsRest || md.nprsMove) bits.push(`NPRS Rest ${e(md.nprsRest || '-')} / Move ${e(md.nprsMove || '-')}`);
             if (md.thaApproach) bits.push(`Approach: ${e(md.thaApproach)}`);

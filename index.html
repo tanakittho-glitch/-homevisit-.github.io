@@ -806,16 +806,6 @@
                             <div id="emr-pane-subjective" class="emr-pane space-y-4"></div>
                             <div id="emr-pane-exam" class="emr-pane hidden space-y-4">
                                 <div id="emr-pane-exam-dynamic" class="space-y-4"></div>
-                                <!-- ROM & Flexibility (moved into EMR Assessment Module; persistent across category switches) -->
-                                <div class="bg-slate-50 p-3 rounded-xl border border-slate-200/80 space-y-2">
-                                    <div class="flex flex-wrap items-center justify-between gap-2">
-                                        <p class="font-semibold text-slate-700">ROM &amp; ความยืดหยุ่น (บันทึกเพิ่มเติม)</p>
-                                        <button type="button" onclick="openGoniometerModal()" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-medium transition-colors shadow-sm">
-                                            <i data-lucide="compass" class="w-3.5 h-3.5"></i> กล้องวัดมุม ROM
-                                        </button>
-                                    </div>
-                                    <textarea id="v-rom-note" rows="3" placeholder="เช่น Hip flexion R 110° / L 120°, Knee ext lag R 5°, Tight hamstring (SLR 55°), Ankle DF limited..." class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white outline-none focus:border-blue-500"></textarea>
-                                </div>
 
                                                     <!-- Collapsible Neuro / Balance / MMT Group (auto-collapsed for Ortho & Sport Rehab) -->
                                 <details id="neuro-balance-wrapper" open class="group border border-slate-200/80 rounded-xl bg-white">
@@ -5501,7 +5491,8 @@ service cloud.firestore {
             });
             document.getElementById('v-dynamic-device').value = v.dynamicDevice || '';
 
-            document.getElementById('v-rom-note').value = v.romNote || '';
+            const romNoteEl = document.getElementById('v-rom-note');
+            if (romNoteEl) romNoteEl.value = v.romNote || '';
             const sen = v.sensation || {};
             const senLt = document.getElementById('sen-lt'); if (senLt) senLt.value = sen.lt || '';
             const senPp = document.getElementById('sen-pp'); if (senPp) senPp.value = sen.pp || '';
@@ -6054,7 +6045,7 @@ service cloud.firestore {
                 },
                 dynamicBal: [...document.querySelectorAll('input[name="db-check"]:checked')].map(el => el.value),
                 dynamicDevice: document.getElementById('v-dynamic-device').value.trim(),
-                romNote: document.getElementById('v-rom-note').value.trim(),
+                romNote: document.getElementById('v-rom-note')?.value.trim() ?? (existingVisitForPreserve?.romNote || ''),
                 sensation: (document.getElementById('sen-lt')) ? {
                     lt: document.getElementById('sen-lt').value,
                     pp: document.getElementById('sen-pp').value,
@@ -7855,17 +7846,25 @@ service cloud.firestore {
                         </div>
                     </div>`;
             } else if (cat === 'ORTHO_PAIN') {
+                const gonioBtn = `<button type="button" onclick="openGoniometerModal()" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-[10px] font-semibold transition-colors shadow-sm shrink-0"><i data-lucide="compass" class="w-3 h-3"></i> กล้องวัดมุม ROM</button>`;
                 examHtml = `
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                        <div><label class="sp-lb">AROM / PROM (กระชับ + Painful arc)</label><input type="text" data-emr="op_rom" value="${escapeHtml(d.op_rom || '')}" onchange="onEmrFieldChange()" placeholder="เช่น Shd Flex A 120°/P 140°, Painful arc 70–110°" class="sp-in"></div>
+                        <div>
+                            <div class="flex items-center justify-between gap-1.5 mb-0.5"><label class="sp-lb !mb-0">AROM / PROM (กระชับ + Painful arc)</label>${gonioBtn}</div>
+                            <input type="text" data-emr="op_rom" value="${escapeHtml(d.op_rom || '')}" onchange="onEmrFieldChange()" placeholder="เช่น Shd Flex A 120°/P 140°, Painful arc 70–110°" class="sp-in">
+                        </div>
                         <div><label class="sp-lb">MMT (เฉพาะมัดที่อ่อนแรง)</label><input type="text" data-emr="op_mmt" value="${escapeHtml(d.op_mmt || '')}" onchange="onEmrFieldChange()" placeholder="เช่น Supraspinatus 4-/5" class="sp-in"></div>
                         <div class="sm:col-span-2"><label class="sp-lb">Special Test (เฉพาะที่ Positive)</label><input type="text" data-emr="op_special" value="${escapeHtml(d.op_special || '')}" onchange="onEmrFieldChange()" placeholder="เช่น Hawkins-Kennedy (+), Empty can (+)" class="sp-in"></div>
                     </div>`;
             } else if (cat === 'TKA') {
+                const gonioBtn = `<button type="button" onclick="openGoniometerModal()" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-[10px] font-semibold transition-colors shadow-sm shrink-0"><i data-lucide="compass" class="w-3 h-3"></i> กล้องวัดมุม ROM</button>`;
                 examHtml = `
                     <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
                         <div><label class="sp-lb">Wound status</label><select data-emr="tka_wound" onchange="onEmrFieldChange()" class="sp-in"><option value="">-</option>${['Clean / Dry / Intact','บวม/แดง/ซึม (เฝ้าระวัง)','ตัดไหมแล้ว'].map(x => `<option value="${x}" ${d.tka_wound===x?'selected':''}>${x}</option>`).join('')}</select></div>
-                        <div><label class="sp-lb">Knee ROM (Flex/Ext)</label><input type="text" data-emr="tka_rom" value="${escapeHtml(d.tka_rom || '')}" onchange="onEmrFieldChange()" placeholder="เช่น 0–105°" class="sp-in"></div>
+                        <div class="col-span-2 sm:col-span-1">
+                            <div class="flex items-center justify-between gap-1.5 mb-0.5"><label class="sp-lb !mb-0">Knee ROM (Flex/Ext)</label>${gonioBtn}</div>
+                            <input type="text" data-emr="tka_rom" value="${escapeHtml(d.tka_rom || '')}" onchange="onEmrFieldChange()" placeholder="เช่น 0–105°" class="sp-in">
+                        </div>
                         <div><label class="sp-lb">Extension Lag (°)</label><input type="number" step="1" data-emr="tka_extLag" value="${escapeHtml(d.tka_extLag || '')}" onchange="onEmrFieldChange()" placeholder="เช่น 5" class="sp-in"></div>
                         <div><label class="sp-lb">Patellar Mobility</label><select data-emr="tka_patella" onchange="onEmrFieldChange()" class="sp-in"><option value="">-</option><option value="Normal" ${d.tka_patella==='Normal'?'selected':''}>Normal</option><option value="Hypomobile" ${d.tka_patella==='Hypomobile'?'selected':''}>Hypomobile</option></select></div>
                         <div><label class="sp-lb">Gait &amp; Assistive Device</label><input type="text" data-emr="tka_gait" value="${escapeHtml(d.tka_gait || '')}" onchange="onEmrFieldChange()" placeholder="เช่น Walker, 4-point" class="sp-in"></div>
@@ -7874,9 +7873,13 @@ service cloud.firestore {
                     <label class="sp-chip inline-flex items-center gap-1.5 cursor-pointer"><input type="checkbox" data-emr="tka_slrNoLag" ${d.tka_slrNoLag?'checked':''} onchange="onEmrFieldChange()" class="rounded text-blue-600"> Quad Activation: SLR without lag</label>
                     ${emrCircBlock('tka', d)}`;
             } else if (cat === 'THA') {
+                const gonioBtn = `<button type="button" onclick="openGoniometerModal()" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-[10px] font-semibold transition-colors shadow-sm shrink-0"><i data-lucide="compass" class="w-3 h-3"></i> กล้องวัดมุม ROM</button>`;
                 examHtml = `
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                        <div><label class="sp-lb">Hip ROM (Safe Zone)</label><input type="text" data-emr="tha_rom" value="${escapeHtml(d.tha_rom || '')}" onchange="onEmrFieldChange()" placeholder="เช่น Flex 75° (Safe), Abd 25°" class="sp-in"></div>
+                        <div>
+                            <div class="flex items-center justify-between gap-1.5 mb-0.5"><label class="sp-lb !mb-0">Hip ROM (Safe Zone)</label>${gonioBtn}</div>
+                            <input type="text" data-emr="tha_rom" value="${escapeHtml(d.tha_rom || '')}" onchange="onEmrFieldChange()" placeholder="เช่น Flex 75° (Safe), Abd 25°" class="sp-in">
+                        </div>
                         <div><label class="sp-lb">Hip Abductor MMT &amp; Trendelenburg</label><input type="text" data-emr="tha_abd" value="${escapeHtml(d.tha_abd || '')}" onchange="onEmrFieldChange()" placeholder="เช่น Abd 3+/5, Trendelenburg (-)" class="sp-in"></div>
                         <div><label class="sp-lb">Leg Length Discrepancy (cm)</label><input type="text" data-emr="tha_lld" value="${escapeHtml(d.tha_lld || '')}" onchange="onEmrFieldChange()" placeholder="เช่น 0.5 cm" class="sp-in"></div>
                         <div><label class="sp-lb">Gait / Transfer</label><input type="text" data-emr="tha_gait" value="${escapeHtml(d.tha_gait || '')}" onchange="onEmrFieldChange()" placeholder="เช่น Walker, Supine-to-sit ind." class="sp-in"></div>
@@ -7900,9 +7903,13 @@ service cloud.firestore {
                         <div><label class="sp-lb">Bed Mobility (Log Roll)</label><input type="text" data-emr="sp_logroll" value="${escapeHtml(d.sp_logroll || '')}" onchange="onEmrFieldChange()" placeholder="เช่น Independent / SBA" class="sp-in"></div>
                     </div>`;
             } else if (cat === 'ACLR') {
+                const gonioBtn = `<button type="button" onclick="openGoniometerModal()" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-[10px] font-semibold transition-colors shadow-sm shrink-0"><i data-lucide="compass" class="w-3 h-3"></i> กล้องวัดมุม ROM</button>`;
                 examHtml = `
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                        <div><label class="sp-lb">Knee ROM (เน้น Full Passive Ext)</label><input type="text" data-emr="acl_rom" value="${escapeHtml(d.acl_rom || '')}" onchange="onEmrFieldChange()" placeholder="เช่น Ext 0° / Flex 125°" class="sp-in"></div>
+                        <div>
+                            <div class="flex items-center justify-between gap-1.5 mb-0.5"><label class="sp-lb !mb-0">Knee ROM (เน้น Full Passive Ext)</label>${gonioBtn}</div>
+                            <input type="text" data-emr="acl_rom" value="${escapeHtml(d.acl_rom || '')}" onchange="onEmrFieldChange()" placeholder="เช่น Ext 0° / Flex 125°" class="sp-in">
+                        </div>
                         <div><label class="sp-lb">Stroke Test (Effusion)</label><select data-emr="acl_stroke" onchange="onEmrFieldChange()" class="sp-in"><option value="">-</option>${['0','Trace','1+','2+','3+'].map(x => `<option value="${x}" ${d.acl_stroke===x?'selected':''}>${x}</option>`).join('')}</select></div>
                         <div class="flex items-end pb-1"><label class="sp-chip w-full inline-flex items-center gap-1.5 cursor-pointer"><input type="checkbox" data-emr="acl_slrNoLag" ${d.acl_slrNoLag?'checked':''} onchange="onEmrFieldChange()" class="rounded text-blue-600"> SLR without lag</label></div>
                     </div>
@@ -7934,7 +7941,10 @@ service cloud.firestore {
                     </div>`;
             }
             const examEl = document.getElementById('emr-pane-exam-dynamic');
-            if (examEl) examEl.innerHTML = examHtml;
+            if (examEl) {
+                examEl.innerHTML = examHtml;
+                if (typeof lucide !== 'undefined' && typeof lucide.createIcons === 'function') lucide.createIcons();
+            }
 
             // --- TAB 3: Outcome & Plan ---
             const outcomeList = EMR_OUTCOMES[cat] || EMR_OUTCOMES.ORTHO_PAIN;
@@ -8382,15 +8392,36 @@ service cloud.firestore {
             const type = document.getElementById('gonio-type')?.value || 'AROM';
             const deg = Math.round(gonioState.lastDeg);
             const snippet = `${jointLabel} (${side}) ${type} ${deg}°`;
+
+            const cat = typeof getEmrCategory === 'function' ? getEmrCategory() : (emrState?.category || 'ORTHO_PAIN');
+            const EMR_ROM_KEY_BY_CAT = {
+                ORTHO_PAIN: 'op_rom',
+                TKA: 'tka_rom',
+                THA: 'tha_rom',
+                ACLR: 'acl_rom'
+            };
+            if (typeof switchEmrTab === 'function') switchEmrTab('exam');
+
+            const romKey = EMR_ROM_KEY_BY_CAT[cat];
+            const romInput = romKey ? document.querySelector(`#emr-pane-exam-dynamic [data-emr="${romKey}"]`) : null;
             const noteEl = document.getElementById('v-rom-note');
-            if (noteEl) {
+
+            if (romInput) {
+                const cur = romInput.value.trim();
+                romInput.value = cur ? `${cur}, ${snippet}` : snippet;
+                if (typeof onEmrFieldChange === 'function') onEmrFieldChange();
+                romInput.focus();
+                closeGoniometerModal();
+                showToast(`แทรกผล "${snippet}" ลงช่อง ROM แล้ว`);
+            } else if (noteEl) {
                 const cur = noteEl.value.trim();
                 noteEl.value = cur ? `${cur}\n${snippet}` : snippet;
-                // Switch EMR tab to Physical Exam so user sees the inserted ROM value
-                if (typeof switchEmrTab === 'function') switchEmrTab('exam');
+                closeGoniometerModal();
+                showToast(`แทรกผล "${snippet}" ลงบันทึก ROM แล้ว`);
+            } else {
+                closeGoniometerModal();
+                showToast(`วัดได้ ${snippet} (หมวด ${cat} ไม่มีช่อง ROM แยก)`);
             }
-            closeGoniometerModal();
-            showToast(`แทรกผล "${snippet}" ลงบันทึก ROM แล้ว`);
         }
 
         function downloadGoniometerImage() {

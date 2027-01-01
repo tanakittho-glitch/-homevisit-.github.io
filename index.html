@@ -25,8 +25,8 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 
-    <!-- Lucide Icons -->
-    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Lucide Icons (Pinned stable version) -->
+    <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
 
     <!-- Chart.js -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
@@ -467,6 +467,15 @@
                         <a id="detail-map-link" href="#" target="_blank" rel="noopener noreferrer" class="hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 text-xs font-semibold transition-colors">
                             <i data-lucide="map-pin" class="w-3.5 h-3.5"></i> เปิดแผนที่
                         </a>
+                        <button type="button" onclick="openLineShareModal()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#06C755]/10 hover:bg-[#06C755]/20 text-[#059669] border border-emerald-200 text-xs font-semibold transition-colors">
+                            <i data-lucide="share-2" class="w-3.5 h-3.5"></i> ส่งสรุป/HEP (LINE)
+                        </button>
+                        <button type="button" onclick="openSoapReportModal()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-semibold transition-colors">
+                            <i data-lucide="file-text" class="w-3.5 h-3.5"></i> SOAP / รายงาน
+                        </button>
+                        <button type="button" id="detail-pdpa-btn" onclick="openPdpaConsentModal()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 text-xs font-semibold transition-colors">
+                            <i data-lucide="shield-check" class="w-3.5 h-3.5"></i> <span id="detail-pdpa-label">PDPA Consent</span>
+                        </button>
                     </div>
                     <p id="detail-phone-print" class="hidden text-xs text-slate-600">โทร: <span id="detail-phone">-</span></p>
                     <p id="detail-address-row" class="text-xs text-slate-500 leading-relaxed line-clamp-2"><span id="detail-address">-</span></p>
@@ -653,9 +662,31 @@
                                         </div>
                                         <div>
                                             <label class="block font-medium text-slate-600 mb-1">SpO2 (%)</label>
-                                            <input type="number" id="v-spo2-post" min="0" max="100" step="1" placeholder="98" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white">
+                                            <input type="number" id="v-spo2-post" min="0" max="100" step="1" placeholder="98" oninput="checkVitalRedFlags()" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white">
                                         </div>
                                     </div>
+                                </div>
+                            </div>
+                            <!-- Live Vital Red-Flag Alert Banner -->
+                            <div id="vital-redflag-alert" class="hidden rounded-xl border border-rose-300 bg-rose-50 px-3 py-2 text-rose-800 text-xs font-semibold flex items-start gap-2"></div>
+                            <!-- Red Flag Alert Checklist & Escalation -->
+                            <div class="rounded-xl border border-amber-200/90 bg-amber-50/40 p-3 space-y-2">
+                                <p class="font-semibold text-amber-900 flex items-center gap-1.5">
+                                    <i data-lucide="shield-alert" class="w-3.5 h-3.5 text-amber-600"></i>
+                                    Red Flag Screening &amp; Escalation (คัดกรองก่อนเริ่มฝึก)
+                                </p>
+                                <div class="flex flex-wrap gap-2">
+                                    <label class="sp-chip inline-flex items-center gap-1.5 cursor-pointer bg-white"><input type="checkbox" id="rf-bp" class="rounded text-rose-600"> BP สูงผิดปกติ (&ge;180/110 หรือ &lt;90/60)</label>
+                                    <label class="sp-chip inline-flex items-center gap-1.5 cursor-pointer bg-white"><input type="checkbox" id="rf-spo2" class="rounded text-rose-600"> SpO2 &lt; 92% / หอบเหนื่อย</label>
+                                    <label class="sp-chip inline-flex items-center gap-1.5 cursor-pointer bg-white"><input type="checkbox" id="rf-dvt" class="rounded text-rose-600"> สงสัย DVT (น่องบวมแดงร้อน)</label>
+                                    <label class="sp-chip inline-flex items-center gap-1.5 cursor-pointer bg-white"><input type="checkbox" id="rf-chest" class="rounded text-rose-600"> เจ็บหน้าอก / เวียนศีรษะรุนแรง</label>
+                                    <label class="sp-chip inline-flex items-center gap-1.5 cursor-pointer bg-white"><input type="checkbox" id="rf-neuro" class="rounded text-rose-600"> อาการ Neuro แย่ลงเฉียบพลัน</label>
+                                </div>
+                                <div class="flex flex-wrap items-center gap-2 pt-1 border-t border-amber-200/60">
+                                    <span class="text-[11px] font-semibold text-slate-600">การจัดการ (Escalation):</span>
+                                    <label class="inline-flex items-center gap-1 text-[11px] text-slate-700 cursor-pointer"><input type="checkbox" id="rf-esc-family" class="rounded text-blue-600"> แจ้งญาติ/ผู้ดูแลแล้ว</label>
+                                    <label class="inline-flex items-center gap-1 text-[11px] text-slate-700 cursor-pointer"><input type="checkbox" id="rf-esc-doctor" class="rounded text-rose-600"> แนะนำพบแพทย์/ส่งต่อ</label>
+                                    <input type="text" id="rf-note" placeholder="บันทึกการแจ้งเตือน/งดฝึกชั่วคราว (ถ้ามี)..." class="flex-1 min-w-[180px] px-2.5 py-1 rounded-lg border border-amber-200 bg-white text-[11px] outline-none focus:border-blue-500">
                                 </div>
                             </div>
                         </div>
@@ -942,6 +973,7 @@
                                 <button type="button" onclick="appendQuickNote('เฝ้าระวังความเสี่ยงหกล้ม แนะนำผู้ดูแลช่วยพยุงช่วงยืน/เดิน')" class="px-2 py-0.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-blue-50 hover:border-blue-200 text-slate-600 hover:text-blue-700 transition-colors">+ เฝ้าระวังล้ม</button>
                             </div>
                         </div>
+                        <div id="clinical-snippets-bar" class="flex flex-wrap items-center gap-1.5 text-[11px]"></div>
                         <textarea id="v-note" rows="3" placeholder="สรุปการตอบสนองของคนไข้ การรักษาที่ให้ในวันนี้ และแผนติดตามครั้งถัดไป..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-blue-500 outline-none text-sm"></textarea>
                         <div class="pt-1 flex justify-end">
                             <button type="button" onclick="openTreatmentView()" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shadow-sm transition-colors">
@@ -1310,6 +1342,13 @@
                     <button type="button" onclick="exportIncomeCSV()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-sm font-medium bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 transition-colors">
                         <i data-lucide="file-spreadsheet" class="w-4 h-4 text-emerald-600"></i> Export CSV
                     </button>
+                    <button type="button" onclick="exportFullBackupJSON()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-sm font-medium bg-white border border-blue-200 text-blue-700 hover:bg-blue-50 transition-colors" title="สำรองข้อมูลคนไข้ การตรวจ โปรแกรมฝึก และตั้งค่าทั้งหมดเป็นไฟล์ .json">
+                        <i data-lucide="download" class="w-4 h-4"></i> Backup JSON
+                    </button>
+                    <label class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-sm font-medium bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 transition-colors cursor-pointer" title="นำเข้าข้อมูลจากไฟล์สำรอง .json">
+                        <i data-lucide="upload" class="w-4 h-4 text-amber-600"></i> Restore JSON
+                        <input type="file" id="import-json-input" accept=".json,application/json" onchange="importFullBackupJSON(this)" class="hidden">
+                    </label>
                     <button type="button" onclick="window.print()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-sm font-medium bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 transition-colors">
                         <i data-lucide="printer" class="w-4 h-4 text-sky-600"></i> พิมพ์
                     </button>
@@ -1729,6 +1768,126 @@
         </div>
     </div>
 
+    <!-- Modal: One-tap LINE Summary & HEP Share -->
+    <div id="line-share-modal" class="fixed inset-0 z-[65] hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 no-print">
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-lg max-h-[90vh] flex flex-col overflow-hidden">
+            <div class="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                    <div class="w-8 h-8 rounded-xl bg-[#06C755] text-white flex items-center justify-center"><i data-lucide="share-2" class="w-4 h-4"></i></div>
+                    <div>
+                        <h3 class="text-sm font-bold text-slate-800">ส่งสรุปการรักษา &amp; การบ้าน (HEP)</h3>
+                        <p class="text-[11px] text-slate-500">ตรวจสอบหรือปรับแก้ข้อความก่อนส่งให้ญาติ/คนไข้</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeModalById('line-share-modal')" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100"><i data-lucide="x" class="w-4 h-4"></i></button>
+            </div>
+            <div class="p-4 overflow-y-auto space-y-2.5 flex-1">
+                <textarea id="line-share-text" rows="12" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-blue-500 outline-none text-xs sm:text-sm leading-relaxed font-sans"></textarea>
+            </div>
+            <div class="px-4 py-3 border-t border-slate-100 bg-slate-50/70 flex flex-wrap items-center justify-end gap-2">
+                <button type="button" onclick="copyLineShareText()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-100 text-slate-700 text-xs font-semibold"><i data-lucide="copy" class="w-3.5 h-3.5"></i> คัดลอกข้อความ</button>
+                <button type="button" onclick="shareViaWebShare('line-share-text','สรุปการทำกายภาพบำบัด - HomeyPT')" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-blue-200 bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-semibold"><i data-lucide="share" class="w-3.5 h-3.5"></i> แชร์ผ่านมือถือ</button>
+                <button type="button" onclick="sendViaLineApp()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#06C755] hover:bg-[#05b34c] text-white text-xs font-bold shadow-sm"><i data-lucide="send" class="w-3.5 h-3.5"></i> เปิดส่งเข้า LINE</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Auto-generated SOAP / Progress Report -->
+    <div id="soap-report-modal" class="fixed inset-0 z-[65] hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 no-print">
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden">
+            <div class="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                    <div class="w-8 h-8 rounded-xl bg-indigo-600 text-white flex items-center justify-center"><i data-lucide="file-text" class="w-4 h-4"></i></div>
+                    <div>
+                        <h3 class="text-sm font-bold text-slate-800">Auto-generated SOAP Note / รายงานส่งต่อ</h3>
+                        <p class="text-[11px] text-slate-500">สรุปจาก Visit ล่าสุดเทียบ Visit แรก พร้อมคัดลอกหรือพิมพ์ A4</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeModalById('soap-report-modal')" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100"><i data-lucide="x" class="w-4 h-4"></i></button>
+            </div>
+            <div class="p-4 overflow-y-auto space-y-2.5 flex-1">
+                <textarea id="soap-report-text" rows="16" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-indigo-500 outline-none text-xs sm:text-sm leading-relaxed font-mono"></textarea>
+            </div>
+            <div class="px-4 py-3 border-t border-slate-100 bg-slate-50/70 flex flex-wrap items-center justify-end gap-2">
+                <button type="button" onclick="copySoapReport()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-100 text-slate-700 text-xs font-semibold"><i data-lucide="copy" class="w-3.5 h-3.5"></i> คัดลอก SOAP</button>
+                <button type="button" onclick="printSoapReport()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm"><i data-lucide="printer" class="w-3.5 h-3.5"></i> พิมพ์รายงาน A4 / PDF</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Digital Informed Consent / PDPA -->
+    <div id="pdpa-consent-modal" class="fixed inset-0 z-[65] hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 no-print">
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-lg max-h-[92vh] flex flex-col overflow-hidden">
+            <div class="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                    <div class="w-8 h-8 rounded-xl bg-blue-600 text-white flex items-center justify-center"><i data-lucide="shield-check" class="w-4 h-4"></i></div>
+                    <div>
+                        <h3 class="text-sm font-bold text-slate-800">หนังสือให้ความยินยอม (PDPA &amp; Informed Consent)</h3>
+                        <p id="pdpa-patient-subtitle" class="text-[11px] text-slate-500">-</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeModalById('pdpa-consent-modal')" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100"><i data-lucide="x" class="w-4 h-4"></i></button>
+            </div>
+            <div class="p-4 overflow-y-auto space-y-3 text-xs flex-1">
+                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-600 leading-relaxed space-y-1.5">
+                    <p>ข้าพเจ้าขอให้ความยินยอมแก่นักกายภาพบำบัดในการจัดเก็บ ประมวลผล และใช้ข้อมูลประวัติสุขภาพ ผลการตรวจร่างกาย และแผนการรักษา เพื่อประโยชน์ในการดูแลฟื้นฟูกายภาพบำบัดอย่างต่อเนื่อง ตาม พ.ร.บ. คุ้มครองข้อมูลส่วนบุคคล (PDPA)</p>
+                </div>
+                <div class="space-y-1.5">
+                    <label class="flex items-start gap-2 cursor-pointer text-slate-700"><input type="checkbox" id="pdpa-chk-health" class="mt-0.5 rounded text-blue-600"> ยินยอมให้จัดเก็บข้อมูลสุขภาพและผลการประเมินเพื่อการรักษา</label>
+                    <label class="flex items-start gap-2 cursor-pointer text-slate-700"><input type="checkbox" id="pdpa-chk-media" class="mt-0.5 rounded text-blue-600"> ยินยอมให้ถ่ายภาพ/วิดีโอเพื่อประเมินมุมข้อต่อ (ROM) และติดตามท่าฝึก</label>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <div>
+                        <label class="block font-medium text-slate-600 mb-1">ชื่อผู้ลงนาม (คนไข้/ญาติ)</label>
+                        <input type="text" id="pdpa-signer-name" placeholder="ชื่อ-นามสกุลผู้ยินยอม" class="w-full px-3 py-2 rounded-xl border border-slate-200 outline-none focus:border-blue-500 text-xs">
+                    </div>
+                    <div>
+                        <label class="block font-medium text-slate-600 mb-1">ความสัมพันธ์</label>
+                        <select id="pdpa-signer-relation" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white outline-none focus:border-blue-500 text-xs">
+                            <option value="ผู้ป่วยลงนามเอง">ผู้ป่วยลงนามเอง</option>
+                            <option value="บุตร/ญาติผู้ดูแล">บุตร/ญาติผู้ดูแล</option>
+                            <option value="คู่สมรส">คู่สมรส</option>
+                            <option value="ผู้แทนโดยชอบธรรม">ผู้แทนโดยชอบธรรม</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="space-y-1.5">
+                    <div class="flex items-center justify-between">
+                        <label class="font-medium text-slate-600">ลายเซ็นผู้ให้ความยินยอม (ใช้นิ้วหรือเมาส์เซ็น)</label>
+                        <button type="button" onclick="clearPdpaSignature()" class="text-[11px] font-semibold text-rose-600 hover:underline">ล้างลายเซ็น</button>
+                    </div>
+                    <canvas id="pdpa-sig-canvas" width="460" height="150" class="w-full h-36 rounded-xl border-2 border-dashed border-slate-300 bg-white touch-none cursor-crosshair"></canvas>
+                    <p id="pdpa-signed-meta" class="text-[11px] text-emerald-700 font-medium hidden"></p>
+                </div>
+            </div>
+            <div class="px-4 py-3 border-t border-slate-100 bg-slate-50/70 flex flex-wrap items-center justify-end gap-2">
+                <button type="button" onclick="closeModalById('pdpa-consent-modal')" class="px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-100 text-slate-700 text-xs font-semibold">ปิด</button>
+                <button type="button" onclick="savePdpaConsent()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow-sm"><i data-lucide="check" class="w-3.5 h-3.5"></i> บันทึกความยินยอม</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Printable Digital Receipt / ใบรับเงิน -->
+    <div id="receipt-modal" class="fixed inset-0 z-[65] hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 no-print">
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-lg max-h-[90vh] flex flex-col overflow-hidden">
+            <div class="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                    <div class="w-8 h-8 rounded-xl bg-emerald-600 text-white flex items-center justify-center"><i data-lucide="receipt" class="w-4 h-4"></i></div>
+                    <div>
+                        <h3 class="text-sm font-bold text-slate-800">ใบรับเงินค่าบริการกายภาพบำบัด</h3>
+                        <p class="text-[11px] text-slate-500">ตรวจสอบข้อมูลแล้วกดพิมพ์หรือบันทึกเป็น PDF ส่ง LINE ได้ทันที</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeModalById('receipt-modal')" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100"><i data-lucide="x" class="w-4 h-4"></i></button>
+            </div>
+            <div id="receipt-preview-body" class="p-5 overflow-y-auto flex-1 bg-slate-50/40"></div>
+            <div class="px-4 py-3 border-t border-slate-100 bg-slate-50/70 flex flex-wrap items-center justify-end gap-2">
+                <button type="button" onclick="closeModalById('receipt-modal')" class="px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-100 text-slate-700 text-xs font-semibold">ปิด</button>
+                <button type="button" onclick="printReceiptModal()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm"><i data-lucide="printer" class="w-3.5 h-3.5"></i> พิมพ์ / บันทึก PDF</button>
+            </div>
+        </div>
+    </div>
+
     <!-- Toast Notifications Container -->
     <div id="toast-container" class="fixed bottom-4 right-4 z-[70] flex flex-col gap-2 max-w-xs w-full px-4 sm:px-0 pointer-events-none no-print"></div>
 
@@ -1751,6 +1910,9 @@
         } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
         import {
             getFirestore,
+            initializeFirestore,
+            persistentLocalCache,
+            persistentMultipleTabManager,
             doc,
             setDoc,
             deleteDoc,
@@ -1999,7 +2161,13 @@
                     // Use a stable app name so Firebase Auth persistence survives page refreshes
                     const appName = resolved.mode === 'canvas' ? '[DEFAULT]' : `hv-${currentProjectId}`;
                     firebaseApp = initializeApp(resolved.config, appName);
-                    db = getFirestore(firebaseApp);
+                    try {
+                        db = initializeFirestore(firebaseApp, {
+                            localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() })
+                        });
+                    } catch (_) {
+                        db = getFirestore(firebaseApp);
+                    }
                     auth = getAuth(firebaseApp);
 
                     if (resolved.mode === 'canvas') {
@@ -3977,8 +4145,9 @@ service cloud.firestore {
             const titleCls = hasUrgent ? 'text-rose-900' : 'text-orange-900';
             const subCls = hasUrgent ? 'text-rose-700/80' : 'text-orange-700/80';
 
+            const routeCount = items.filter(it => it.diffDays <= 0 && (it.patient.mapUrl || it.patient.address)).length;
             card.innerHTML = `
-                <div class="flex items-center justify-between gap-3">
+                <div class="flex flex-wrap items-center justify-between gap-3">
                     <div class="flex items-center gap-3.5 min-w-0">
                         <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl ${iconBg} text-white flex items-center justify-center shrink-0 shadow-sm">
                             <i data-lucide="${iconName}" class="w-6 h-6 sm:w-7 sm:h-7"></i>
@@ -3988,6 +4157,9 @@ service cloud.firestore {
                             <p class="text-xs sm:text-sm ${subCls} mt-0.5">${hasUrgent ? 'มีเคสเลยนัดหรือถึงกำหนดวันนี้' : 'กำหนดนัดภายใน 7 วันข้างหน้า'}</p>
                         </div>
                     </div>
+                    <button type="button" onclick="openDailyMapsRoute()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-blue-50 border border-blue-200 text-blue-700 text-xs sm:text-sm font-semibold shadow-sm transition-colors">
+                        <i data-lucide="route" class="w-4 h-4"></i> เส้นทางเยี่ยมวันนี้${routeCount ? ` (${routeCount} จุด)` : ''}
+                    </button>
                 </div>
                 <div class="flex flex-wrap gap-2.5">
                     ${items.map(it => {
@@ -5498,6 +5670,8 @@ service cloud.firestore {
             document.getElementById('v-spo2-pre').value = isEditMode ? (v.spo2Pre ?? '') : '';
             document.getElementById('v-spo2-30m').value = isEditMode ? (v.spo230m ?? '') : '';
             document.getElementById('v-spo2-post').value = isEditMode ? (v.spo2Post ?? '') : '';
+            if (typeof populateRedFlagsForm === 'function') populateRedFlagsForm(v.redFlags, isEditMode);
+            if (typeof checkVitalRedFlags === 'function') checkVitalRedFlags();
             const vDevEl = document.getElementById('v-device'); if (vDevEl) vDevEl.value = v.device || '';
             const vVisEl = document.getElementById('v-vision'); if (vVisEl) vVisEl.checked = Boolean(v.visionIssue);
             const vMedEl = document.getElementById('v-meds-risk'); if (vMedEl) vMedEl.checked = Boolean(v.medsRisk);
@@ -5934,6 +6108,9 @@ service cloud.firestore {
                             <button type="button" onclick="openFeeEditModal('${escapeHtml(p.id)}','${escapeHtml(v.id)}')" class="p-1.5 text-emerald-600 hover:bg-emerald-50 rounded-lg transition-colors" title="แก้ไขรายรับ">
                                 <i data-lucide="banknote" class="w-4 h-4"></i>
                             </button>
+                            <button type="button" onclick="openReceiptModal('${escapeHtml(p.id)}','${escapeHtml(v.id)}')" class="p-1.5 text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors" title="ออกใบรับเงิน / พิมพ์ PDF">
+                                <i data-lucide="receipt" class="w-4 h-4"></i>
+                            </button>
                             <button type="button" onclick="deleteVisit('${escapeHtml(v.id)}')" class="p-1.5 text-rose-500 hover:bg-rose-50 rounded-lg transition-colors" title="ลบรายการนี้">
                                 <i data-lucide="trash-2" class="w-4 h-4"></i>
                             </button>
@@ -5942,6 +6119,7 @@ service cloud.firestore {
                 `).join('');
             }
 
+            if (typeof updatePdpaStatusButton === 'function') updatePdpaStatusButton(p);
             renderHistoryHorizontalBars(visits, p.id, p.caseType);
             safeCreateIcons();
             renderProgressSnapshot(visits);
@@ -6580,13 +6758,13 @@ service cloud.firestore {
                 return;
             }
             const defs = [
-                { label: '30STS', unit: ' ครั้ง', higherBetter: true, get: v => v.sts30 },
-                { label: '5xSTS', unit: 's', higherBetter: false, get: v => v.specialty?.neuro?.sts5x },
-                { label: 'TUG', unit: 's', higherBetter: false, get: v => v.tug },
-                { label: 'BBS', unit: '', higherBetter: true, get: v => v.bbs },
-                { label: 'FRT', unit: ' ซม.', higherBetter: true, get: v => v.frt },
-                { label: 'Gait Speed', unit: ' m/s', higherBetter: true, get: v => v.gaitSpeed },
-                { label: 'Pain', unit: '/10', higherBetter: false, get: v => v.pain }
+                { label: '30STS', unit: ' ครั้ง', higherBetter: true, mcid: 2, get: v => v.sts30 },
+                { label: '5xSTS', unit: 's', higherBetter: false, mcid: 2.3, get: v => v.moduleData?.neuro_sts5x ?? v.specialty?.neuro?.sts5x },
+                { label: 'TUG', unit: 's', higherBetter: false, mcid: 3, get: v => v.tug },
+                { label: 'BBS', unit: '', higherBetter: true, mcid: 4, get: v => v.bbs },
+                { label: 'FRT', unit: ' ซม.', higherBetter: true, mcid: 3, get: v => v.frt },
+                { label: 'Gait Speed', unit: ' m/s', higherBetter: true, mcid: 0.1, get: v => v.gaitSpeed },
+                { label: 'Pain', unit: '/10', higherBetter: false, mcid: 2, get: v => v.pain }
             ];
             const items = [];
             defs.forEach(d => {
@@ -6602,6 +6780,7 @@ service cloud.firestore {
                 const diff = Math.round((last - first) * 100) / 100;
                 const improved = diff !== 0 && (d.higherBetter ? diff > 0 : diff < 0);
                 const worse = diff !== 0 && !improved;
+                const reachedMcid = improved && d.mcid && Math.abs(diff) >= d.mcid;
                 const cls = improved ? 'text-emerald-700 bg-emerald-50 border-emerald-200'
                     : worse ? 'text-rose-700 bg-rose-50 border-rose-200'
                     : 'text-slate-600 bg-slate-50 border-slate-200';
@@ -6609,7 +6788,10 @@ service cloud.firestore {
                 const fmt = n => Number.isInteger(n) ? String(n) : (Math.round(n * 100) / 100).toString();
                 items.push(`
                     <div class="rounded-xl border ${cls} px-3 py-2">
-                        <p class="text-[10px] font-medium opacity-80">${d.label}</p>
+                        <div class="flex items-center justify-between gap-1">
+                            <p class="text-[10px] font-medium opacity-80">${d.label}</p>
+                            ${reachedMcid ? '<span class="px-1.5 py-0.5 rounded-full bg-emerald-600 text-white text-[9px] font-bold tracking-tight" title="เปลี่ยนแปลงถึงเกณฑ์ที่มีนัยสำคัญทางคลินิก (MCID)">✓ MCID</span>' : ''}
+                        </div>
                         <p class="text-xs font-semibold mt-0.5 whitespace-nowrap">${fmt(first)} → ${fmt(last)}${d.unit}</p>
                         <p class="text-[10px] font-bold">${diff === 0 ? 'คงที่' : `${sign}${fmt(diff)}${d.unit}`}</p>
                     </div>
@@ -6681,6 +6863,7 @@ service cloud.firestore {
                 spo2Pre: document.getElementById('v-spo2-pre').value.trim(),
                 spo230m: document.getElementById('v-spo2-30m').value.trim(),
                 spo2Post: document.getElementById('v-spo2-post').value.trim(),
+                redFlags: typeof collectRedFlagsForm === 'function' ? collectRedFlagsForm() : (existingVisitForPreserve?.redFlags || null),
                 device: document.getElementById('v-device') ? document.getElementById('v-device').value.trim() : (existingVisitForPreserve?.device || ''),
                 visionIssue: document.getElementById('v-vision') ? document.getElementById('v-vision').checked : Boolean(existingVisitForPreserve?.visionIssue),
                 medsRisk: document.getElementById('v-meds-risk') ? document.getElementById('v-meds-risk').checked : Boolean(existingVisitForPreserve?.medsRisk),
@@ -7864,9 +8047,12 @@ service cloud.firestore {
                         <td class="px-4 py-3 text-right font-semibold text-slate-800 whitespace-nowrap">${r.fee > 0 ? formatMoney(r.fee) : '-'}</td>
                         <td class="px-4 py-3 text-right text-sky-600 whitespace-nowrap">${r.wht > 0 ? formatMoney(r.wht) : '-'}</td>
                         <td class="px-4 py-3 text-right font-bold text-emerald-700 whitespace-nowrap">${r.fee > 0 ? formatMoney(r.fee - r.wht) : '-'}</td>
-                        <td class="px-4 py-3 text-right no-print">
+                        <td class="px-4 py-3 text-right whitespace-nowrap no-print">
                             <button type="button" onclick="openFeeEditModal('${escapeHtml(r.patientId)}','${escapeHtml(r.visitId)}')" class="p-1.5 text-emerald-600 hover:bg-emerald-50 rounded-lg transition-colors" title="แก้ไขรายรับ">
                                 <i data-lucide="edit-3" class="w-4 h-4"></i>
+                            </button>
+                            <button type="button" onclick="openReceiptModal('${escapeHtml(r.patientId)}','${escapeHtml(r.visitId)}')" class="p-1.5 text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors" title="ออกใบรับเงิน / พิมพ์ PDF">
+                                <i data-lucide="receipt" class="w-4 h-4"></i>
                             </button>
                         </td>
                     </tr>
@@ -8223,6 +8409,7 @@ service cloud.firestore {
 
         function applyEmrBalanceVisibility(cat) {
             applyEmrMetricsVisibility(cat);
+            if (typeof renderClinicalSnippets === 'function') renderClinicalSnippets(cat);
             const wrapper = document.getElementById('neuro-balance-wrapper');
             const hint = document.getElementById('nb-wrapper-hint');
             const acc1 = document.getElementById('nb-acc-1');
@@ -9085,12 +9272,642 @@ service cloud.firestore {
             showToast('บันทึกรูปภาพมุม ROM แล้ว');
         }
 
+        // =====================================================================
+        // HomeyPT Pro Suite: Red Flags, Clinical Snippets, LINE Share, SOAP,
+        // Daily Multi-stop Route, PDPA Consent, Digital Receipt, JSON Backup
+        // =====================================================================
+
+        function closeModalById(id) {
+            const el = document.getElementById(id);
+            if (el) el.classList.add('hidden');
+        }
+
+        // --- 1. Live Vital Red-Flag Auto-Alert & Escalation ---
+        function parseBpPair(str) {
+            if (!str) return null;
+            const m = String(str).trim().match(/(\d{2,3})\s*\/\s*(\d{2,3})/);
+            return m ? { sys: parseInt(m[1], 10), dia: parseInt(m[2], 10) } : null;
+        }
+
+        function checkVitalRedFlags() {
+            const banner = document.getElementById('vital-redflag-alert');
+            if (!banner) return;
+            const alerts = [];
+            [['Pre', 'v-bp-pre', 'v-hr-pre', 'v-spo2-pre'], ['30m', 'v-bp-30m', 'v-hr-30m', 'v-spo2-30m'], ['Post', 'v-bp-post', 'v-hr-post', 'v-spo2-post']].forEach(([lbl, bpId, hrId, spId]) => {
+                const bp = parseBpPair(document.getElementById(bpId)?.value);
+                if (bp) {
+                    if (bp.sys >= 180 || bp.dia >= 110) alerts.push(`BP (${lbl}) สูงมาก ${bp.sys}/${bp.dia} mmHg — พิจารณางดออกกำลังกายหนัก`);
+                    else if (bp.sys < 90 || bp.dia < 60) alerts.push(`BP (${lbl}) ต่ำ ${bp.sys}/${bp.dia} mmHg — ระวังหน้ามืด/ล้ม`);
+                }
+                const hrRaw = document.getElementById(hrId)?.value;
+                if (hrRaw !== '' && hrRaw !== undefined) {
+                    const hr = Number(hrRaw);
+                    if (hr > 120) alerts.push(`HR (${lbl}) สูง ${hr} bpm`);
+                    else if (hr > 0 && hr < 50) alerts.push(`HR (${lbl}) ต่ำ ${hr} bpm`);
+                }
+                const spRaw = document.getElementById(spId)?.value;
+                if (spRaw !== '' && spRaw !== undefined) {
+                    const sp = Number(spRaw);
+                    if (sp > 0 && sp < 92) alerts.push(`SpO2 (${lbl}) ต่ำ ${sp}% (< 92%) — ควรหยุดพัก/ประเมินซ้ำ`);
+                }
+            });
+            if (alerts.length) {
+                banner.innerHTML = `<i data-lucide="alert-triangle" class="w-4 h-4 text-rose-600 shrink-0 mt-0.5"></i><div><p class="font-bold">พบค่าสัญญาณชีพเข้าเกณฑ์เฝ้าระวัง (Red Flag):</p><ul class="list-disc pl-4 mt-0.5 font-medium">${alerts.map(a => `<li>${escapeHtml(a)}</li>`).join('')}</ul></div>`;
+                banner.classList.remove('hidden');
+                safeCreateIcons();
+            } else {
+                banner.classList.add('hidden');
+                banner.innerHTML = '';
+            }
+        }
+
+        function collectRedFlagsForm() {
+            const rf = {
+                bp: Boolean(document.getElementById('rf-bp')?.checked),
+                spo2: Boolean(document.getElementById('rf-spo2')?.checked),
+                dvt: Boolean(document.getElementById('rf-dvt')?.checked),
+                chest: Boolean(document.getElementById('rf-chest')?.checked),
+                neuro: Boolean(document.getElementById('rf-neuro')?.checked),
+                escFamily: Boolean(document.getElementById('rf-esc-family')?.checked),
+                escDoctor: Boolean(document.getElementById('rf-esc-doctor')?.checked),
+                note: (document.getElementById('rf-note')?.value || '').trim()
+            };
+            const hasAny = rf.bp || rf.spo2 || rf.dvt || rf.chest || rf.neuro || rf.escFamily || rf.escDoctor || rf.note;
+            return hasAny ? rf : null;
+        }
+
+        function populateRedFlagsForm(rf, isEditMode) {
+            const data = (isEditMode && rf) ? rf : {};
+            const map = { 'rf-bp': 'bp', 'rf-spo2': 'spo2', 'rf-dvt': 'dvt', 'rf-chest': 'chest', 'rf-neuro': 'neuro', 'rf-esc-family': 'escFamily', 'rf-esc-doctor': 'escDoctor' };
+            Object.entries(map).forEach(([id, key]) => {
+                const el = document.getElementById(id);
+                if (el) el.checked = Boolean(data[key]);
+            });
+            const noteEl = document.getElementById('rf-note');
+            if (noteEl) noteEl.value = data.note || '';
+        }
+
+        // --- 2. Clinical Templates / Smart Snippets by Category ---
+        const CLINICAL_SNIPPETS_BY_CAT = {
+            NEURO: [
+                { label: 'ฝึกทรงตัว & ถ่ายน้ำหนัก', text: 'ฝึก Sitting/Standing balance, weight shifting และ sit-to-stand ควบคุมจังหวะช้าๆ' },
+                { label: 'ฝึกเดิน + ป้องกันล้ม', text: 'ฝึก Gait training ควบคุม heel strike และความสมมาตร แนะนำผู้ดูแลช่วยเฝ้าระวังหกล้ม' },
+                { label: 'ลดเกร็ง + AROM', text: 'Sustained stretching ลดเกร็ง (Spasticity) ร่วมกับ Task-specific functional training' }
+            ],
+            TKA: [
+                { label: 'เพิ่มมุมเข่า + ลดบวม', text: 'ฝึก Heel slides, Patellar mobilization, Quad setting + ประคบเย็น/ยกขาสูงลดบวม' },
+                { label: 'แก้ Ext Lag + เดิน', text: 'เน้น Terminal knee extension, SLR without lag และฝึกเดินลงน้ำหนักตามแผนแพทย์' }
+            ],
+            THA: [
+                { label: 'คุมข้อห้ามสะโพก', text: 'ทบทวน Hip precautions (ท่านั่ง/ลุก/เข้าห้องน้ำ) + ฝึก Hip Abductor & Glute strengthening' },
+                { label: 'ฝึก Transfer & Gait', text: 'ฝึก Bed mobility, Sit-to-stand และ Gait training ด้วยอุปกรณ์ช่วยเดินอย่างปลอดภัย' }
+            ],
+            ORTHO_PAIN: [
+                { label: 'ลดปวด + ยืดกล้ามเนื้อ', text: 'Manual therapy / Soft tissue release, Stretching และแนะนำปรับท่าทางในชีวิตประจำวัน' },
+                { label: 'เพิ่มความแข็งแรงเฉพาะจุด', text: 'Progressive strengthening exercise คุมระดับอาการปวดไม่เกิน 3/10 ขณะและหลังฝึก' }
+            ],
+            SPINE: [
+                { label: 'BLT & Core Stability', text: 'ทบทวน BLT precautions, Log roll และฝึก Core stabilization (Abdominal bracing)' },
+                { label: 'คัดกรอง Neuro ปกติ', text: 'ไม่พบอาการ Red flags (Cauda equina negative) ทนต่อการเดินระยะสั้นได้ดีขึ้น' }
+            ],
+            ACLR: [
+                { label: 'เน้น Full Ext + Quad', text: 'เน้น Full passive knee extension 0°, Patellar mob, Quad activation และควบคุมอาการบวม' },
+                { label: 'Closed-chain / Balance', text: 'ฝึก Closed-chain strengthening (Mini-squat/Step-up) และ Proprioception ตามระยะหลังผ่าตัด' }
+            ],
+            SCI: [
+                { label: 'Transfer & Pressure Relief', text: 'ฝึก Bed mobility / Transfer และเน้น Pressure relief ทุก 15–30 นาที ป้องกันแผลกดทับ' },
+                { label: 'Maintain ROM & Vital', text: 'Passive/Active-assisted ROM ป้องกันข้อติด และเฝ้าระวัง Orthostatic hypotension / AD' }
+            ]
+        };
+
+        function renderClinicalSnippets(cat) {
+            const bar = document.getElementById('clinical-snippets-bar');
+            if (!bar) return;
+            const list = CLINICAL_SNIPPETS_BY_CAT[cat] || CLINICAL_SNIPPETS_BY_CAT.NEURO;
+            bar.innerHTML = `<span class="text-[10px] font-semibold text-blue-700 bg-blue-50 border border-blue-100 px-2 py-0.5 rounded-lg">Template (${escapeHtml(cat || 'NEURO')}):</span>` +
+                list.map(item => `<button type="button" onclick="appendQuickNote('${item.text.replace(/'/g, "\\'")}')" class="px-2 py-0.5 rounded-lg border border-blue-200/80 bg-blue-50/50 hover:bg-blue-100 text-blue-800 transition-colors">+ ${escapeHtml(item.label)}</button>`).join('');
+        }
+
+        // --- 3. One-tap LINE Summary & HEP Share ---
+        function openLineShareModal() {
+            const p = patients.find(x => x.id === currentPatientId);
+            if (!p) return;
+            const visits = [...(p.visits || [])].sort((a, b) => new Date(a.date) - new Date(b.date));
+            const latest = visits[visits.length - 1];
+            const treatments = [...(p.treatments || [])].sort((a, b) => new Date(b.date || 0) - new Date(a.date || 0));
+
+            const lines = [];
+            lines.push(`📋 สรุปการทำกายภาพบำบัดเยี่ยมบ้าน (HomeyPT)`);
+            lines.push(`ผู้รับบริการ: คุณ${p.name}`);
+            if (latest?.date) lines.push(`วันที่ตรวจ: ${formatDateTH(latest.date)}`);
+            if (therapistProfile?.name) lines.push(`นักกายภาพบำบัด: ${therapistProfile.name}${therapistProfile.license ? ` (${therapistProfile.license})` : ''}`);
+
+            if (latest) {
+                const metrics = [];
+                if (latest.pain !== null && latest.pain !== undefined && latest.pain !== '') metrics.push(`ระดับปวด ${latest.pain}/10`);
+                if (latest.tug !== null && latest.tug !== undefined && latest.tug !== '') metrics.push(`TUG ${latest.tug}s`);
+                if (latest.sts30 !== null && latest.sts30 !== undefined && latest.sts30 !== '') metrics.push(`30STS ${latest.sts30} ครั้ง`);
+                if (latest.bbs !== null && latest.bbs !== undefined && latest.bbs !== '') metrics.push(`BBS ${latest.bbs}/56`);
+                const md = latest.moduleData || {};
+                const rom = md.tka_rom || md.tha_rom || md.acl_rom || md.op_rom || latest.romNote;
+                if (rom) metrics.push(`ROM: ${rom}`);
+                if (metrics.length) lines.push(`\n📊 ผลประเมินวันนี้:\n• ${metrics.join(' | ')}`);
+                if (latest.note) lines.push(`\n📝 สรุปการรักษา/คำแนะนำ:\n${latest.note}`);
+                if (md.plan) lines.push(`\n🎯 เป้าหมาย/แผนการฝึก:\n${md.plan}`);
+            }
+
+            // Latest Home Exercises (up to 5 unique recent exercises)
+            const seenEx = new Set();
+            const hepList = [];
+            treatments.forEach(t => {
+                const exName = String(t.exercise || t.name || '').trim();
+                if (!exName || seenEx.has(exName) || hepList.length >= 5) return;
+                seenEx.add(exName);
+                const dose = [t.sets ? `${t.sets} เซ็ต` : '', t.reps ? `${t.reps} ครั้ง` : '', t.weight ? `น้ำหนัก ${t.weight} กก.` : ''].filter(Boolean).join(' × ');
+                const link = t.mediaLink ? ` (วิดีโอ/รูป: ${t.mediaLink})` : '';
+                hepList.push(`• ${exName}${dose ? ` — ${dose}` : ''}${link}`);
+            });
+            if (hepList.length) {
+                lines.push(`\n🏋️ โปรแกรมการฝึกที่บ้าน (HEP):\n${hepList.join('\n')}`);
+            }
+
+            if (p.precautions) {
+                lines.push(`\n⚠️ ข้อควรระวัง:\n${p.precautions}`);
+            }
+
+            const nextVisit = [...visits].reverse().find(v => v.nextVisitDate)?.nextVisitDate;
+            if (nextVisit) {
+                lines.push(`\n📅 นัดเยี่ยมครั้งถัดไป: ${formatDateTH(nextVisit)}`);
+            }
+
+            document.getElementById('line-share-text').value = lines.join('\n');
+            document.getElementById('line-share-modal').classList.remove('hidden');
+            safeCreateIcons();
+        }
+
+        function copyLineShareText() {
+            const text = document.getElementById('line-share-text')?.value || '';
+            if (!text) return;
+            copyTextToClipboard(text);
+            showToast('คัดลอกข้อความสรุปเรียบร้อย — วางใน LINE ได้เลย');
+        }
+
+        async function shareViaWebShare(textareaId, title) {
+            const text = document.getElementById(textareaId)?.value || '';
+            if (!text) return;
+            if (navigator.share) {
+                try {
+                    await navigator.share({ title, text });
+                    return;
+                } catch (_) {}
+            }
+            copyTextToClipboard(text);
+            showToast('เบราว์เซอร์ไม่รองรับ Web Share — คัดลอกข้อความให้แล้วครับ');
+        }
+
+        function sendViaLineApp() {
+            const text = document.getElementById('line-share-text')?.value || '';
+            if (!text) return;
+            const url = `https://line.me/R/share?text=${encodeURIComponent(text)}`;
+            window.open(url, '_blank', 'noopener,noreferrer');
+        }
+
+        // --- 4. Auto-generated SOAP Note / Referral Report ---
+        function openSoapReportModal() {
+            const p = patients.find(x => x.id === currentPatientId);
+            if (!p) return;
+            const visits = [...(p.visits || [])].sort((a, b) => new Date(a.date) - new Date(b.date));
+            const first = visits[0];
+            const latest = visits[visits.length - 1];
+            const md = latest?.moduleData || {};
+
+            const out = [];
+            out.push(`=== PHYSICAL THERAPY PROGRESS / SOAP REPORT ===`);
+            out.push(`Patient: ${p.name} (${p.gender || '-'}, ${p.age ?? '-'} ปี)`);
+            if (p.diagnosis) out.push(`Diagnosis: ${p.diagnosis}`);
+            if (p.underlying) out.push(`Underlying: ${p.underlying}`);
+            if (p.precautions) out.push(`Precautions / Red Flags: ${p.precautions}`);
+            out.push(`Case Type: ${p.caseType || 'neuro'} | Total Visits: ${visits.length}`);
+            if (latest?.date) out.push(`Assessment Date: ${formatDateTH(latest.date)}`);
+            if (therapistProfile?.name) out.push(`Physical Therapist: ${therapistProfile.name}${therapistProfile.license ? ` (License: ${therapistProfile.license})` : ''}`);
+            out.push('');
+
+            // S: Subjective
+            out.push(`[S - Subjective]`);
+            if (p.presentHx) out.push(`- Present Hx: ${p.presentHx}`);
+            if (latest?.pain !== null && latest?.pain !== undefined && latest?.pain !== '') out.push(`- Pain Score: ${latest.pain}/10${md.nprsRest || md.nprsMove ? ` (Rest: ${md.nprsRest || '-'}, Move: ${md.nprsMove || '-'})` : ''}`);
+            if (md.aggravating) out.push(`- Aggravating: ${md.aggravating}`);
+            if (md.easing) out.push(`- Easing: ${md.easing}`);
+            out.push('');
+
+            // O: Objective
+            out.push(`[O - Objective]`);
+            if (latest) {
+                if (latest.bpPre || latest.hrPre || latest.spo2Pre) {
+                    out.push(`- Vitals (Pre): BP ${latest.bpPre || '-'} mmHg, HR ${latest.hrPre || '-'} bpm, SpO2 ${latest.spo2Pre || '-'}%`);
+                }
+                const obj = [];
+                if (latest.tug !== null && latest.tug !== undefined && latest.tug !== '') obj.push(`TUG: ${latest.tug}s${latest.tugDevice ? ` (${latest.tugDevice})` : ''}`);
+                if (latest.sts30 !== null && latest.sts30 !== undefined && latest.sts30 !== '') obj.push(`30STS: ${latest.sts30} reps`);
+                if (latest.bbs !== null && latest.bbs !== undefined && latest.bbs !== '') obj.push(`BBS: ${latest.bbs}/56`);
+                if (latest.frt !== null && latest.frt !== undefined && latest.frt !== '') obj.push(`FRT: ${latest.frt} cm`);
+                if (latest.gaitSpeed !== null && latest.gaitSpeed !== undefined && latest.gaitSpeed !== '') obj.push(`Gait Speed: ${latest.gaitSpeed} m/s`);
+                if (md.neuro_barthel) obj.push(`Barthel: ${md.neuro_barthel}/100`);
+                if (md.neuro_sts5x) obj.push(`5xSTS: ${md.neuro_sts5x}s`);
+                if (obj.length) out.push(`- Functional Outcomes: ${obj.join(' | ')}`);
+
+                const rom = md.tka_rom || md.tha_rom || md.acl_rom || md.op_rom || latest.romNote;
+                if (rom) out.push(`- ROM: ${rom}${md.tka_extLag ? ` (Ext Lag ${md.tka_extLag}°)` : ''}`);
+
+                if (latest.mmt && Object.keys(latest.mmt).length) {
+                    const mmtStr = Object.entries(latest.mmt).map(([m, v]) => `${m} (L:${v.l || '-'}/R:${v.r || '-'})`).join(', ');
+                    out.push(`- MMT: ${mmtStr}`);
+                }
+                if (md.outcomeTool && md.outcomeScore) out.push(`- Standardized Outcome: ${md.outcomeTool} = ${md.outcomeScore}`);
+            } else {
+                out.push(`- ยังไม่มีบันทึกการตรวจ`);
+            }
+            out.push('');
+
+            // A: Assessment (First vs Latest comparison)
+            out.push(`[A - Assessment & Progression]`);
+            if (visits.length >= 2 && first && latest) {
+                const diffs = [];
+                [['TUG', first.tug, latest.tug, 's'], ['30STS', first.sts30, latest.sts30, ' reps'], ['BBS', first.bbs, latest.bbs, '/56'], ['Pain', first.pain, latest.pain, '/10']].forEach(([lbl, a, b, u]) => {
+                    if (a !== null && a !== undefined && a !== '' && b !== null && b !== undefined && b !== '') {
+                        diffs.push(`${lbl}: ${a} → ${b}${u}`);
+                    }
+                });
+                if (diffs.length) out.push(`- First (${formatDateTH(first.date)}) vs Latest (${formatDateTH(latest.date)}): ${diffs.join(' | ')}`);
+            }
+            if (latest?.note) out.push(`- Clinical Note: ${latest.note}`);
+            out.push('');
+
+            // P: Plan
+            out.push(`[P - Plan]`);
+            if (md.plan) out.push(`- Plan: ${md.plan}`);
+            const nextV = [...visits].reverse().find(v => v.nextVisitDate)?.nextVisitDate;
+            if (nextV) out.push(`- Next Follow-up: ${formatDateTH(nextV)}`);
+
+            document.getElementById('soap-report-text').value = out.join('\n');
+            document.getElementById('soap-report-modal').classList.remove('hidden');
+            safeCreateIcons();
+        }
+
+        function copySoapReport() {
+            const text = document.getElementById('soap-report-text')?.value || '';
+            if (!text) return;
+            copyTextToClipboard(text);
+            showToast('คัดลอก SOAP Note เรียบร้อย');
+        }
+
+        function printSoapReport() {
+            const text = document.getElementById('soap-report-text')?.value || '';
+            if (!text) return;
+            const win = window.open('', '_blank', 'width=820,height=960');
+            if (!win) { showToast('กรุณาอนุญาต Pop-up เพื่อพิมพ์รายงาน'); return; }
+            win.document.write(`<!DOCTYPE html><html lang="th"><head><meta charset="UTF-8"><title>SOAP Report - HomeyPT</title>
+                <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;600;700&display=swap" rel="stylesheet">
+                <style>body{font-family:'Prompt',sans-serif;padding:28px;color:#0f172a;line-height:1.65;} h1{font-size:18px;margin:0 0 12px;color:#1d4ed8;border-bottom:2px solid #dbeafe;padding-bottom:8px;} pre{white-space:pre-wrap;font-family:'Prompt',sans-serif;font-size:13px;}</style>
+                </head><body><h1>HomeyPT — Physical Therapy SOAP / Progress Report</h1><pre>${escapeHtml(text)}</pre>
+                <script>window.onload=function(){window.print();}<\/script></body></html>`);
+            win.document.close();
+        }
+
+        // --- 5. Daily Multi-stop Google Maps Route Planner ---
+        function openDailyMapsRoute() {
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            const stops = [];
+            patients.forEach(p => {
+                const vList = p.visits || [];
+                let nextDate = '';
+                if (vList.length === 0) nextDate = p.firstDate || '';
+                else {
+                    const sorted = [...vList].sort((a, b) => new Date(b.date) - new Date(a.date));
+                    nextDate = sorted.find(v => v.nextVisitDate)?.nextVisitDate || '';
+                }
+                if (!nextDate) return;
+                const nd = new Date(nextDate + 'T00:00:00');
+                if (isNaN(nd.getTime())) return;
+                const diffDays = Math.round((nd - today) / 86400000);
+                if (diffDays <= 0) {
+                    const loc = (p.address || '').trim();
+                    const mapUrl = (p.mapUrl || '').trim();
+                    if (loc || mapUrl) stops.push({ name: p.name, loc, mapUrl });
+                }
+            });
+
+            if (stops.length === 0) {
+                showToast('ยังไม่มีเคสนัดวันนี้ที่ระบุที่อยู่หรือพิกัดแผนที่');
+                return;
+            }
+            if (stops.length === 1) {
+                const s = stops[0];
+                const url = s.mapUrl && /^https?:\/\//i.test(s.mapUrl)
+                    ? s.mapUrl
+                    : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(s.loc || s.name)}`;
+                window.open(url, '_blank', 'noopener,noreferrer');
+                return;
+            }
+            // Google Maps Multi-stop Directions (uses address text when available)
+            const destinations = stops.map(s => s.loc || s.mapUrl);
+            const dest = encodeURIComponent(destinations[destinations.length - 1]);
+            const waypoints = destinations.slice(0, -1).map(encodeURIComponent).join('|');
+            const routeUrl = `https://www.google.com/maps/dir/?api=1&destination=${dest}&waypoints=${waypoints}&travelmode=driving`;
+            window.open(routeUrl, '_blank', 'noopener,noreferrer');
+            showToast(`เปิดเส้นทางเยี่ยมบ้านวันนี้ ${stops.length} จุดบน Google Maps แล้ว`);
+        }
+
+        // --- 6. Digital Informed Consent / PDPA (Canvas Signature) ---
+        let pdpaSigInitialized = false;
+        let pdpaHasStroke = false;
+
+        function updatePdpaStatusButton(p) {
+            const btn = document.getElementById('detail-pdpa-btn');
+            const lbl = document.getElementById('detail-pdpa-label');
+            if (!btn || !lbl) return;
+            if (p?.pdpaConsent?.signedAt) {
+                btn.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-semibold transition-colors';
+                lbl.textContent = 'PDPA ยินยอมแล้ว ✓';
+            } else {
+                btn.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 text-xs font-semibold transition-colors';
+                lbl.textContent = 'PDPA Consent';
+            }
+        }
+
+        function initPdpaSignaturePad() {
+            if (pdpaSigInitialized) return;
+            const canvas = document.getElementById('pdpa-sig-canvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            let drawing = false;
+
+            const getPos = (e) => {
+                const rect = canvas.getBoundingClientRect();
+                const pt = e.touches ? e.touches[0] : e;
+                return {
+                    x: (pt.clientX - rect.left) * (canvas.width / rect.width),
+                    y: (pt.clientY - rect.top) * (canvas.height / rect.height)
+                };
+            };
+            const start = (e) => {
+                e.preventDefault();
+                drawing = true;
+                pdpaHasStroke = true;
+                const pos = getPos(e);
+                ctx.beginPath();
+                ctx.moveTo(pos.x, pos.y);
+            };
+            const move = (e) => {
+                if (!drawing) return;
+                e.preventDefault();
+                const pos = getPos(e);
+                ctx.lineWidth = 2.4;
+                ctx.lineCap = 'round';
+                ctx.strokeStyle = '#0f172a';
+                ctx.lineTo(pos.x, pos.y);
+                ctx.stroke();
+            };
+            const end = () => { drawing = false; };
+
+            canvas.addEventListener('pointerdown', start);
+            canvas.addEventListener('pointermove', move);
+            window.addEventListener('pointerup', end);
+            pdpaSigInitialized = true;
+        }
+
+        function clearPdpaSignature() {
+            const canvas = document.getElementById('pdpa-sig-canvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            pdpaHasStroke = false;
+        }
+
+        function openPdpaConsentModal() {
+            const p = patients.find(x => x.id === currentPatientId);
+            if (!p) return;
+            initPdpaSignaturePad();
+            clearPdpaSignature();
+            const c = p.pdpaConsent || {};
+            document.getElementById('pdpa-patient-subtitle').textContent = `ผู้ป่วย: ${p.name}`;
+            document.getElementById('pdpa-chk-health').checked = c.healthData !== undefined ? Boolean(c.healthData) : true;
+            document.getElementById('pdpa-chk-media').checked = Boolean(c.mediaRecording);
+            document.getElementById('pdpa-signer-name').value = c.signerName || p.name || '';
+            document.getElementById('pdpa-signer-relation').value = c.relation || 'ผู้ป่วยลงนามเอง';
+
+            const metaEl = document.getElementById('pdpa-signed-meta');
+            if (c.signedAt) {
+                metaEl.textContent = `ลงนามล่าสุดเมื่อ ${formatDateTH(c.signedAt.slice(0, 10))} โดย ${c.signerName || '-'} (${c.relation || '-'})`;
+                metaEl.classList.remove('hidden');
+            } else {
+                metaEl.classList.add('hidden');
+            }
+
+            if (c.signatureDataUrl) {
+                const img = new Image();
+                img.onload = () => {
+                    const canvas = document.getElementById('pdpa-sig-canvas');
+                    if (canvas) {
+                        canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+                        pdpaHasStroke = true;
+                    }
+                };
+                img.src = c.signatureDataUrl;
+            }
+            document.getElementById('pdpa-consent-modal').classList.remove('hidden');
+            safeCreateIcons();
+        }
+
+        function savePdpaConsent() {
+            const p = patients.find(x => x.id === currentPatientId);
+            if (!p) return;
+            const healthOk = document.getElementById('pdpa-chk-health')?.checked;
+            const mediaOk = document.getElementById('pdpa-chk-media')?.checked;
+            const signerName = (document.getElementById('pdpa-signer-name')?.value || '').trim();
+            const relation = document.getElementById('pdpa-signer-relation')?.value || 'ผู้ป่วยลงนามเอง';
+            if (!healthOk) {
+                showToast('กรุณาติ๊กยินยอมจัดเก็บข้อมูลสุขภาพก่อนบันทึก');
+                return;
+            }
+            if (!signerName) {
+                showToast('กรุณาระบุชื่อผู้ลงนาม');
+                return;
+            }
+            const canvas = document.getElementById('pdpa-sig-canvas');
+            const sigData = (canvas && pdpaHasStroke) ? canvas.toDataURL('image/png') : (p.pdpaConsent?.signatureDataUrl || '');
+            p.pdpaConsent = {
+                healthData: Boolean(healthOk),
+                mediaRecording: Boolean(mediaOk),
+                signerName,
+                relation,
+                signatureDataUrl: sigData,
+                signedAt: new Date().toISOString()
+            };
+            p.updatedAt = new Date().toISOString();
+            persistPatient(p);
+            updatePdpaStatusButton(p);
+            closeModalById('pdpa-consent-modal');
+            showToast('บันทึกหนังสือให้ความยินยอม (PDPA) เรียบร้อยแล้ว');
+        }
+
+        // --- 7. Printable Digital Receipt / ใบรับเงิน (PDF) ---
+        let _activeReceiptHtml = '';
+
+        function openReceiptModal(patientId, visitId) {
+            const p = patients.find(x => x.id === patientId);
+            if (!p) return;
+            const v = (p.visits || []).find(x => x.id === visitId);
+            if (!v) return;
+            const fee = Number(v.fee) || 0;
+            const wht = Number(v.wht) || 0;
+            const net = Math.max(0, fee - wht);
+            const receiptNo = `HPT-${(v.date || todayISO()).replace(/-/g, '')}-${String(v.id || '').slice(-4).toUpperCase()}`;
+            const ptName = therapistProfile?.name || 'นักกายภาพบำบัด';
+            const ptLicense = therapistProfile?.license ? `ใบอนุญาตประกอบวิชาชีพ: ${therapistProfile.license}` : 'บริการกายภาพบำบัดเยี่ยมบ้าน (HomeyPT)';
+
+            const html = `
+                <div class="bg-white border border-slate-200 rounded-xl p-5 space-y-4 text-sm text-slate-800">
+                    <div class="flex items-start justify-between gap-3 border-b border-slate-200 pb-3">
+                        <div>
+                            <p class="text-lg font-bold text-blue-700">ใบรับเงิน / Receipt</p>
+                            <p class="text-xs font-semibold text-slate-700 mt-0.5">${escapeHtml(ptName)}</p>
+                            <p class="text-[11px] text-slate-500">${escapeHtml(ptLicense)}</p>
+                        </div>
+                        <div class="text-right text-xs">
+                            <p class="font-semibold text-slate-700">เลขที่: ${escapeHtml(receiptNo)}</p>
+                            <p class="text-slate-500">วันที่: ${escapeHtml(formatDateTH(v.date))}</p>
+                        </div>
+                    </div>
+                    <div class="text-xs space-y-1">
+                        <p><span class="text-slate-500">ได้รับเงินจาก:</span> <span class="font-semibold text-slate-800">คุณ${escapeHtml(p.name)}</span></p>
+                        ${p.diagnosis ? `<p><span class="text-slate-500">การวินิจฉัย:</span> ${escapeHtml(p.diagnosis)}</p>` : ''}
+                        <p><span class="text-slate-500">ช่องทางชำระเงิน:</span> ${escapeHtml(v.paymentMethod || 'โอนเงิน')}</p>
+                    </div>
+                    <table class="w-full text-xs border-t border-b border-slate-200">
+                        <thead>
+                            <tr class="text-slate-500 border-b border-slate-100">
+                                <th class="py-2 text-left font-semibold">รายการ</th>
+                                <th class="py-2 text-right font-semibold">จำนวนเงิน (บาท)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td class="py-2.5">ค่าบริการกายภาพบำบัดเยี่ยมบ้าน (${escapeHtml(formatDateTH(v.date))})</td>
+                                <td class="py-2.5 text-right font-semibold">${formatMoney(fee)}</td>
+                            </tr>
+                            ${wht > 0 ? `<tr class="text-slate-500"><td class="py-1.5">หักภาษี ณ ที่จ่าย (WHT)</td><td class="py-1.5 text-right">-${formatMoney(wht)}</td></tr>` : ''}
+                        </tbody>
+                    </table>
+                    <div class="flex items-center justify-between text-base font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-xl px-4 py-2.5">
+                        <span>ยอดรับสุทธิ</span>
+                        <span>${formatMoney(net)} บาท</span>
+                    </div>
+                    <div class="pt-4 flex justify-end">
+                        <div class="text-center text-xs text-slate-600 min-w-[180px]">
+                            <p class="border-b border-slate-300 pb-5 mb-1"></p>
+                            <p class="font-semibold">${escapeHtml(ptName)}</p>
+                            <p class="text-[11px] text-slate-400">ผู้รับเงิน / นักกายภาพบำบัด</p>
+                        </div>
+                    </div>
+                </div>`;
+
+            _activeReceiptHtml = html;
+            document.getElementById('receipt-preview-body').innerHTML = html;
+            document.getElementById('receipt-modal').classList.remove('hidden');
+            safeCreateIcons();
+        }
+
+        function printReceiptModal() {
+            if (!_activeReceiptHtml) return;
+            const win = window.open('', '_blank', 'width=720,height=860');
+            if (!win) { showToast('กรุณาอนุญาต Pop-up เพื่อพิมพ์ใบรับเงิน'); return; }
+            win.document.write(`<!DOCTYPE html><html lang="th"><head><meta charset="UTF-8"><title>ใบรับเงิน - HomeyPT</title>
+                <script src="https://cdn.tailwindcss.com"><\/script>
+                <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;600;700&display=swap" rel="stylesheet">
+                <style>body{font-family:'Prompt',sans-serif;padding:24px;background:#fff;}</style>
+                </head><body>${_activeReceiptHtml}
+                <script>setTimeout(function(){window.print();},500);<\/script></body></html>`);
+            win.document.close();
+        }
+
+        // --- 8. Full JSON Backup & Restore ---
+        function exportFullBackupJSON() {
+            const payload = {
+                app: 'HomeyPT',
+                version: 1,
+                exportedAt: new Date().toISOString(),
+                profile: therapistProfile || loadLocalProfile(),
+                patients: patients || []
+            };
+            const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `homeypt-backup-${todayISO()}.json`;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            URL.revokeObjectURL(url);
+            showToast(`สำรองข้อมูลทั้งหมด (${patients.length} ราย) เป็นไฟล์ .json แล้ว`);
+        }
+
+        function importFullBackupJSON(inputEl) {
+            const file = inputEl?.files?.[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+                try {
+                    const parsed = JSON.parse(String(ev.target?.result || ''));
+                    const list = Array.isArray(parsed?.patients) ? parsed.patients : (Array.isArray(parsed) ? parsed : null);
+                    if (!list) {
+                        showToast('ไฟล์สำรองไม่ถูกต้อง (ไม่พบรายการคนไข้)');
+                        return;
+                    }
+                    const ok = confirm(`พบข้อมูลคนไข้ ${list.length} รายในไฟล์สำรอง\nต้องการนำเข้าและผสาน (Merge) เข้ากับบัญชีปัจจุบันหรือไม่? (ข้อมูลเดิมที่มี ID ต่างกันจะไม่ถูกลบ)`);
+                    if (!ok) return;
+
+                    let added = 0, updated = 0;
+                    list.forEach(item => {
+                        if (!item || !item.id || !item.name) return;
+                        const idx = patients.findIndex(x => x.id === item.id);
+                        if (idx === -1) {
+                            patients.push(item);
+                            added++;
+                        } else {
+                            patients[idx] = { ...patients[idx], ...item };
+                            updated++;
+                        }
+                        persistPatient(item);
+                    });
+                    if (parsed?.profile && (parsed.profile.name || parsed.profile.license)) {
+                        applyTherapistProfile(parsed.profile);
+                    }
+                    renderDashboard();
+                    renderIncomeView();
+                    showToast(`นำเข้าข้อมูลสำเร็จ (เพิ่มใหม่ ${added} ราย, อัปเดต ${updated} ราย)`);
+                } catch (err) {
+                    console.error(err);
+                    showToast('อ่านไฟล์ JSON ไม่สำเร็จ กรุณาตรวจสอบไฟล์อีกครั้ง');
+                } finally {
+                    inputEl.value = '';
+                }
+            };
+            reader.readAsText(file, 'utf-8');
+        }
+
         // --- App Init ---
         window.onload = function() {
             initWebAppManifest();
             applyTherapistProfile(loadLocalProfile());
             initMMTTable();
             initBodyMap();
+            const vitalsPanel = document.getElementById('vitals-panel');
+            if (vitalsPanel) vitalsPanel.addEventListener('input', checkVitalRedFlags);
+            if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+                navigator.serviceWorker.register('./sw.js').catch(() => {});
+            }
             navigate('dashboard');
             startCloudSync();
         };

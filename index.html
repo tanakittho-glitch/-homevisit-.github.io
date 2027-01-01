@@ -563,9 +563,16 @@
                         <i data-lucide="clipboard-plus" class="w-5 h-5 text-blue-600"></i>
                         <span>บันทึกการตรวจร่างกายรอบใหม่ (New Visit)</span>
                     </h3>
-                    <button type="button" onclick="clearVisitFormBlank()" class="shrink-0 inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 text-xs font-medium transition-colors">
-                        <i data-lucide="eraser" class="w-3.5 h-3.5"></i> ล้างฟอร์ม
-                    </button>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                        <button type="button" onclick="openAiScribeModal()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-sm transition-colors">
+                            <i data-lucide="mic" class="w-3.5 h-3.5"></i>
+                            <span class="hidden sm:inline">AI Scribe (บันทึกเสียง)</span>
+                            <span class="sm:hidden">AI Scribe</span>
+                        </button>
+                        <button type="button" onclick="clearVisitFormBlank()" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 text-xs font-medium transition-colors">
+                            <i data-lucide="eraser" class="w-3.5 h-3.5"></i> ล้างฟอร์ม
+                        </button>
+                    </div>
                 </div>
 
                 <div id="visit-form-mode-banner" class="hidden rounded-xl px-3.5 py-2 text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-2"></div>
@@ -10247,6 +10254,561 @@ service cloud.firestore {
             navigate('dashboard');
             startCloudSync();
         };
+
+        // --- AI Scribe (Voice -> SOAP Note & Auto-Fill Visit Form, Local-Only API Key) ---
+        const AI_SCRIBE_KEYS = {
+            apiKey: 'homeypt_gemini_api_key',
+            glossary: 'homeypt_ai_glossary',
+            style: 'homeypt_ai_style'
+        };
+        const AI_SCRIBE_DEFAULT_GLOSSARY = [
+            'ที ยู จี = TUG',
+            'บี บี เอส = BBS',
+            'เอส ที เอส = 30STS',
+            'วี เอ เอส / เพน = Pain (NRS)',
+            'ควอด = Quadriceps',
+            'ฟูล เอ็กซ์เทนชั่น = Full Extension'
+        ].join('\n');
+        const AI_SCRIBE_DEFAULT_STYLE = 'เขียนสรุป SOAP (S/O/A/P) สั้นกระชับ ใช้ศัพท์เทคนิคภาษาอังกฤษปนไทย กรองบทสนทนาทั่วไปออก';
+
+        const aiScribeState = {
+            recognition: null,
+            isListening: false,
+            timerId: null,
+            elapsedSec: 0,
+            finalTranscript: '',
+            pendingResult: null
+        };
+
+        function loadAiScribeSettings() {
+            const keyEl = document.getElementById('ai-scribe-api-key');
+            const glEl = document.getElementById('ai-scribe-glossary');
+            const stEl = document.getElementById('ai-scribe-style');
+            if (keyEl) keyEl.value = localStorage.getItem(AI_SCRIBE_KEYS.apiKey) || '';
+            if (glEl) {
+                const savedGl = localStorage.getItem(AI_SCRIBE_KEYS.glossary);
+                glEl.value = savedGl !== null ? savedGl : AI_SCRIBE_DEFAULT_GLOSSARY;
+            }
+            if (stEl) {
+                const savedSt = localStorage.getItem(AI_SCRIBE_KEYS.style);
+                stEl.value = savedSt !== null ? savedSt : AI_SCRIBE_DEFAULT_STYLE;
+            }
+        }
+
+        function saveAiScribeSettings(silent = false) {
+            const keyEl = document.getElementById('ai-scribe-api-key');
+            const glEl = document.getElementById('ai-scribe-glossary');
+            const stEl = document.getElementById('ai-scribe-style');
+            if (keyEl) {
+                const val = keyEl.value.trim();
+                if (val) localStorage.setItem(AI_SCRIBE_KEYS.apiKey, val);
+                else localStorage.removeItem(AI_SCRIBE_KEYS.apiKey);
+            }
+            if (glEl) localStorage.setItem(AI_SCRIBE_KEYS.glossary, glEl.value.trim());
+            if (stEl) localStorage.setItem(AI_SCRIBE_KEYS.style, stEl.value.trim());
+            if (!silent) showToast('บันทึกการตั้งค่า AI Scribe ไว้ในเครื่องนี้แล้ว');
+        }
+
+        function resetAiScribeDefaults() {
+            const glEl = document.getElementById('ai-scribe-glossary');
+            const stEl = document.getElementById('ai-scribe-style');
+            if (glEl) glEl.value = AI_SCRIBE_DEFAULT_GLOSSARY;
+            if (stEl) stEl.value = AI_SCRIBE_DEFAULT_STYLE;
+            localStorage.setItem(AI_SCRIBE_KEYS.glossary, AI_SCRIBE_DEFAULT_GLOSSARY);
+            localStorage.setItem(AI_SCRIBE_KEYS.style, AI_SCRIBE_DEFAULT_STYLE);
+            showToast('รีเซ็ต Glossary และสไตล์การสรุปเป็นค่าเริ่มต้นแล้ว');
+        }
+
+        function formatAiTimer(sec) {
+            const m = String(Math.floor(sec / 60)).padStart(2, '0');
+            const s = String(sec % 60).padStart(2, '0');
+            return `${m}:${s}`;
+        }
+
+        function showAiScribeError(msg) {
+            const el = document.getElementById('ai-scribe-error');
+            if (!el) return;
+            if (!msg) {
+                el.classList.add('hidden');
+                el.textContent = '';
+            } else {
+                el.classList.remove('hidden');
+                el.textContent = msg;
+            }
+        }
+
+        function openAiScribeModal() {
+            const modal = document.getElementById('ai-scribe-modal');
+            if (!modal) return;
+            loadAiScribeSettings();
+            showAiScribeError('');
+            document.getElementById('ai-scribe-preview')?.classList.add('hidden');
+            document.getElementById('ai-scribe-input-section')?.classList.remove('hidden');
+
+            const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+            const warnEl = document.getElementById('ai-scribe-speech-warn');
+            const micBtn = document.getElementById('ai-scribe-mic-btn');
+            if (!SR) {
+                if (warnEl) warnEl.classList.remove('hidden');
+                if (micBtn) micBtn.disabled = true;
+            } else {
+                if (warnEl) warnEl.classList.add('hidden');
+                if (micBtn) micBtn.disabled = false;
+            }
+
+            const p = patients.find(x => x.id === currentPatientId);
+            const catBadge = document.getElementById('ai-scribe-case-badge');
+            if (catBadge) {
+                const cat = (typeof emrState !== 'undefined' && emrState.category) || p?.caseType || 'NEURO';
+                catBadge.textContent = String(cat).toUpperCase();
+            }
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            safeCreateIcons();
+        }
+
+        function closeAiScribeModal() {
+            stopAiScribeListening();
+            const modal = document.getElementById('ai-scribe-modal');
+            if (!modal) return;
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function updateAiMicUi(listening) {
+            const btn = document.getElementById('ai-scribe-mic-btn');
+            const status = document.getElementById('ai-scribe-status');
+            if (btn) {
+                if (listening) {
+                    btn.className = 'inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold shadow-sm ring-4 ring-rose-100 transition-all';
+                    btn.innerHTML = '<span class="w-2.5 h-2.5 rounded-full bg-white animate-pulse"></span> หยุดฟัง';
+                } else {
+                    btn.className = 'inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold shadow-sm transition-all disabled:opacity-50';
+                    btn.innerHTML = '<i data-lucide="mic" class="w-4 h-4"></i> เริ่มพูด';
+                    safeCreateIcons();
+                }
+            }
+            if (status) {
+                status.textContent = listening ? 'กำลังฟังภาษาไทย...' : 'พร้อมบันทึกเสียง';
+                status.className = listening ? 'text-xs font-semibold text-rose-600' : 'text-xs text-slate-500';
+            }
+        }
+
+        function toggleAiScribeListening() {
+            if (aiScribeState.isListening) stopAiScribeListening();
+            else startAiScribeListening();
+        }
+
+        function startAiScribeListening() {
+            const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (!SR) {
+                showAiScribeError('เบราว์เซอร์นี้ไม่รองรับการบันทึกเสียงผ่านไมโครโฟน กรุณาพิมพ์หรือวางข้อความลงในช่องด้านล่างแทนครับ');
+                return;
+            }
+            showAiScribeError('');
+            const ta = document.getElementById('ai-scribe-transcript');
+            aiScribeState.finalTranscript = (ta?.value || '').trim();
+            if (aiScribeState.finalTranscript) aiScribeState.finalTranscript += ' ';
+
+            try {
+                const rec = new SR();
+                rec.lang = 'th-TH';
+                rec.continuous = true;
+                rec.interimResults = true;
+                rec.onresult = (event) => {
+                    let interim = '';
+                    for (let i = event.resultIndex; i < event.results.length; i++) {
+                        const chunk = event.results[i][0].transcript;
+                        if (event.results[i].isFinal) aiScribeState.finalTranscript += chunk + ' ';
+                        else interim += chunk;
+                    }
+                    if (ta) ta.value = (aiScribeState.finalTranscript + interim).trim();
+                };
+                rec.onerror = (ev) => {
+                    if (ev.error !== 'no-speech' && ev.error !== 'aborted') {
+                        showAiScribeError(`เกิดข้อผิดพลาดจากไมโครโฟน (${ev.error}) กรุณาตรวจสอบสิทธิ์ไมโครโฟนหรือพิมพ์ข้อความแทนครับ`);
+                    }
+                };
+                rec.onend = () => {
+                    if (aiScribeState.isListening) {
+                        try { rec.start(); } catch (_) { stopAiScribeListening(); }
+                    }
+                };
+                rec.start();
+                aiScribeState.recognition = rec;
+                aiScribeState.isListening = true;
+                aiScribeState.elapsedSec = 0;
+                const timerEl = document.getElementById('ai-scribe-timer');
+                if (timerEl) timerEl.textContent = '00:00';
+                aiScribeState.timerId = setInterval(() => {
+                    aiScribeState.elapsedSec++;
+                    if (timerEl) timerEl.textContent = formatAiTimer(aiScribeState.elapsedSec);
+                }, 1000);
+                updateAiMicUi(true);
+            } catch (err) {
+                showAiScribeError('ไม่สามารถเปิดไมโครโฟนได้: ' + (err?.message || err));
+                stopAiScribeListening();
+            }
+        }
+
+        function stopAiScribeListening() {
+            aiScribeState.isListening = false;
+            if (aiScribeState.timerId) {
+                clearInterval(aiScribeState.timerId);
+                aiScribeState.timerId = null;
+            }
+            if (aiScribeState.recognition) {
+                try { aiScribeState.recognition.stop(); } catch (_) {}
+                aiScribeState.recognition = null;
+            }
+            updateAiMicUi(false);
+        }
+
+        function clearAiScribeTranscript() {
+            aiScribeState.finalTranscript = '';
+            const ta = document.getElementById('ai-scribe-transcript');
+            if (ta) ta.value = '';
+            const timerEl = document.getElementById('ai-scribe-timer');
+            if (timerEl) timerEl.textContent = '00:00';
+        }
+
+        const AI_SCRIBE_FIELD_MAP = [
+            { group: 'metrics', key: 'pain', label: 'Pain (0–10)', elId: 'v-pain' },
+            { group: 'metrics', key: 'sts30', label: '30STS (ครั้ง)', elId: 'v-30sts' },
+            { group: 'metrics', key: 'tug', label: 'TUG (วินาที)', elId: 'v-tug' },
+            { group: 'metrics', key: 'tugDevice', label: 'Assistive Device (TUG)', elId: 'v-tug-device' },
+            { group: 'metrics', key: 'bbs', label: 'BBS (0–56)', elId: 'v-bbs' },
+            { group: 'metrics', key: 'frt', label: 'FRT (ซม.)', elId: 'v-frt' },
+            { group: 'metrics', key: 'gaitTime', label: 'Gait 4m (วินาที)', elId: 'v-gait-time' },
+            { group: 'metrics', key: 'bpPre', label: 'BP Pre (mmHg)', elId: 'v-bp-pre' },
+            { group: 'metrics', key: 'hrPre', label: 'HR Pre (bpm)', elId: 'v-hr-pre' },
+            { group: 'metrics', key: 'spo2Pre', label: 'SpO2 Pre (%)', elId: 'v-spo2-pre' },
+            { group: 'hint', key: 'romNote', label: 'ROM', emrRom: true },
+            { group: 'hint', key: 'aggravating', label: 'Aggravating factors', emrKey: 'aggravating' },
+            { group: 'hint', key: 'easing', label: 'Easing factors', emrKey: 'easing' },
+            { group: 'hint', key: 'planSummary', label: 'แผน/เป้าหมาย (Plan Summary)', emrKey: 'planSummary' }
+        ];
+
+        function getCurrentFormValueForAiField(f) {
+            if (f.elId) return (document.getElementById(f.elId)?.value || '').trim();
+            if (f.emrRom) {
+                const cat = (typeof emrState !== 'undefined' && emrState.category) || 'ORTHO_PAIN';
+                const romKey = (typeof EMR_ROM_KEY_BY_CAT !== 'undefined' && EMR_ROM_KEY_BY_CAT[cat]) || 'op_rom';
+                return (emrState?.data?.[romKey] || '').trim();
+            }
+            if (f.emrKey) return (emrState?.data?.[f.emrKey] || '').trim();
+            return '';
+        }
+
+        async function runAiScribeSummarize() {
+            stopAiScribeListening();
+            saveAiScribeSettings(true);
+            showAiScribeError('');
+
+            const transcript = (document.getElementById('ai-scribe-transcript')?.value || '').trim();
+            if (!transcript) {
+                showAiScribeError('กรุณาพูดหรือพิมพ์ข้อความที่ต้องการสรุปก่อนครับ');
+                return;
+            }
+            const apiKey = (localStorage.getItem(AI_SCRIBE_KEYS.apiKey) || '').trim();
+            if (!apiKey) {
+                const det = document.getElementById('ai-scribe-settings');
+                if (det) det.open = true;
+                showAiScribeError('กรุณากรอก Gemini API Key ในส่วน "ตั้งค่า" ก่อนใช้งาน (คีย์จะถูกเก็บไว้ในเครื่องของคุณเท่านั้น)');
+                return;
+            }
+
+            const p = patients.find(x => x.id === currentPatientId);
+            const caseType = ((typeof emrState !== 'undefined' && emrState.category) || p?.caseType || 'NEURO').toUpperCase();
+            const glossary = (localStorage.getItem(AI_SCRIBE_KEYS.glossary) ?? AI_SCRIBE_DEFAULT_GLOSSARY).trim();
+            const style = (localStorage.getItem(AI_SCRIBE_KEYS.style) ?? AI_SCRIBE_DEFAULT_STYLE).trim();
+
+            const systemPrompt = [
+                'คุณคือผู้ช่วยเวชระเบียนกายภาพบำบัดเยี่ยมบ้าน (HomeyPT) ช่วยแปลงคำพูดจากการตรวจร่างกายให้เป็นข้อมูล JSON เท่านั้น',
+                `ประเภทเคสปัจจุบัน (caseType): ${caseType}`,
+                glossary ? `คำศัพท์และคำย่อเฉพาะทางที่ต้องแก้คำเพี้ยนอัตโนมัติ (PT Glossary):\n${glossary}` : '',
+                style ? `สไตล์การสรุป SOAP Note (Custom Style):\n${style}` : '',
+                'กฎการสกัดข้อมูล:',
+                '- ตอบกลับเป็น JSON ถูกต้องตามโครงสร้างเท่านั้น ห้ามมีข้อความอื่นนอก JSON',
+                '- soapNote: สรุปแบบ S / O / A / P ภาษาไทยกระชับ พร้อมนำไปวางในเวชระเบียน',
+                '- extractedMetrics: ใส่เฉพาะตัวเลข/ค่าที่พูดถึงจริง ถ้าไม่ได้พูดถึงให้ใส่ null',
+                '- bpPre ต้องอยู่ในรูป "120/80" (string) ส่วน pain, sts30, tug, bbs, frt, gaitTime, hrPre, spo2Pre เป็นตัวเลขหรือ string ตัวเลขล้วน',
+                '- moduleHint: ใส่เฉพาะข้อมูลที่พูดถึงจริง (romNote, aggravating, easing, planSummary) ถ้าไม่มีให้เป็น null',
+                'โครงสร้าง JSON:',
+                '{"soapNote":"...","extractedMetrics":{"pain":null,"sts30":null,"tug":null,"tugDevice":null,"bbs":null,"frt":null,"gaitTime":null,"bpPre":null,"hrPre":null,"spo2Pre":null},"moduleHint":{"romNote":null,"aggravating":null,"easing":null,"planSummary":null}}'
+            ].filter(Boolean).join('\n\n');
+
+            const runBtn = document.getElementById('ai-scribe-run-btn');
+            const origHtml = runBtn?.innerHTML;
+            if (runBtn) {
+                runBtn.disabled = true;
+                runBtn.innerHTML = '<span class="inline-block w-3.5 h-3.5 border-2 border-white/60 border-t-white rounded-full animate-spin"></span> กำลังสรุปด้วย Gemini...';
+            }
+
+            try {
+                const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
+                const res = await fetch(url, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        systemInstruction: { parts: [{ text: systemPrompt }] },
+                        contents: [{ role: 'user', parts: [{ text: `ข้อความจากการตรวจ/บันทึกเสียง:\n${transcript}` }] }],
+                        generationConfig: {
+                            temperature: 0.2,
+                            responseMimeType: 'application/json'
+                        }
+                    })
+                });
+                if (!res.ok) {
+                    const errBody = await res.json().catch(() => ({}));
+                    const errMsg = errBody?.error?.message || `HTTP ${res.status}`;
+                    throw new Error(errMsg);
+                }
+                const data = await res.json();
+                const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+                const cleaned = rawText.replace(/^```json\s*/i, '').replace(/^```\s*/i, '').replace(/```\s*$/, '').trim();
+                const parsed = JSON.parse(cleaned);
+                aiScribeState.pendingResult = parsed;
+                renderAiScribePreview(parsed);
+            } catch (err) {
+                showAiScribeError('เรียก Gemini API ไม่สำเร็จ: ' + (err?.message || 'ไม่สามารถอ่านผลลัพธ์ JSON ได้') + ' (ฟอร์มบันทึก Visit ยังคงปลอดภัยไม่เปลี่ยนแปลง)');
+            } finally {
+                if (runBtn) {
+                    runBtn.disabled = false;
+                    runBtn.innerHTML = origHtml || 'สรุปเป็น SOAP & เติมลงฟอร์ม';
+                }
+            }
+        }
+
+        function renderAiScribePreview(parsed) {
+            const inputSec = document.getElementById('ai-scribe-input-section');
+            const prevSec = document.getElementById('ai-scribe-preview');
+            if (inputSec) inputSec.classList.add('hidden');
+            if (prevSec) prevSec.classList.remove('hidden');
+
+            const existingNote = (document.getElementById('v-note')?.value || emrState?.data?.subjectiveNote || '').trim();
+            const soapTa = document.getElementById('ai-scribe-prev-soap');
+            if (soapTa) soapTa.value = parsed.soapNote || '';
+            const soapChk = document.getElementById('ai-scribe-apply-soap');
+            if (soapChk) soapChk.checked = Boolean(parsed.soapNote);
+            const soapWarn = document.getElementById('ai-scribe-soap-overwrite-warn');
+            if (soapWarn) soapWarn.classList.toggle('hidden', !existingNote);
+
+            const m = parsed.extractedMetrics || {};
+            const h = parsed.moduleHint || {};
+            const rows = [];
+            AI_SCRIBE_FIELD_MAP.forEach(f => {
+                const rawVal = f.group === 'metrics' ? m[f.key] : h[f.key];
+                if (rawVal === null || rawVal === undefined || String(rawVal).trim() === '') return;
+                const newVal = String(rawVal).trim();
+                const oldVal = getCurrentFormValueForAiField(f);
+                const hasOld = oldVal !== '';
+                rows.push(`
+                    <label class="flex items-start gap-2.5 px-3 py-2 rounded-xl border ${hasOld ? 'border-amber-200 bg-amber-50/50' : 'border-slate-200 bg-white'} cursor-pointer text-xs">
+                        <input type="checkbox" class="ai-scribe-field-chk mt-0.5 rounded text-blue-600" data-field-key="${f.key}" data-new-val="${escapeHtml(newVal)}" ${hasOld ? '' : 'checked'}>
+                        <div class="flex-1 min-w-0">
+                            <div class="flex flex-wrap items-center gap-1.5">
+                                <span class="font-semibold text-slate-800">${f.label}</span>
+                                ${hasOld ? '<span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-bold">มีค่าเดิม (ติ๊กเพื่อเขียนทับ)</span>' : '<span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700 text-[10px] font-bold">ช่องว่าง</span>'}
+                            </div>
+                            <p class="mt-0.5 text-slate-600 break-words">
+                                ${hasOld ? `<span class="line-through text-slate-400">${escapeHtml(oldVal)}</span> → ` : ''}<b class="text-blue-700">${escapeHtml(newVal)}</b>
+                            </p>
+                        </div>
+                    </label>
+                `);
+            });
+
+            const listEl = document.getElementById('ai-scribe-prev-metrics');
+            if (listEl) {
+                listEl.innerHTML = rows.length
+                    ? rows.join('')
+                    : '<p class="text-xs text-slate-400 text-center py-3 bg-slate-50 rounded-xl">ไม่พบตัวเลขหรือข้อมูลเฉพาะทางในข้อความ (เติมเฉพาะ SOAP Note ได้)</p>';
+            }
+            safeCreateIcons();
+        }
+
+        function backToAiScribeInput() {
+            document.getElementById('ai-scribe-preview')?.classList.add('hidden');
+            document.getElementById('ai-scribe-input-section')?.classList.remove('hidden');
+        }
+
+        function applyAiScribeToForm() {
+            const parsed = aiScribeState.pendingResult;
+            if (!parsed) return;
+            let filledCount = 0;
+
+            // 1. Apply SOAP Note into Subjective Examination (or legacy #v-note if present)
+            const applySoap = document.getElementById('ai-scribe-apply-soap')?.checked;
+            const soapVal = (document.getElementById('ai-scribe-prev-soap')?.value || '').trim();
+            if (applySoap && soapVal) {
+                if (typeof emrState !== 'undefined') {
+                    emrState.data = { ...(emrState.data || {}), subjectiveNote: soapVal };
+                }
+                const subjTa = document.querySelector('#emr-pane-subjective [data-emr="subjectiveNote"]');
+                if (subjTa) subjTa.value = soapVal;
+                const legacyNote = document.getElementById('v-note');
+                if (legacyNote) legacyNote.value = soapVal;
+                filledCount++;
+            }
+
+            // 2. Apply checked extractedMetrics & moduleHint
+            document.querySelectorAll('.ai-scribe-field-chk:checked').forEach(chk => {
+                const key = chk.getAttribute('data-field-key');
+                const val = chk.getAttribute('data-new-val') || '';
+                const f = AI_SCRIBE_FIELD_MAP.find(x => x.key === key);
+                if (!f || !val) return;
+                if (f.elId) {
+                    const el = document.getElementById(f.elId);
+                    if (el) { el.value = val; filledCount++; }
+                } else if (f.emrRom && typeof emrState !== 'undefined') {
+                    const cat = emrState.category || 'ORTHO_PAIN';
+                    const romKey = (typeof EMR_ROM_KEY_BY_CAT !== 'undefined' && EMR_ROM_KEY_BY_CAT[cat]) || 'op_rom';
+                    emrState.data = { ...(emrState.data || {}), [romKey]: val };
+                    const el = document.querySelector(`#emr-pane-exam-dynamic [data-emr="${romKey}"]`);
+                    if (el) el.value = val;
+                    filledCount++;
+                } else if (f.emrKey && typeof emrState !== 'undefined') {
+                    emrState.data = { ...(emrState.data || {}), [f.emrKey]: val };
+                    const el = document.querySelector(`#emr-dynamic-card [data-emr="${f.emrKey}"]`);
+                    if (el) el.value = val;
+                    filledCount++;
+                }
+            });
+
+            if (typeof visitFormDirty !== 'undefined') visitFormDirty = true;
+            if (typeof updateLiveInterpretations === 'function') updateLiveInterpretations();
+            if (typeof calcGaitSpeed === 'function') calcGaitSpeed();
+            if (typeof updateVitalsSummaryPill === 'function') updateVitalsSummaryPill();
+            if (typeof updateEmrCalculations === 'function') updateEmrCalculations();
+            closeAiScribeModal();
+            showToast(`เติมข้อมูลจาก AI Scribe ลงฟอร์มเรียบร้อย (${filledCount} รายการ)`);
+        }
     </script>
+
+    <!-- AI Scribe Modal / Bottom Sheet (Local-only API key & settings) -->
+    <div id="ai-scribe-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs items-end sm:items-center justify-center p-0 sm:p-4 no-print" onclick="if(event.target===this) closeAiScribeModal()">
+        <div class="bg-white w-full sm:max-w-xl rounded-t-3xl sm:rounded-2xl shadow-xl border border-slate-200 max-h-[92vh] flex flex-col overflow-hidden">
+            <div class="flex items-center justify-between px-5 py-3.5 border-b border-slate-100">
+                <div class="flex items-center gap-2 min-w-0">
+                    <span class="w-8 h-8 rounded-xl bg-blue-100 text-blue-600 flex items-center justify-center shrink-0">
+                        <i data-lucide="sparkles" class="w-4 h-4"></i>
+                    </span>
+                    <div class="min-w-0">
+                        <h3 class="text-sm sm:text-base font-bold text-slate-800 truncate">AI Scribe (บันทึกเสียง → SOAP)</h3>
+                        <p class="text-[11px] text-slate-500 flex items-center gap-1.5">
+                            <span>โหมดเคส:</span>
+                            <span id="ai-scribe-case-badge" class="px-1.5 py-0.5 rounded bg-blue-50 text-blue-700 font-semibold text-[10px]">NEURO</span>
+                        </p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeAiScribeModal()" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-600 transition-colors" title="ปิด">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <div class="p-4 sm:p-5 space-y-3.5 overflow-y-auto flex-1">
+                <div id="ai-scribe-error" class="hidden rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs text-rose-700 leading-relaxed"></div>
+
+                <!-- Step 1: Voice & Transcript Input -->
+                <div id="ai-scribe-input-section" class="space-y-3">
+                    <div id="ai-scribe-speech-warn" class="hidden rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800">
+                        เบราว์เซอร์นี้ไม่รองรับ Web Speech API (ไมค์) แต่คุณสามารถพิมพ์หรือวางข้อความสรุปในช่องด้านล่างเพื่อใช้ AI สรุปได้ตามปกติครับ
+                    </div>
+
+                    <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-50 rounded-2xl p-3 border border-slate-200/80">
+                        <div class="flex items-center gap-2.5">
+                            <button type="button" id="ai-scribe-mic-btn" onclick="toggleAiScribeListening()" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold shadow-sm transition-all disabled:opacity-50">
+                                <i data-lucide="mic" class="w-4 h-4"></i> เริ่มพูด
+                            </button>
+                            <div class="leading-tight">
+                                <p id="ai-scribe-status" class="text-xs text-slate-500">พร้อมบันทึกเสียง</p>
+                                <p id="ai-scribe-timer" class="font-mono text-xs font-bold text-slate-700 tabular-nums">00:00</p>
+                            </div>
+                        </div>
+                        <button type="button" onclick="clearAiScribeTranscript()" class="px-2.5 py-1.5 rounded-lg text-xs text-slate-500 hover:bg-slate-200/60 transition-colors">
+                            ล้างข้อความ
+                        </button>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">ข้อความที่ถอดเสียง / จดย่อ (แก้ไขหรือวางข้อความเองได้)</label>
+                        <textarea id="ai-scribe-transcript" rows="4" placeholder="เช่น วันนี้คนไข้บอกว่าปวดเข่าลดลง วีเอเอส 3 เต็ม 10 ทำ ที ยู จี ได้ 11.5 วินาที ใช้ไม้เท้าเดี่ยว ควอดแข็งแรงขึ้น แนะนำทำ HEP ต่อ..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-blue-500 outline-none text-sm leading-relaxed"></textarea>
+                    </div>
+
+                    <!-- Collapsible Settings (localStorage only) -->
+                    <details id="ai-scribe-settings" class="group rounded-xl bg-slate-50/90 border border-slate-200/80">
+                        <summary class="flex items-center justify-between px-3.5 py-2.5 cursor-pointer text-xs font-semibold text-slate-700 select-none">
+                            <span class="flex items-center gap-1.5">
+                                <i data-lucide="settings-2" class="w-3.5 h-3.5 text-slate-500"></i>
+                                ตั้งค่า Gemini API Key, ศัพท์เฉพาะ &amp; สไตล์
+                            </span>
+                            <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400 group-open:rotate-180 transition-transform"></i>
+                        </summary>
+                        <div class="px-3.5 pb-3.5 pt-2 border-t border-slate-200/60 space-y-2.5 text-xs">
+                            <div>
+                                <label class="block font-semibold text-slate-700 mb-1">Gemini API Key <span class="font-normal text-slate-400">(เก็บเฉพาะในเครื่องนี้)</span></label>
+                                <input type="password" id="ai-scribe-api-key" autocomplete="off" placeholder="AIza..." class="w-full px-3 py-2 rounded-lg border border-slate-200 bg-white focus:border-blue-500 outline-none text-xs font-mono">
+                            </div>
+                            <div>
+                                <label class="block font-semibold text-slate-700 mb-1">คำศัพท์/คำย่อเฉพาะทาง (PT Glossary)</label>
+                                <textarea id="ai-scribe-glossary" rows="4" class="w-full px-3 py-2 rounded-lg border border-slate-200 bg-white focus:border-blue-500 outline-none text-xs leading-relaxed font-mono"></textarea>
+                            </div>
+                            <div>
+                                <label class="block font-semibold text-slate-700 mb-1">ตัวอย่างสไตล์การสรุป (Custom Style / Instructions)</label>
+                                <textarea id="ai-scribe-style" rows="2" class="w-full px-3 py-2 rounded-lg border border-slate-200 bg-white focus:border-blue-500 outline-none text-xs leading-relaxed"></textarea>
+                            </div>
+                            <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                                <button type="button" onclick="resetAiScribeDefaults()" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 text-slate-600 font-medium transition-colors">
+                                    <i data-lucide="rotate-ccw" class="w-3 h-3"></i> รีเซ็ตเป็นค่าเริ่มต้น
+                                </button>
+                                <button type="button" onclick="saveAiScribeSettings(false)" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-900 text-white font-semibold transition-colors">
+                                    <i data-lucide="save" class="w-3 h-3"></i> บันทึกการตั้งค่า
+                                </button>
+                            </div>
+                            <p class="text-[10px] text-slate-400">ข้อมูล API Key, Glossary และเสียงพูดจะไม่ถูกบันทึกขึ้น GitHub หรือ Firestore</p>
+                        </div>
+                    </details>
+
+                    <button type="button" id="ai-scribe-run-btn" onclick="runAiScribeSummarize()" class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold shadow-sm transition-colors disabled:opacity-60">
+                        <i data-lucide="sparkles" class="w-4 h-4"></i> สรุปเป็น SOAP &amp; เติมลงฟอร์ม
+                    </button>
+                </div>
+
+                <!-- Step 2: Preview Before Applying -->
+                <div id="ai-scribe-preview" class="hidden space-y-3">
+                    <div class="rounded-xl bg-blue-50/70 border border-blue-200/80 px-3 py-2 text-xs text-blue-800">
+                        ตรวจสอบผลลัพธ์ด้านล่างก่อนยืนยัน — ช่องที่มีค่าเดิมอยู่แล้วจะ<b>ไม่ถูกเขียนทับ</b>จนกว่าคุณจะติ๊กเลือกครับ
+                    </div>
+
+                    <div class="space-y-1.5">
+                        <label class="flex items-center justify-between gap-2 text-xs font-semibold text-slate-700 cursor-pointer">
+                            <span class="flex items-center gap-2">
+                                <input type="checkbox" id="ai-scribe-apply-soap" checked class="rounded text-blue-600">
+                                ข้อความสรุป SOAP Note (ลงช่อง Subjective)
+                            </span>
+                            <span id="ai-scribe-soap-overwrite-warn" class="hidden px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-bold">มีข้อความเดิม</span>
+                        </label>
+                        <textarea id="ai-scribe-prev-soap" rows="4" class="w-full px-3 py-2 rounded-xl border border-slate-200 focus:border-blue-500 outline-none text-xs leading-relaxed"></textarea>
+                    </div>
+
+                    <div class="space-y-1.5">
+                        <p class="text-xs font-semibold text-slate-700">ค่าที่ AI สกัดได้ (เลือกช่องที่ต้องการเติม)</p>
+                        <div id="ai-scribe-prev-metrics" class="space-y-1.5"></div>
+                    </div>
+
+                    <div class="flex items-center gap-2 pt-1">
+                        <button type="button" onclick="backToAiScribeInput()" class="px-3.5 py-2 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 text-xs font-semibold transition-colors">
+                            ย้อนกลับ
+                        </button>
+                        <button type="button" onclick="applyAiScribeToForm()" class="flex-1 inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shadow-sm transition-colors">
+                            <i data-lucide="check-circle-2" class="w-4 h-4"></i> ยืนยันเติมข้อมูลลงฟอร์ม
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
 </body>
 </html>

@@ -996,19 +996,23 @@
             <!-- TAB 3: VISITS HISTORY -->
             <div id="detail-pane-history" class="detail-pane hidden space-y-4">
 
-            <!-- Horizontal Bar Progression Card -->
+            <!-- Line Chart Progression Card -->
             <div id="history-hbar-card" class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 space-y-4 shadow-sm print-card">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                     <div>
                         <h3 class="text-base font-semibold text-slate-800 flex items-center gap-2">
-                            <i data-lucide="bar-chart-horizontal" class="w-4 h-4 text-blue-600"></i>
-                            กราฟแท่งแนวนอนเปรียบเทียบแต่ละครั้ง
+                            <i data-lucide="trending-up" class="w-4 h-4 text-blue-600"></i>
+                            กราฟเส้นความก้าวหน้าตามแต่ละครั้ง
                         </h3>
-                        <p class="text-xs text-slate-500 mt-0.5">เรียงตามวันที่ (เก่าสุด → ใหม่สุด) เพื่อดูแนวโน้มความก้าวหน้า</p>
+                        <p class="text-xs text-slate-500 mt-0.5">แสดง Pain &amp; MMT และตัวชี้วัดตามประเภทเคส (เรียงเก่าสุด → ใหม่สุด)</p>
                     </div>
                 </div>
                 <div id="history-hbar-tabs" class="flex flex-wrap gap-1.5"></div>
-                <div id="history-hbar-bars" class="space-y-2.5"></div>
+                <div id="history-sub-selector" class="hidden flex flex-wrap items-center gap-2 pt-0.5"></div>
+                <div id="history-line-wrap" class="relative h-64 sm:h-72 w-full">
+                    <canvas id="history-line-canvas"></canvas>
+                </div>
+                <div id="history-hbar-bars" class="hidden text-sm text-slate-400 text-center py-8">ยังไม่มีข้อมูลตัวชี้วัดนี้</div>
             </div>
 
             <!-- Toggle Full History Table Button -->
@@ -5938,17 +5942,20 @@ service cloud.firestore {
                 `).join('');
             }
 
-            renderHistoryHorizontalBars(visits, p.id);
+            renderHistoryHorizontalBars(visits, p.id, p.caseType);
             safeCreateIcons();
             renderProgressSnapshot(visits);
             renderChart(visits);
         }
 
-        // --- History Horizontal Bar Progression & Collapsible Table ---
+        // --- History Line Chart Progression (Case-Type Driven, Chart.js) & Collapsible Table ---
+        let historyLineChart = null;
         let currentHistoryMetric = '';
+        let currentHistorySubKey = '';
         let historyTableOpen = false;
         let _lastHistoryPatientId = null;
         let _latestHistoryVisits = [];
+        let _latestHistoryCaseType = '';
 
         function formatDateTHShort(dateStr) {
             if (!dateStr || typeof dateStr !== 'string') return '-';
@@ -5963,59 +5970,350 @@ service cloud.firestore {
             return `${d} ${months[m - 1]} ${String(y + 543).slice(-2)}`;
         }
 
-        const HISTORY_BAR_METRICS = [
-            {
-                key: 'sts30',
-                label: '30STS',
-                unit: ' ครั้ง',
-                get: v => v.sts30,
-                color: () => ({ bar: 'bg-blue-500', text: 'text-blue-700' })
-            },
-            {
-                key: 'tug',
-                label: 'TUG (วินาที)',
-                unit: ' s',
-                get: v => v.tug,
-                note: v => v.tugDevice ? String(v.tugDevice).trim() : '',
-                color: n => n > 12
-                    ? { bar: 'bg-rose-500', text: 'text-rose-700' }
-                    : (n > 10 ? { bar: 'bg-amber-500', text: 'text-amber-700' } : { bar: 'bg-emerald-500', text: 'text-emerald-700' })
-            },
-            {
-                key: 'bbs',
-                label: 'BBS (0-56)',
-                unit: '/56',
-                fixedMax: 56,
-                get: v => v.bbs,
-                color: n => n >= 45
-                    ? { bar: 'bg-emerald-500', text: 'text-emerald-700' }
-                    : (n >= 40 ? { bar: 'bg-amber-500', text: 'text-amber-700' } : { bar: 'bg-rose-500', text: 'text-rose-700' })
-            },
-            {
-                key: 'frt',
-                label: 'FRT (ซม.)',
-                unit: ' ซม.',
-                get: v => v.frt,
-                color: () => ({ bar: 'bg-cyan-500', text: 'text-cyan-700' })
-            },
-            {
-                key: 'gait',
-                label: 'Gait Speed (m/s)',
-                unit: ' m/s',
-                get: v => v.gaitSpeed,
-                color: () => ({ bar: 'bg-indigo-500', text: 'text-indigo-700' })
-            },
-            {
-                key: 'pain',
-                label: 'Pain (0-10)',
-                unit: '/10',
-                fixedMax: 10,
-                get: v => v.pain,
-                color: n => n >= 7
-                    ? { bar: 'bg-rose-500', text: 'text-rose-700' }
-                    : (n >= 4 ? { bar: 'bg-amber-500', text: 'text-amber-700' } : { bar: 'bg-emerald-500', text: 'text-emerald-700' })
+        // Safe clinical score parsers
+        function parseMmtScore(grade) {
+            if (grade === null || grade === undefined) return null;
+            const s = String(grade).trim().replace('/5', '').replace(/\s+/g, '');
+            if (!s || s === '-') return null;
+            const m = s.match(/^([0-5])([+-])?$/);
+            if (!m) return null;
+            let val = parseInt(m[1], 10);
+            if (m[2] === '+') val += 0.3;
+            else if (m[2] === '-') val -= 0.3;
+            return Math.max(0, Math.min(5, Math.round(val * 10) / 10));
+        }
+
+        function parseMasScore(val) {
+            if (val === null || val === undefined) return null;
+            const s = String(val).trim().replace(/^MAS\s*/i, '');
+            if (!s || s === '-') return null;
+            if (s === '1+') return 1.5;
+            const n = Number(s);
+            return Number.isFinite(n) && n >= 0 && n <= 4 ? n : null;
+        }
+
+        function parseBrunnstrom(val) {
+            if (val === null || val === undefined) return null;
+            const s = String(val).trim().replace(/^Stage\s*/i, '').toUpperCase();
+            const map = { I: 1, II: 2, III: 3, IV: 4, V: 5, VI: 6, '1': 1, '2': 2, '3': 3, '4': 4, '5': 5, '6': 6 };
+            return map[s] ?? null;
+        }
+
+        function parseFirstAngle(str) {
+            if (str === null || str === undefined) return null;
+            const s = String(str).trim();
+            if (!s || s === '-') return null;
+            // Prefer flexion/range max when formatted like "0-105°" or "Ext 0° / Flex 125°"
+            const flexMatch = s.match(/flex(?:ion)?\s*[:=]?\s*(-?\d+(?:\.\d+)?)/i);
+            if (flexMatch) return Number(flexMatch[1]);
+            const rangeMatch = s.match(/\d+(?:\.\d+)?\s*[–-]\s*(\d+(?:\.\d+)?)/);
+            if (rangeMatch) return Number(rangeMatch[1]);
+            const numMatch = s.match(/-?\d+(?:\.\d+)?/);
+            return numMatch ? Number(numMatch[0]) : null;
+        }
+
+        function getCircDiff(visit, site, preferredPrefix) {
+            const md = visit?.moduleData || {};
+            const prefixes = preferredPrefix ? [preferredPrefix, 'tka', 'acl'] : ['tka', 'acl'];
+            for (const pf of prefixes) {
+                const lRaw = md[`${pf}_c_${site}_l`];
+                const rRaw = md[`${pf}_c_${site}_r`];
+                if (lRaw !== '' && lRaw !== null && lRaw !== undefined && rRaw !== '' && rRaw !== null && rRaw !== undefined) {
+                    const l = Number(lRaw);
+                    const r = Number(rRaw);
+                    if (Number.isFinite(l) && Number.isFinite(r)) {
+                        const diff = Math.round((l - r) * 10) / 10;
+                        return { value: diff, raw: `L ${l} cm / R ${r} cm (Diff ${diff >= 0 ? '+' : ''}${diff} cm)` };
+                    }
+                }
             }
-        ];
+            return null;
+        }
+
+        function normalizeHistoryCaseType(caseType, visits) {
+            const raw = String(caseType || '').toLowerCase().trim();
+            const latestCat = visits && visits.length ? String(visits[visits.length - 1].category || '').toUpperCase() : '';
+            if (raw === 'postop_tka' || raw === 'tka') return 'POSTOP_TKA';
+            if (raw === 'postop_tha' || raw === 'tha') return 'POSTOP_THA';
+            if (raw === 'postop_spine' || raw === 'spine') return 'POSTOP_SPINE';
+            if (raw === 'postop_acl' || raw === 'acl' || raw === 'aclr' || raw === 'sport') return 'POSTOP_ACL';
+            if (raw === 'ortho_pain' || raw === 'ortho') return 'ORTHO_PAIN';
+            if (raw === 'sci' || latestCat === 'SCI') return 'SCI';
+            if (raw === 'neuro') return 'NEURO';
+            return 'NEURO';
+        }
+
+        function getAvailableMmtOptions(visits) {
+            const opts = [];
+            const seen = new Set();
+            let hasAny = false;
+            visits.forEach(v => {
+                const mmt = v?.mmt;
+                if (!mmt || typeof mmt !== 'object') return;
+                Object.keys(mmt).forEach(muscle => {
+                    ['l', 'r'].forEach(side => {
+                        const g = mmt[muscle]?.[side];
+                        if (parseMmtScore(g) !== null) {
+                            hasAny = true;
+                            const key = `${muscle}__${side}`;
+                            if (!seen.has(key)) {
+                                seen.add(key);
+                                opts.push({ key, label: `${muscle} (${side.toUpperCase()})`, muscle, side });
+                            }
+                        }
+                    });
+                });
+            });
+            if (hasAny) {
+                opts.unshift({ key: '__avg__', label: 'ค่าเฉลี่ยทุกมัดที่ตรวจ' });
+            }
+            return opts;
+        }
+
+        function buildHistoryMetricDefs(normType, visits) {
+            const parseNum = val => {
+                if (val === '' || val === null || val === undefined) return null;
+                const n = Number(val);
+                return Number.isFinite(n) ? n : null;
+            };
+            const circPrefix = normType === 'POSTOP_ACL' ? 'acl' : 'tka';
+
+            const defs = {
+                pain: {
+                    key: 'pain', label: 'Pain (0-10)', unit: '/10', fixedMax: 10,
+                    lineColor: '#d97706', bgColor: 'rgba(217, 119, 6, 0.10)',
+                    ref: { value: 4, label: 'เกณฑ์ 4/10', color: '#e11d48' },
+                    extract: v => {
+                        const n = parseNum(v.pain);
+                        return n === null ? null : { value: n, raw: '' };
+                    }
+                },
+                mmt: {
+                    key: 'mmt', label: 'MMT (0-5)', unit: '/5', fixedMax: 5,
+                    lineColor: '#2563eb', bgColor: 'rgba(37, 99, 235, 0.10)',
+                    ref: { value: 3, label: 'Anti-gravity 3/5', color: '#059669' },
+                    getSubOptions: list => getAvailableMmtOptions(list),
+                    extract: (v, subKey) => {
+                        const mmt = v?.mmt;
+                        if (!mmt || typeof mmt !== 'object') return null;
+                        if (!subKey || subKey === '__avg__') {
+                            const vals = [];
+                            const rawParts = [];
+                            Object.keys(mmt).forEach(m => {
+                                ['l', 'r'].forEach(side => {
+                                    const g = mmt[m]?.[side];
+                                    const s = parseMmtScore(g);
+                                    if (s !== null) {
+                                        vals.push(s);
+                                        rawParts.push(`${m} ${side.toUpperCase()}: ${g}/5`);
+                                    }
+                                });
+                            });
+                            if (!vals.length) return null;
+                            const avg = Math.round((vals.reduce((a, b) => a + b, 0) / vals.length) * 10) / 10;
+                            return { value: avg, raw: `เฉลี่ยจาก ${vals.length} ค่า (${rawParts.slice(0, 3).join(', ')}${rawParts.length > 3 ? '…' : ''})` };
+                        }
+                        const [muscle, side] = subKey.split('__');
+                        const g = mmt[muscle]?.[side];
+                        const score = parseMmtScore(g);
+                        return score === null ? null : { value: score, raw: `เกรดจริง: ${muscle} (${side.toUpperCase()}) ${g}/5` };
+                    }
+                },
+                tug: {
+                    key: 'tug', label: 'TUG (วินาที)', unit: 'วินาที',
+                    lineColor: '#0284c7', bgColor: 'rgba(2, 132, 199, 0.10)',
+                    ref: { value: 12, label: 'เกณฑ์เสี่ยงล้ม 12s', color: '#e11d48' },
+                    extract: v => {
+                        const n = parseNum(v.tug);
+                        if (n === null) return null;
+                        return { value: n, raw: v.tugDevice ? `อุปกรณ์ช่วยเดิน: ${String(v.tugDevice).trim()}` : '' };
+                    }
+                },
+                bbs: {
+                    key: 'bbs', label: 'BBS (0-56)', unit: '/56', fixedMax: 56,
+                    lineColor: '#059669', bgColor: 'rgba(5, 150, 105, 0.10)',
+                    ref: { value: 45, label: 'เสี่ยงต่ำ ≥ 45', color: '#059669' },
+                    extract: v => {
+                        const n = parseNum(v.bbs);
+                        return n === null ? null : { value: n, raw: '' };
+                    }
+                },
+                barthel: {
+                    key: 'barthel', label: 'Barthel Index', unit: '/100', fixedMax: 100,
+                    lineColor: '#0f766e', bgColor: 'rgba(15, 118, 110, 0.10)',
+                    ref: null,
+                    extract: v => {
+                        const n = parseNum(v.moduleData?.neuro_barthel);
+                        return n === null ? null : { value: n, raw: '' };
+                    }
+                },
+                sts5x: {
+                    key: 'sts5x', label: '5xSTS (วินาที)', unit: 'วินาที',
+                    lineColor: '#7c3aed', bgColor: 'rgba(124, 58, 237, 0.10)',
+                    ref: { value: 12, label: 'เกณฑ์ 12s', color: '#e11d48' },
+                    extract: v => {
+                        const raw = v.moduleData?.neuro_sts5x ?? v.specialty?.neuro?.sts5x;
+                        const n = parseNum(raw);
+                        return n === null ? null : { value: n, raw: '' };
+                    }
+                },
+                gait: {
+                    key: 'gait', label: 'Gait Speed (m/s)', unit: 'm/s', decimals: 2,
+                    lineColor: '#4f46e5', bgColor: 'rgba(79, 70, 229, 0.10)',
+                    ref: { value: 0.8, label: 'เกณฑ์ 0.8 m/s', color: '#e11d48' },
+                    extract: v => {
+                        const n = parseNum(v.gaitSpeed);
+                        if (n === null) return null;
+                        return { value: n, raw: v.gaitDevice ? `อุปกรณ์ช่วยเดิน: ${String(v.gaitDevice).trim()}` : '' };
+                    }
+                },
+                sts30: {
+                    key: 'sts30', label: '30STS', unit: 'ครั้ง',
+                    lineColor: '#2563eb', bgColor: 'rgba(37, 99, 235, 0.10)',
+                    ref: null,
+                    extract: v => {
+                        const n = parseNum(v.sts30);
+                        return n === null ? null : { value: n, raw: '' };
+                    }
+                },
+                frt: {
+                    key: 'frt', label: 'FRT (ซม.)', unit: 'ซม.',
+                    lineColor: '#0891b2', bgColor: 'rgba(8, 145, 178, 0.10)',
+                    ref: { value: 15, label: 'เกณฑ์ 15 ซม.', color: '#d97706' },
+                    extract: v => {
+                        const n = parseNum(v.frt);
+                        return n === null ? null : { value: n, raw: '' };
+                    }
+                },
+                brunnstrom: {
+                    key: 'brunnstrom', label: 'Brunnstrom (1-6)', unit: '', fixedMax: 6,
+                    lineColor: '#6d28d9', bgColor: 'rgba(109, 40, 217, 0.10)',
+                    ref: null,
+                    getSubOptions: list => {
+                        const map = [
+                            { key: 'neuro_bsUe', label: 'UE' },
+                            { key: 'neuro_bsHand', label: 'Hand' },
+                            { key: 'neuro_bsLe', label: 'LE' }
+                        ];
+                        return map.filter(o => list.some(v => parseBrunnstrom(v.moduleData?.[o.key]) !== null));
+                    },
+                    extract: (v, subKey) => {
+                        const k = subKey || 'neuro_bsUe';
+                        const raw = v.moduleData?.[k];
+                        const n = parseBrunnstrom(raw);
+                        return n === null ? null : { value: n, raw: `Stage ${raw}` };
+                    }
+                },
+                mas: {
+                    key: 'mas', label: 'MAS Spasticity (0-4)', unit: '', fixedMax: 4,
+                    lineColor: '#be123c', bgColor: 'rgba(190, 18, 60, 0.10)',
+                    ref: null,
+                    getSubOptions: list => {
+                        const map = [
+                            { key: 'neuro_masUe', label: 'MAS UE' },
+                            { key: 'neuro_masLe', label: 'MAS LE' }
+                        ];
+                        return map.filter(o => list.some(v => parseMasScore(v.moduleData?.[o.key]) !== null));
+                    },
+                    extract: (v, subKey) => {
+                        const k = subKey || 'neuro_masUe';
+                        const raw = v.moduleData?.[k];
+                        const n = parseMasScore(raw);
+                        return n === null ? null : { value: n, raw: `ค่า MAS จริง: ${raw}` };
+                    }
+                },
+                tka_rom: {
+                    key: 'tka_rom', label: 'Knee Flex ROM (°)', unit: '°',
+                    lineColor: '#0284c7', bgColor: 'rgba(2, 132, 199, 0.10)',
+                    ref: null,
+                    extract: v => {
+                        const raw = v.moduleData?.tka_rom || '';
+                        const n = parseFirstAngle(raw);
+                        return n === null ? null : { value: n, raw: `ROM เต็ม: ${raw}` };
+                    }
+                },
+                tka_extLag: {
+                    key: 'tka_extLag', label: 'Extension Lag (°)', unit: '°',
+                    lineColor: '#e11d48', bgColor: 'rgba(225, 29, 72, 0.10)',
+                    ref: null,
+                    extract: v => {
+                        const n = parseNum(v.moduleData?.tka_extLag);
+                        return n === null ? null : { value: n, raw: '' };
+                    }
+                },
+                tha_rom: {
+                    key: 'tha_rom', label: 'Hip ROM (°)', unit: '°',
+                    lineColor: '#0284c7', bgColor: 'rgba(2, 132, 199, 0.10)',
+                    ref: null,
+                    extract: v => {
+                        const raw = v.moduleData?.tha_rom || '';
+                        const n = parseFirstAngle(raw);
+                        return n === null ? null : { value: n, raw: `ROM เต็ม: ${raw}` };
+                    }
+                },
+                op_rom: {
+                    key: 'op_rom', label: 'ROM (°)', unit: '°',
+                    lineColor: '#0284c7', bgColor: 'rgba(2, 132, 199, 0.10)',
+                    ref: null,
+                    extract: v => {
+                        const raw = v.moduleData?.op_rom || v.romNote || '';
+                        const n = parseFirstAngle(raw);
+                        return n === null ? null : { value: n, raw: `ROM เต็ม: ${raw}` };
+                    }
+                },
+                acl_rom: {
+                    key: 'acl_rom', label: 'Knee ROM (°)', unit: '°',
+                    lineColor: '#0284c7', bgColor: 'rgba(2, 132, 199, 0.10)',
+                    ref: null,
+                    extract: v => {
+                        const raw = v.moduleData?.acl_rom || '';
+                        const n = parseFirstAngle(raw);
+                        return n === null ? null : { value: n, raw: `ROM เต็ม: ${raw}` };
+                    }
+                },
+                circ_diff: {
+                    key: 'circ_diff', label: 'Circumference Diff (cm)', unit: 'cm', decimals: 1,
+                    allowNegative: true,
+                    lineColor: '#0891b2', bgColor: 'rgba(8, 145, 178, 0.10)',
+                    ref: { value: 0, label: 'สมมาตร 0 cm', color: '#059669' },
+                    getSubOptions: list => {
+                        const sites = [
+                            { key: 'thigh', label: 'Thigh (10 cm)' },
+                            { key: 'mid', label: 'Mid-patella' },
+                            { key: 'calf', label: 'Calf' }
+                        ];
+                        return sites.filter(s => list.some(v => getCircDiff(v, s.key, circPrefix) !== null));
+                    },
+                    extract: (v, subKey) => getCircDiff(v, subKey || 'thigh', circPrefix)
+                },
+                outcome: {
+                    key: 'outcome', label: 'Outcome Score', unit: '',
+                    lineColor: '#4f46e5', bgColor: 'rgba(79, 70, 229, 0.10)',
+                    ref: null,
+                    extract: v => {
+                        const raw = v.moduleData?.outcomeScore;
+                        const tool = v.moduleData?.outcomeTool || 'Outcome';
+                        if (raw === '' || raw === null || raw === undefined) return null;
+                        const m = String(raw).match(/-?\d+(?:\.\d+)?/);
+                        if (!m) return null;
+                        return { value: Number(m[0]), raw: `${tool}: ${raw}` };
+                    }
+                }
+            };
+
+            const orderByCase = {
+                NEURO: ['pain', 'mmt', 'tug', 'bbs', 'barthel', 'sts5x', 'gait', 'sts30', 'frt', 'brunnstrom', 'mas'],
+                POSTOP_TKA: ['pain', 'mmt', 'tka_rom', 'tka_extLag', 'circ_diff', 'tug', 'sts30'],
+                POSTOP_THA: ['pain', 'mmt', 'tha_rom', 'tug', 'sts30', 'gait'],
+                ORTHO_PAIN: ['pain', 'mmt', 'op_rom', 'outcome'],
+                POSTOP_SPINE: ['pain', 'mmt', 'outcome', 'gait'],
+                POSTOP_ACL: ['pain', 'mmt', 'acl_rom', 'circ_diff', 'outcome'],
+                SCI: ['pain', 'mmt', 'outcome']
+            };
+
+            const keys = orderByCase[normType] || orderByCase.NEURO;
+            return keys.map(k => defs[k]).filter(Boolean);
+        }
 
         function updateHistoryTableToggleUI(count) {
             const wrap = document.getElementById('history-table-wrap');
@@ -6038,42 +6336,61 @@ service cloud.firestore {
 
         function selectHistoryMetric(key) {
             currentHistoryMetric = key;
-            renderHistoryHorizontalBars(_latestHistoryVisits, _lastHistoryPatientId);
+            currentHistorySubKey = '';
+            renderHistoryHorizontalBars(_latestHistoryVisits, _lastHistoryPatientId, _latestHistoryCaseType);
             safeCreateIcons();
         }
 
-        function renderHistoryHorizontalBars(visits, patientId) {
+        function selectHistorySubKey(subKey) {
+            currentHistorySubKey = subKey;
+            renderHistoryHorizontalBars(_latestHistoryVisits, _lastHistoryPatientId, _latestHistoryCaseType);
+            safeCreateIcons();
+        }
+
+        function renderHistoryHorizontalBars(visits, patientId, caseType) {
             const list = Array.isArray(visits) ? visits : [];
             if (_lastHistoryPatientId !== patientId) {
                 _lastHistoryPatientId = patientId;
                 historyTableOpen = false;
                 currentHistoryMetric = '';
+                currentHistorySubKey = '';
             }
             _latestHistoryVisits = list;
+            _latestHistoryCaseType = caseType || '';
             updateHistoryTableToggleUI(list.length);
 
             const tabsEl = document.getElementById('history-hbar-tabs');
-            const barsEl = document.getElementById('history-hbar-bars');
-            if (!tabsEl || !barsEl) return;
+            const subEl = document.getElementById('history-sub-selector');
+            const wrapEl = document.getElementById('history-line-wrap');
+            const canvas = document.getElementById('history-line-canvas');
+            const emptyEl = document.getElementById('history-hbar-bars');
+            if (!tabsEl || !wrapEl || !canvas || !emptyEl) return;
 
-            const toNum = val => {
-                if (val === '' || val === null || val === undefined) return null;
-                const n = Number(val);
-                return Number.isFinite(n) ? n : null;
-            };
+            if (historyLineChart) {
+                historyLineChart.destroy();
+                historyLineChart = null;
+            }
 
-            const available = HISTORY_BAR_METRICS.filter(m =>
-                list.some(v => toNum(m.get(v)) !== null)
-            );
+            const normType = normalizeHistoryCaseType(caseType, list);
+            const allDefs = buildHistoryMetricDefs(normType, list);
+
+            const available = allDefs.filter(m => {
+                if (m.getSubOptions) return m.getSubOptions(list).length > 0;
+                return list.some(v => m.extract(v, '') !== null);
+            });
 
             if (!available.length) {
                 tabsEl.innerHTML = '';
-                barsEl.innerHTML = '<p class="text-sm text-slate-400 text-center py-6">ยังไม่มีข้อมูลตัวชี้วัดนี้</p>';
+                if (subEl) { subEl.innerHTML = ''; subEl.classList.add('hidden'); }
+                wrapEl.classList.add('hidden');
+                emptyEl.classList.remove('hidden');
+                emptyEl.textContent = 'ยังไม่มีข้อมูลตัวชี้วัดนี้';
                 return;
             }
 
             if (!available.some(m => m.key === currentHistoryMetric)) {
                 currentHistoryMetric = available[0].key;
+                currentHistorySubKey = '';
             }
 
             tabsEl.innerHTML = available.map(m => {
@@ -6086,34 +6403,172 @@ service cloud.firestore {
             }).join('');
 
             const metric = available.find(m => m.key === currentHistoryMetric) || available[0];
+
+            // Optional sub-selector (MMT muscle/side, Brunnstrom limb, MAS limb, Circumference site)
+            let activeSub = '';
+            if (metric.getSubOptions) {
+                const opts = metric.getSubOptions(list);
+                if (!opts.some(o => o.key === currentHistorySubKey)) {
+                    currentHistorySubKey = opts[0]?.key || '';
+                }
+                activeSub = currentHistorySubKey;
+                if (subEl) {
+                    subEl.classList.remove('hidden');
+                    if (metric.key === 'mmt') {
+                        subEl.innerHTML = `
+                            <label class="text-xs font-medium text-slate-500">เลือกมัดกล้ามเนื้อ:</label>
+                            <select onchange="selectHistorySubKey(this.value)" class="px-2.5 py-1.5 rounded-xl border border-blue-200 bg-white text-xs font-semibold text-blue-800 outline-none focus:border-blue-500">
+                                ${opts.map(o => `<option value="${escapeHtml(o.key)}" ${o.key === activeSub ? 'selected' : ''}>${escapeHtml(o.label)}</option>`).join('')}
+                            </select>`;
+                    } else {
+                        subEl.innerHTML = opts.map(o => {
+                            const act = o.key === activeSub;
+                            return `<button type="button" onclick="selectHistorySubKey('${escapeHtml(o.key)}')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition-colors ${
+                                act
+                                    ? 'bg-sky-600 text-white border-sky-600'
+                                    : 'bg-white text-slate-600 border-slate-200 hover:bg-sky-50'
+                            }">${escapeHtml(o.label)}</button>`;
+                        }).join('');
+                    }
+                }
+            } else if (subEl) {
+                subEl.innerHTML = '';
+                subEl.classList.add('hidden');
+            }
+
             const points = list
-                .map(v => ({ v, val: toNum(metric.get(v)) }))
-                .filter(pt => pt.val !== null);
+                .map(v => {
+                    const res = metric.extract(v, activeSub);
+                    return res ? { v, val: res.value, raw: res.raw || '' } : null;
+                })
+                .filter(Boolean);
 
             if (!points.length) {
-                barsEl.innerHTML = '<p class="text-sm text-slate-400 text-center py-6">ยังไม่มีข้อมูลตัวชี้วัดนี้</p>';
+                wrapEl.classList.add('hidden');
+                emptyEl.classList.remove('hidden');
+                emptyEl.textContent = 'ยังไม่มีข้อมูลตัวชี้วัดนี้';
                 return;
             }
 
-            const maxVal = metric.fixedMax || Math.max(...points.map(pt => pt.val), 1);
+            wrapEl.classList.remove('hidden');
+            emptyEl.classList.add('hidden');
 
-            barsEl.innerHTML = points.map(({ v, val }) => {
-                const pct = val <= 0 ? 0 : Math.min(100, Math.max(4, Math.round((val / maxVal) * 100)));
-                const colors = metric.color(val);
-                const valStr = Number.isInteger(val) ? String(val) : val.toFixed(metric.key === 'gait' ? 2 : 1);
-                const noteText = metric.note ? metric.note(v) : '';
-                return `
-                    <div class="grid grid-cols-[78px_1fr_auto] sm:grid-cols-[90px_1fr_auto] items-center gap-2.5 sm:gap-3">
-                        <span class="text-xs font-medium text-slate-600 whitespace-nowrap">${escapeHtml(formatDateTHShort(v.date))}</span>
-                        <div class="h-5 bg-slate-100 rounded-full overflow-hidden">
-                            <div class="h-full ${colors.bar} rounded-full transition-all duration-300" style="width:${pct}%"></div>
-                        </div>
-                        <div class="text-right min-w-[72px] sm:min-w-[84px]">
-                            <span class="text-xs sm:text-sm font-bold ${colors.text} whitespace-nowrap">${escapeHtml(valStr)}${escapeHtml(metric.unit)}</span>
-                            ${noteText ? `<p class="text-[10px] text-slate-500 leading-tight truncate max-w-[110px]" title="${escapeHtml(noteText)}">${escapeHtml(noteText)}</p>` : ''}
-                        </div>
-                    </div>`;
-            }).join('');
+            if (typeof Chart === 'undefined') {
+                wrapEl.classList.add('hidden');
+                emptyEl.classList.remove('hidden');
+                emptyEl.textContent = 'ไม่สามารถโหลด Chart.js ได้';
+                return;
+            }
+
+            const labels = points.map(pt => formatDateTHShort(pt.v.date));
+            const values = points.map(pt => pt.val);
+            const dataMax = Math.max(...values, 0);
+            const suggestedMax = metric.fixedMax
+                ? metric.fixedMax
+                : (metric.ref
+                    ? Math.ceil(Math.max(dataMax, metric.ref.value) * 1.2 * 10) / 10
+                    : undefined);
+
+            const histRefPlugin = {
+                id: 'historyRefLine',
+                afterDatasetsDraw(chart) {
+                    if (!metric.ref) return;
+                    const yScale = chart.scales.y;
+                    const xScale = chart.scales.x;
+                    if (!yScale || !xScale) return;
+                    const y = yScale.getPixelForValue(metric.ref.value);
+                    if (y < chart.chartArea.top || y > chart.chartArea.bottom) return;
+                    const c = chart.ctx;
+                    c.save();
+                    c.beginPath();
+                    c.setLineDash([6, 5]);
+                    c.strokeStyle = metric.ref.color;
+                    c.lineWidth = 1.75;
+                    c.moveTo(chart.chartArea.left, y);
+                    c.lineTo(chart.chartArea.right, y);
+                    c.stroke();
+                    c.setLineDash([]);
+                    c.font = '600 10px Prompt, sans-serif';
+                    const tw = c.measureText(metric.ref.label).width;
+                    const bx = chart.chartArea.right - tw - 12;
+                    const by = Math.max(chart.chartArea.top + 2, y - 18);
+                    c.fillStyle = 'rgba(255,255,255,0.92)';
+                    c.fillRect(bx, by, tw + 10, 15);
+                    c.fillStyle = metric.ref.color;
+                    c.textAlign = 'left';
+                    c.textBaseline = 'middle';
+                    c.fillText(metric.ref.label, bx + 5, by + 7.5);
+                    c.restore();
+                }
+            };
+
+            const ctx = canvas.getContext('2d');
+            historyLineChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels,
+                    datasets: [{
+                        label: metric.label,
+                        data: values,
+                        borderColor: metric.lineColor,
+                        backgroundColor: metric.bgColor,
+                        borderWidth: 2.5,
+                        pointBackgroundColor: '#ffffff',
+                        pointBorderColor: metric.lineColor,
+                        pointBorderWidth: 2.5,
+                        pointRadius: values.length === 1 ? 8 : 6,
+                        pointHoverRadius: 9,
+                        pointHitRadius: 14,
+                        fill: !metric.allowNegative,
+                        tension: 0.2
+                    }]
+                },
+                plugins: [histRefPlugin],
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: { mode: 'nearest', intersect: false },
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            backgroundColor: '#1e293b',
+                            titleFont: { family: 'Prompt', size: 12 },
+                            bodyFont: { family: 'Prompt', size: 12 },
+                            padding: 10,
+                            callbacks: {
+                                title: items => {
+                                    if (!items.length) return '';
+                                    const pt = points[items[0].dataIndex];
+                                    return formatDateTH(pt.v.date);
+                                },
+                                label: c => {
+                                    const val = c.parsed.y;
+                                    const dec = metric.decimals !== undefined ? metric.decimals : 1;
+                                    const valStr = Number.isInteger(val) ? String(val) : val.toFixed(dec);
+                                    const unitSep = !metric.unit || metric.unit.startsWith('/') || metric.unit === '°' ? '' : ' ';
+                                    return `${metric.label}: ${valStr}${unitSep}${metric.unit}`;
+                                },
+                                afterLabel: c => {
+                                    const pt = points[c.dataIndex];
+                                    return pt.raw ? pt.raw : '';
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            grid: { display: false },
+                            ticks: { font: { family: 'Prompt', size: 11 }, maxRotation: 30, autoSkip: true }
+                        },
+                        y: {
+                            beginAtZero: !metric.allowNegative,
+                            suggestedMax,
+                            grid: { color: '#f1f5f9' },
+                            ticks: { font: { family: 'Prompt', size: 11 } }
+                        }
+                    }
+                }
+            });
         }
 
         function renderProgressSnapshot(visits) {

@@ -990,23 +990,6 @@
                         </div>
                     </div>
 
-                    <!-- Treatment Note Card (Clean, no duplicate Treatment button) -->
-                    <div class="bg-white border border-slate-200/90 rounded-2xl p-4 space-y-2.5 shadow-sm">
-                        <div class="flex flex-col gap-1.5">
-                            <label class="block text-xs font-semibold text-slate-700">บันทึกการตรวจ / การรักษา (Treatment Note)</label>
-                            <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
-                                <span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 font-bold text-[10px]">SOAP:</span>
-                                <button type="button" onclick="appendQuickNote('[S] อาการทั่วไปปกติ ไม่มีวิงเวียนหรือเหนื่อยผิดปกติ')" class="px-2 py-0.5 rounded-lg bg-slate-100 hover:bg-blue-50 text-slate-600 hover:text-blue-700 transition-colors">[S] อาการปกติ</button>
-                                <button type="button" onclick="appendQuickNote('[A] ตอบสนองดี ทนต่อการฝึกได้ดีขึ้น')" class="px-2 py-0.5 rounded-lg bg-slate-100 hover:bg-blue-50 text-slate-600 hover:text-blue-700 transition-colors">[A] ตอบสนองดี</button>
-                                <button type="button" onclick="appendQuickNote('[P] แนะนำ Home exercise program และทบทวนท่าทางปลอดภัย')" class="px-2 py-0.5 rounded-lg bg-slate-100 hover:bg-blue-50 text-slate-600 hover:text-blue-700 transition-colors">[P] แนะนำ HEP</button>
-                                <button type="button" onclick="appendQuickNote('[P] แผนครั้งถัดไป: ปรับเพิ่มความหนัก/จำนวนครั้งตามความทนทาน')" class="px-2 py-0.5 rounded-lg bg-slate-100 hover:bg-blue-50 text-slate-600 hover:text-blue-700 transition-colors">[P] เพิ่มความหนัก</button>
-                                <button type="button" onclick="appendQuickNote('[P] เฝ้าระวังความเสี่ยงหกล้ม แนะนำผู้ดูแลช่วยพยุงช่วงยืน/เดิน')" class="px-2 py-0.5 rounded-lg bg-slate-100 hover:bg-blue-50 text-slate-600 hover:text-blue-700 transition-colors">[P] เฝ้าระวังล้ม</button>
-                            </div>
-                            <div id="clinical-snippets-bar" class="flex flex-wrap items-center gap-1.5 text-[11px]"></div>
-                        </div>
-                        <textarea id="v-note" rows="3" placeholder="สรุปการตอบสนอง การรักษาวันนี้ และแผนครั้งถัดไป..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-blue-500 outline-none text-sm"></textarea>
-                    </div>
-
                     <!-- Collapsible Fee & WHT Box -->
                     <details id="fee-panel" class="group rounded-2xl bg-slate-50/90 open:bg-white open:ring-1 open:ring-slate-200 transition-all">
                         <summary class="flex items-center justify-between px-4 py-3 cursor-pointer text-sm font-semibold text-slate-700 select-none gap-2">
@@ -5604,11 +5587,12 @@ service cloud.firestore {
         }
 
         function appendQuickNote(text) {
-            const noteEl = document.getElementById('v-note');
+            const noteEl = document.getElementById('v-note') || document.querySelector('#emr-pane-subjective [data-emr="subjectiveNote"]');
             if (!noteEl) return;
             const current = noteEl.value.trim();
             if (current.includes(text)) return;
             noteEl.value = current ? `${current}\n- ${text}` : `- ${text}`;
+            if (noteEl.hasAttribute('data-emr')) onEmrFieldChange();
             noteEl.focus();
         }
 
@@ -5769,7 +5753,8 @@ service cloud.firestore {
             switchSpecialtyTab(isEditMode ? (v.specialty?.type || patientCaseType) : patientCaseType);
             populateEmrModule(v, isEditMode);
 
-            document.getElementById('v-note').value = isEditMode ? (v.note || '') : '';
+            const noteEl = document.getElementById('v-note');
+            if (noteEl) noteEl.value = isEditMode ? (v.note || '') : '';
             updateLiveInterpretations();
             updateVisitFormModeUI(isEditMode ? 'edit' : 'carry', formatDateTH(v.date));
         }
@@ -6993,7 +6978,7 @@ service cloud.firestore {
                 moduleData: emrModuleData,
                 bodyMap: collectBodyMap(),
                 nextVisitDate: (document.getElementById('v-next-date')?.value || '').trim(),
-                note: document.getElementById('v-note').value.trim()
+                note: (emrModuleData.subjectiveNote || document.getElementById('v-note')?.value || '').trim()
             };
 
             if (!p.visits) p.visits = [];
@@ -8852,6 +8837,10 @@ service cloud.firestore {
                         <div><label class="sp-lb">Aggravating factors</label><input type="text" data-emr="aggravating" value="${escapeHtml(d.aggravating || '')}" onchange="onEmrFieldChange()" placeholder="เช่น ยกแขน, นั่งนาน" class="sp-in"></div>
                         <div><label class="sp-lb">Easing factors</label><input type="text" data-emr="easing" value="${escapeHtml(d.easing || '')}" onchange="onEmrFieldChange()" placeholder="เช่น พัก, ประคบอุ่น" class="sp-in"></div>
                     </div>
+                    <div class="space-y-1.5 pt-1">
+                        <label class="block text-xs font-semibold text-slate-700">อาการของคนไข้ที่เล่าให้ฟัง (Subjective Examination)</label>
+                        <textarea data-emr="subjectiveNote" rows="3" oninput="onEmrFieldChange()" placeholder="เช่น คนไข้บอกว่าวันนี้ปวดเข่าลดลง เดินในบ้านคล่องขึ้น นอนหลับได้ดี ไม่มีวิงเวียนหรือเหนื่อยผิดปกติ..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white focus:border-blue-500 outline-none text-sm leading-relaxed">${escapeHtml(d.subjectiveNote || '')}</textarea>
+                    </div>
                 `;
             }
 
@@ -9122,6 +9111,12 @@ service cloud.firestore {
             // Default to patient's caseType (e.g. neuro -> NEURO) for new visits or old visits without saved category
             const cat = (v && v.category) ? v.category : fallbackCat;
             const md = (v && v.moduleData && typeof v.moduleData === 'object') ? { ...v.moduleData } : {};
+            // Backward compatibility: show old visit.note inside Subjective Examination when editing; clear for new visits
+            if (isEditMode) {
+                if (!md.subjectiveNote && v?.note) md.subjectiveNote = v.note;
+            } else {
+                md.subjectiveNote = '';
+            }
             // Pre-fill Post-op header from patient profile for new visits when empty
             if (!isEditMode && p && EMR_POSTOP_CATS.includes(cat)) {
                 if (!md.surgeryDate && p.surgeryDate) md.surgeryDate = p.surgeryDate;

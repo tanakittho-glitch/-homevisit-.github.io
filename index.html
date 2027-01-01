@@ -510,29 +510,31 @@
             <!-- Goal & Plan / Last Home Exercise Card (auto-hidden when empty) -->
             <div id="detail-goal-plan-card" class="hidden bg-blue-50/50 border border-blue-200/80 rounded-2xl p-4 space-y-2.5 print-card"></div>
 
-            <!-- Progress Snapshot (First vs Latest Visit, auto-hidden when < 2 points) -->
-            <div id="progress-snapshot-card" class="hidden bg-white rounded-2xl border border-slate-200 p-4 space-y-3 print-card"></div>
-
-            <!-- Progression Chart Card -->
-            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4 print-card">
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                    <div>
+            <!-- Unified Outcome & Progression Chart Card (Medbridge/Physitrack Pattern) -->
+            <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-4 sm:p-5 space-y-3.5 print-card">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div class="min-w-0">
                         <h3 class="text-base font-bold text-slate-800 flex items-center gap-2">
-                            <i data-lucide="trending-up" class="w-5 h-5 text-blue-600"></i>
-                            กราฟความก้าวหน้า (Progression Chart)
+                            <i data-lucide="trending-up" class="w-5 h-5 text-blue-600 shrink-0"></i>
+                            ความก้าวหน้า &amp; กราฟ
                         </h3>
-                        <p id="chart-subtitle" class="text-xs text-slate-500">30-Second Chair Stand Test (ยิ่งมากยิ่งแข็งแรง)</p>
+                        <p id="chart-subtitle" class="text-xs text-slate-500 mt-0.5">30-Second Chair Stand Test (ยิ่งมากยิ่งแข็งแรง)</p>
                     </div>
-                    <div id="chart-tabs-bar" class="no-print flex flex-wrap gap-1.5">
-                        <button type="button" id="chart-tab-30sts" onclick="switchChart('30sts')" class="chart-tab px-3 py-1.5 rounded-lg text-xs font-semibold bg-blue-600 text-white transition-colors">30STS</button>
-                        <button type="button" id="chart-tab-tug" onclick="switchChart('tug')" class="chart-tab px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition-colors">TUG</button>
-                        <button type="button" id="chart-tab-bbs" onclick="switchChart('bbs')" class="chart-tab px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition-colors">BBS</button>
-                        <button type="button" id="chart-tab-frt" onclick="switchChart('frt')" class="chart-tab px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition-colors">FRT</button>
-                        <button type="button" id="chart-tab-gait" onclick="switchChart('gait')" class="chart-tab px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition-colors">Gait Speed</button>
-                        <button type="button" id="chart-tab-pain" onclick="switchChart('pain')" class="chart-tab px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition-colors">Pain</button>
-                    </div>
+                    <div id="chart-status-pill" class="hidden inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold shrink-0 self-start sm:self-center"></div>
                 </div>
-                <div class="relative w-full h-60 sm:h-72">
+                <!-- Clickable KPI Tiles (First vs Latest Visit + MCID, auto-hidden when < 2 points) -->
+                <div id="progress-snapshot-card" class="hidden"></div>
+                <!-- Fallback compact tabs (shown only when KPI tiles are hidden, hiding metrics with no data) -->
+                <div id="chart-tabs-bar" class="no-print flex flex-wrap gap-1.5">
+                    <button type="button" id="chart-tab-30sts" onclick="switchChart('30sts')" class="chart-tab px-3 py-1.5 rounded-lg text-xs font-semibold bg-blue-600 text-white transition-colors">30STS</button>
+                    <button type="button" id="chart-tab-5xsts" onclick="switchChart('5xsts')" class="chart-tab hidden px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition-colors">5xSTS</button>
+                    <button type="button" id="chart-tab-tug" onclick="switchChart('tug')" class="chart-tab px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition-colors">TUG</button>
+                    <button type="button" id="chart-tab-bbs" onclick="switchChart('bbs')" class="chart-tab px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition-colors">BBS</button>
+                    <button type="button" id="chart-tab-frt" onclick="switchChart('frt')" class="chart-tab px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition-colors">FRT</button>
+                    <button type="button" id="chart-tab-gait" onclick="switchChart('gait')" class="chart-tab px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition-colors">Gait Speed</button>
+                    <button type="button" id="chart-tab-pain" onclick="switchChart('pain')" class="chart-tab px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition-colors">Pain</button>
+                </div>
+                <div id="progression-chart-wrap" class="relative w-full h-60 sm:h-72">
                     <canvas id="progressionChart"></canvas>
                 </div>
             </div>
@@ -5970,18 +5972,30 @@ service cloud.firestore {
                     const lastTrDate = treats[treats.length - 1].date;
                     hepDateLabel = formatDateTH(lastTrDate);
                     const lastTrList = treats.filter(t => t.date === lastTrDate);
-                    hepHtml = lastTrList.map(t => `<span class="inline-flex items-center px-2 py-0.5 rounded-lg bg-white border border-blue-200 text-[11px] font-medium text-slate-700">${escapeHtml(t.exercise)} ${escapeHtml(t.sets)}×${escapeHtml(t.reps)}</span>`).join('');
+                    const maxChips = 4;
+                    const visibleTr = lastTrList.slice(0, maxChips);
+                    const remainCount = lastTrList.length - visibleTr.length;
+                    hepHtml = visibleTr.map(t => `<span class="inline-flex items-center px-2 py-0.5 rounded-lg bg-white border border-blue-200/80 text-[11px] font-medium text-slate-700">${escapeHtml(t.exercise)} ${escapeHtml(t.sets)}×${escapeHtml(t.reps)}</span>`).join('');
+                    if (remainCount > 0) {
+                        hepHtml += `<button type="button" onclick="openTreatmentView()" class="no-print inline-flex items-center px-2 py-0.5 rounded-lg bg-blue-600/10 hover:bg-blue-600/20 text-blue-700 text-[11px] font-semibold transition-colors">+${remainCount} ท่า ดูทั้งหมด</button>`;
+                    }
                 }
+                const isLongPlan = hasVal(planFocus) && (planFocus.length > 120 || planFocus.includes('\n'));
                 if (hasVal(planFocus) || hepHtml) {
                     goalCard.classList.remove('hidden');
                     goalCard.innerHTML = `
                         <div class="flex items-center justify-between gap-2">
                             <p class="text-xs font-bold text-blue-900 flex items-center gap-1.5">
-                                <i data-lucide="target" class="w-4 h-4 text-blue-600"></i> Goal &amp; Plan ปัจจุบัน / Last Home Exercise
+                                <i data-lucide="target" class="w-4 h-4 text-blue-600"></i> Goal &amp; Plan ปัจจุบัน
                             </p>
-                            ${hepDateLabel ? `<span class="text-[11px] text-blue-600/80">โปรแกรมฝึก ${hepDateLabel}</span>` : ''}
+                            ${hepDateLabel ? `<button type="button" onclick="openTreatmentView()" class="text-[11px] font-medium text-blue-600 hover:underline">โปรแกรมฝึก ${hepDateLabel}</button>` : ''}
                         </div>
-                        ${hasVal(planFocus) ? `<p class="text-xs text-slate-700 leading-relaxed"><b class="text-slate-800">โฟกัส/แผนล่าสุด:</b> ${escapeHtml(planFocus)}</p>` : ''}
+                        ${hasVal(planFocus) ? `
+                            <div class="space-y-1">
+                                <p id="goal-plan-text" class="text-xs text-slate-700 leading-relaxed whitespace-pre-line ${isLongPlan ? 'line-clamp-2' : ''}"><b class="text-slate-800">โฟกัสล่าสุด:</b> ${escapeHtml(planFocus)}</p>
+                                ${isLongPlan ? `<button type="button" onclick="const el=document.getElementById('goal-plan-text'); if(el){const clamped=el.classList.toggle('line-clamp-2'); this.textContent=clamped?'ดูเพิ่ม':'ย่อลง';}" class="no-print text-[11px] font-semibold text-blue-600 hover:text-blue-800">ดูเพิ่ม</button>` : ''}
+                            </div>
+                        ` : ''}
                         ${hepHtml ? `<div class="flex flex-wrap gap-1.5">${hepHtml}</div>` : ''}
                     `;
                 } else {
@@ -6000,10 +6014,24 @@ service cloud.firestore {
                 }
             }
 
-            // --- 4 & 5. Dynamic Case-Type Driven Overview Summary (NO Vital Signs, hide empty fields!) ---
+            // --- 4 & 5. Dynamic Case-Type Driven Overview Summary (NO Vital Signs, hide empty & KPI-duplicated fields!) ---
             const summaryCard = document.getElementById('latest-exam-summary-card');
             const summaryContent = document.getElementById('latest-exam-summary-content');
             const latestExam = latestVisit;
+
+            const kpiPointCount = getter => visits.reduce((acc, v) => {
+                const raw = getter(v);
+                return (raw !== null && raw !== undefined && raw !== '' && !isNaN(parseFloat(raw))) ? acc + 1 : acc;
+            }, 0);
+            const kpiShown = {
+                '30sts': kpiPointCount(v => v.sts30) >= 2,
+                '5xsts': kpiPointCount(v => v.moduleData?.neuro_sts5x ?? v.specialty?.neuro?.sts5x) >= 2,
+                'tug': kpiPointCount(v => v.tug) >= 2,
+                'bbs': kpiPointCount(v => v.bbs) >= 2,
+                'frt': kpiPointCount(v => v.frt) >= 2,
+                'gait': kpiPointCount(v => v.gaitSpeed) >= 2,
+                'pain': kpiPointCount(v => v.pain) >= 2
+            };
 
             const kvLine = (label, val, suffix = '') => hasVal(val)
                 ? `<p>${label}: <b>${escapeHtml(val)}${suffix}</b></p>`
@@ -6018,10 +6046,9 @@ service cloud.firestore {
                 const mmtText = mmtEntries.map(([k, v]) => `${escapeHtml(k)}: ${hasVal(v.l) ? `L ${escapeHtml(v.l)}` : ''}${hasVal(v.l) && hasVal(v.r) ? ' / ' : ''}${hasVal(v.r) ? `R ${escapeHtml(v.r)}` : ''}`).join(' • ');
                 const romSummary = hasVal(latestExam.romNote) ? latestExam.romNote : (em.tka_rom || em.tha_rom || em.acl_rom || em.op_rom || '');
 
-                // Build cards cleanly per caseType
+                // Build cards cleanly per caseType (skip metrics already displayed in KPI tiles above)
                 const cards = [];
                 if (isOrthoGroup) {
-                    // Ortho / Post-op Overview: Post-op Day/Week, VAS Pain, ROM, Circumference Diff, Precautions/Tests
                     const poDate = em.surgeryDate || p.surgeryDate;
                     const poLines = [
                         poDate ? kvLine('Post-op', formatPostOpAge(poDate)) : '',
@@ -6033,13 +6060,13 @@ service cloud.firestore {
                     if (poLines.length) cards.push(`<div class="bg-slate-50 p-3 rounded-xl space-y-1"><p class="font-semibold text-blue-700">สถานะหลังผ่าตัด / Precautions</p>${poLines.join('')}</div>`);
 
                     const painLines = [
-                        kvLine('VAS / Pain ล่าสุด', latestExam.pain, '/10'),
+                        !kpiShown.pain ? kvLine('VAS / Pain ล่าสุด', latestExam.pain, '/10') : '',
                         kvLine('NPRS Rest / Move', (hasVal(em.nprsRest) || hasVal(em.nprsMove)) ? `${em.nprsRest || '-'} / ${em.nprsMove || '-'}` : ''),
                         kvLine('ROM (องศา)', romSummary),
                         kvLine('Extension Lag', em.tka_extLag, '°'),
                         em.tka_slrNoLag || em.acl_slrNoLag ? '<p>SLR without lag: <b>ผ่าน</b></p>' : ''
                     ].filter(Boolean);
-                    if (painLines.length) cards.push(`<div class="bg-slate-50 p-3 rounded-xl space-y-1"><p class="font-semibold text-blue-700">VAS Pain &amp; ROM</p>${painLines.join('')}</div>`);
+                    if (painLines.length) cards.push(`<div class="bg-slate-50 p-3 rounded-xl space-y-1"><p class="font-semibold text-blue-700">ROM &amp; ความปวดเฉพาะจุด</p>${painLines.join('')}</div>`);
 
                     // Circumference Diff (L - R)
                     const circPrefix = pCaseType === 'postop_acl' || latestExam.category === 'ACLR' ? 'acl' : 'tka';
@@ -6058,20 +6085,19 @@ service cloud.firestore {
                     ].filter(Boolean);
                     if (extraLines.length) cards.push(`<div class="bg-slate-50 p-3 rounded-xl space-y-1"><p class="font-semibold text-blue-700">Circumference &amp; ผลตรวจเฉพาะทาง</p>${extraLines.join('')}</div>`);
                 } else {
-                    // Neuro / Elderly Overview: TUG, BBS, 30STS, Gait Speed, Fall Risk, Sitting Balance, MMT/ROM
                     const riskText = (latestTug !== null && latestTug > 12) || (latestBbs !== null && latestBbs < 45)
                         ? '<span class="px-1.5 py-0.5 rounded bg-rose-100 text-rose-700 text-[10px] font-bold">Fall Risk สูง</span>'
                         : (latestTug !== null || latestBbs !== null) ? '<span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700 text-[10px] font-bold">ความเสี่ยงต่ำ</span>' : '';
                     const fallLines = [
-                        kvLine('TUG', latestExam.tug, `s${hasVal(latestExam.tugDevice) ? ` (${escapeHtml(latestExam.tugDevice)})` : ''}`),
-                        kvLine('BBS', latestExam.bbs, '/56'),
-                        kvLine('30STS', latestExam.sts30, ' ครั้ง'),
-                        kvLine('5xSTS', sp.neuro?.sts5x, 's'),
-                        kvLine('Gait Speed', latestExam.gaitSpeed, ` m/s${hasVal(latestExam.gaitDevice) ? ` (${escapeHtml(latestExam.gaitDevice)})` : ''}`),
-                        kvLine('FRT', latestExam.frt, ' ซม.'),
+                        !kpiShown.tug ? kvLine('TUG', latestExam.tug, `s${hasVal(latestExam.tugDevice) ? ` (${escapeHtml(latestExam.tugDevice)})` : ''}`) : (hasVal(latestExam.tugDevice) ? kvLine('อุปกรณ์ที่ใช้ทำ TUG', latestExam.tugDevice) : ''),
+                        !kpiShown.bbs ? kvLine('BBS', latestExam.bbs, '/56') : '',
+                        !kpiShown['30sts'] ? kvLine('30STS', latestExam.sts30, ' ครั้ง') : '',
+                        !kpiShown['5xsts'] ? kvLine('5xSTS', em.neuro_sts5x ?? sp.neuro?.sts5x, 's') : '',
+                        !kpiShown.gait ? kvLine('Gait Speed', latestExam.gaitSpeed, ` m/s${hasVal(latestExam.gaitDevice) ? ` (${escapeHtml(latestExam.gaitDevice)})` : ''}`) : (hasVal(latestExam.gaitDevice) ? kvLine('อุปกรณ์ช่วยเดิน (4m)', latestExam.gaitDevice) : ''),
+                        !kpiShown.frt ? kvLine('FRT', latestExam.frt, ' ซม.') : '',
                         kvLine('ประวัติล้ม 6 เดือน', latestExam.falls6m, ' ครั้ง')
                     ].filter(Boolean);
-                    if (fallLines.length) cards.push(`<div class="bg-slate-50 p-3 rounded-xl space-y-1"><p class="font-semibold text-blue-700 flex items-center justify-between gap-1">คัดกรองความเสี่ยงล้ม ${riskText}</p>${fallLines.join('')}</div>`);
+                    if (fallLines.length || riskText) cards.push(`<div class="bg-slate-50 p-3 rounded-xl space-y-1"><p class="font-semibold text-blue-700 flex items-center justify-between gap-1">คัดกรองความเสี่ยงล้ม ${riskText}</p>${fallLines.join('')}</div>`);
 
                     const mobLines = [
                         kvLine('อุปกรณ์ช่วยเดินหลัก', latestExam.device),
@@ -6085,7 +6111,7 @@ service cloud.firestore {
                     const mmtRomLines = [
                         mmtText ? `<p class="leading-relaxed">MMT: ${mmtText}</p>` : '',
                         kvLine('ROM &amp; ความยืดหยุ่น', romSummary),
-                        kvLine('Pain', latestExam.pain, '/10'),
+                        !kpiShown.pain ? kvLine('Pain', latestExam.pain, '/10') : '',
                         kvLine('Shoulder sublux / Pain', sp.neuro?.shoulderSublux)
                     ].filter(Boolean);
                     if (mmtRomLines.length) cards.push(`<div class="bg-slate-50 p-3 rounded-xl space-y-1"><p class="font-semibold text-blue-700">MMT, ROM &amp; ข้อสังเกต</p>${mmtRomLines.join('')}</div>`);
@@ -6097,22 +6123,31 @@ service cloud.firestore {
                     cards.push(`<div class="md:col-span-3 bg-slate-50 border border-slate-200/80 p-3 rounded-xl text-xs"><span class="font-semibold text-slate-700">Body Map:</span> ${bmHtml}</div>`);
                 }
 
-                summaryContent.innerHTML = cards.length > 0
-                    ? cards.join('')
-                    : `<div class="md:col-span-3 py-3 text-center text-slate-400 text-xs">ยังไม่มีการบันทึกผลการตรวจร่างกายใน Visit นี้</div>`;
+                if (cards.length > 0) {
+                    summaryContent.innerHTML = cards.join('');
+                } else {
+                    summaryCard.classList.add('hidden');
+                    summaryContent.innerHTML = '';
+                }
             } else {
                 summaryCard.classList.add('hidden');
             }
 
-            // Auto-configure Progression Chart tabs & default metric per caseType
-            const chartTabsToShow = isOrthoGroup ? ['pain', '30sts', 'tug', 'gait'] : ['30sts', 'tug', 'bbs', 'frt', 'gait', 'pain'];
-            ['30sts', 'tug', 'bbs', 'frt', 'gait', 'pain'].forEach(k => {
+            // Auto-configure Progression Chart tabs & default metric per caseType (hide metrics with no data!)
+            const allChartOrder = isOrthoGroup ? ['pain', '30sts', 'tug', 'gait', '5xsts', 'bbs', 'frt'] : ['30sts', 'tug', 'bbs', '5xsts', 'frt', 'gait', 'pain'];
+            const chartTabsWithData = allChartOrder.filter(k => {
+                if (k === '5xsts') return kpiPointCount(v => v.moduleData?.neuro_sts5x ?? v.specialty?.neuro?.sts5x) > 0;
+                const keyMap = { '30sts': 'sts30', 'tug': 'tug', 'bbs': 'bbs', 'frt': 'frt', 'gait': 'gaitSpeed', 'pain': 'pain' };
+                return kpiPointCount(v => v[keyMap[k]]) > 0;
+            });
+            const chartTabsToShow = chartTabsWithData.length > 0 ? chartTabsWithData : (isOrthoGroup ? ['pain', '30sts', 'tug', 'gait'] : ['30sts', 'tug', 'bbs', 'frt', 'gait', 'pain']);
+            ['30sts', '5xsts', 'tug', 'bbs', 'frt', 'gait', 'pain'].forEach(k => {
                 const btn = document.getElementById(`chart-tab-${k}`);
                 if (btn) btn.classList.toggle('hidden', !chartTabsToShow.includes(k));
             });
             if (window._lastOverviewPatientId !== p.id) {
                 window._lastOverviewPatientId = p.id;
-                currentChartType = isOrthoGroup ? 'pain' : '30sts';
+                currentChartType = chartTabsToShow[0];
             } else if (!chartTabsToShow.includes(currentChartType)) {
                 currentChartType = chartTabsToShow[0];
             }
@@ -6799,22 +6834,25 @@ service cloud.firestore {
 
         function renderProgressSnapshot(visits) {
             const card = document.getElementById('progress-snapshot-card');
+            const tabsBar = document.getElementById('chart-tabs-bar');
             if (!card) return;
             if (!visits || visits.length < 2) {
                 card.classList.add('hidden');
                 card.innerHTML = '';
+                if (tabsBar) tabsBar.classList.remove('hidden');
                 return;
             }
             const defs = [
-                { label: '30STS', unit: ' ครั้ง', higherBetter: true, mcid: 2, get: v => v.sts30 },
-                { label: '5xSTS', unit: 's', higherBetter: false, mcid: 2.3, get: v => v.moduleData?.neuro_sts5x ?? v.specialty?.neuro?.sts5x },
-                { label: 'TUG', unit: 's', higherBetter: false, mcid: 3, get: v => v.tug },
-                { label: 'BBS', unit: '', higherBetter: true, mcid: 4, get: v => v.bbs },
-                { label: 'FRT', unit: ' ซม.', higherBetter: true, mcid: 3, get: v => v.frt },
-                { label: 'Gait Speed', unit: ' m/s', higherBetter: true, mcid: 0.1, get: v => v.gaitSpeed },
-                { label: 'Pain', unit: '/10', higherBetter: false, mcid: 2, get: v => v.pain }
+                { chartKey: '30sts', label: '30STS', unit: ' ครั้ง', higherBetter: true, mcid: 2, get: v => v.sts30 },
+                { chartKey: '5xsts', label: '5xSTS', unit: 's', higherBetter: false, mcid: 2.3, get: v => v.moduleData?.neuro_sts5x ?? v.specialty?.neuro?.sts5x },
+                { chartKey: 'tug', label: 'TUG', unit: 's', higherBetter: false, mcid: 3, get: v => v.tug },
+                { chartKey: 'bbs', label: 'BBS', unit: '', higherBetter: true, mcid: 4, get: v => v.bbs },
+                { chartKey: 'frt', label: 'FRT', unit: ' ซม.', higherBetter: true, mcid: 3, get: v => v.frt },
+                { chartKey: 'gait', label: 'Gait Speed', unit: ' m/s', higherBetter: true, mcid: 0.1, get: v => v.gaitSpeed },
+                { chartKey: 'pain', label: 'Pain', unit: '/10', higherBetter: false, mcid: 2, get: v => v.pain }
             ];
             const items = [];
+            const activeKeys = [];
             defs.forEach(d => {
                 const pts = visits.map(v => {
                     const raw = d.get(v);
@@ -6823,43 +6861,58 @@ service cloud.firestore {
                     return isNaN(n) ? null : { date: v.date, val: n };
                 }).filter(Boolean);
                 if (pts.length < 2) return;
+                activeKeys.push(d.chartKey);
                 const first = pts[0].val;
                 const last = pts[pts.length - 1].val;
                 const diff = Math.round((last - first) * 100) / 100;
                 const improved = diff !== 0 && (d.higherBetter ? diff > 0 : diff < 0);
                 const worse = diff !== 0 && !improved;
                 const reachedMcid = improved && d.mcid && Math.abs(diff) >= d.mcid;
-                const cls = improved ? 'text-emerald-700 bg-emerald-50 border-emerald-200'
-                    : worse ? 'text-rose-700 bg-rose-50 border-rose-200'
-                    : 'text-slate-600 bg-slate-50 border-slate-200';
+                const cls = improved ? 'text-emerald-800 bg-emerald-50/80 border-emerald-200 hover:bg-emerald-50'
+                    : worse ? 'text-rose-800 bg-rose-50/80 border-rose-200 hover:bg-rose-50'
+                    : 'text-slate-700 bg-slate-50 border-slate-200 hover:bg-slate-100/80';
+                const arrow = improved ? '↑' : worse ? '↓' : '•';
                 const sign = diff > 0 ? '+' : '';
                 const fmt = n => Number.isInteger(n) ? String(n) : (Math.round(n * 100) / 100).toString();
+                const isSelected = currentChartType === d.chartKey;
+                const ringCls = isSelected ? 'ring-2 ring-blue-500 ring-offset-1 shadow-sm' : '';
                 items.push(`
-                    <div class="rounded-xl border ${cls} px-3 py-2">
+                    <button type="button" data-kpi-key="${d.chartKey}" onclick="switchChart('${d.chartKey}')" class="kpi-chart-tile text-left rounded-xl border ${cls} ${ringCls} px-3 py-2 transition-all cursor-pointer focus:outline-none">
                         <div class="flex items-center justify-between gap-1">
-                            <p class="text-[10px] font-medium opacity-80">${d.label}</p>
+                            <span class="text-[11px] font-semibold opacity-80">${d.label}</span>
                             ${reachedMcid ? '<span class="px-1.5 py-0.5 rounded-full bg-emerald-600 text-white text-[9px] font-bold tracking-tight" title="เปลี่ยนแปลงถึงเกณฑ์ที่มีนัยสำคัญทางคลินิก (MCID)">✓ MCID</span>' : ''}
                         </div>
-                        <p class="text-xs font-semibold mt-0.5 whitespace-nowrap">${fmt(first)} → ${fmt(last)}${d.unit}</p>
-                        <p class="text-[10px] font-bold">${diff === 0 ? 'คงที่' : `${sign}${fmt(diff)}${d.unit}`}</p>
-                    </div>
+                        <p class="text-sm font-bold mt-0.5 whitespace-nowrap leading-tight">${fmt(last)}<span class="text-[11px] font-medium opacity-75">${d.unit}</span></p>
+                        <p class="text-[10px] font-medium opacity-80 mt-0.5 whitespace-nowrap">${fmt(first)} → ${diff === 0 ? 'คงที่' : `${arrow} ${sign}${fmt(diff)}`}</p>
+                    </button>
                 `);
             });
             if (items.length === 0) {
                 card.classList.add('hidden');
                 card.innerHTML = '';
+                if (tabsBar) tabsBar.classList.remove('hidden');
                 return;
             }
+            if (!activeKeys.includes(currentChartType)) {
+                currentChartType = activeKeys[0];
+            }
             card.classList.remove('hidden');
+            if (tabsBar) tabsBar.classList.add('hidden');
+            const gridCols = items.length <= 2 ? 'grid-cols-2' : items.length === 3 ? 'grid-cols-2 sm:grid-cols-3' : items.length === 4 ? 'grid-cols-2 sm:grid-cols-4' : 'grid-cols-2 sm:grid-cols-3 lg:grid-cols-6';
             card.innerHTML = `
-                <div class="flex items-center justify-between gap-2">
-                    <h3 class="text-sm font-semibold text-slate-800 flex items-center gap-1.5">
-                        <i data-lucide="activity" class="w-4 h-4 text-blue-600"></i> สรุปความก้าวหน้า (ครั้งแรก vs ล่าสุด)
-                    </h3>
-                    <span class="text-[11px] text-slate-400">${formatDateTH(visits[0].date)} → ${formatDateTH(visits[visits.length - 1].date)}</span>
+                <div class="flex items-center justify-between gap-2 mb-2">
+                    <span class="text-[11px] font-medium text-slate-500">แตะการ์ดเพื่อดูกราฟ (${formatDateTH(visits[0].date)} → ${formatDateTH(visits[visits.length - 1].date)})</span>
                 </div>
-                <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">${items.join('')}</div>
+                <div class="grid ${gridCols} gap-2">${items.join('')}</div>
             `;
+            // Ensure active ring matches currentChartType
+            card.querySelectorAll('.kpi-chart-tile').forEach(btn => {
+                const active = btn.getAttribute('data-kpi-key') === currentChartType;
+                btn.classList.toggle('ring-2', active);
+                btn.classList.toggle('ring-blue-500', active);
+                btn.classList.toggle('ring-offset-1', active);
+                btn.classList.toggle('shadow-sm', active);
+            });
             safeCreateIcons();
         }
 
@@ -6988,6 +7041,13 @@ service cloud.firestore {
                 activeBtn.classList.add('bg-blue-600', 'text-white');
                 activeBtn.classList.remove('bg-slate-100', 'text-slate-600');
             }
+            document.querySelectorAll('.kpi-chart-tile').forEach(btn => {
+                const active = btn.getAttribute('data-kpi-key') === type;
+                btn.classList.toggle('ring-2', active);
+                btn.classList.toggle('ring-blue-500', active);
+                btn.classList.toggle('ring-offset-1', active);
+                btn.classList.toggle('shadow-sm', active);
+            });
             const p = patients.find(x => x.id === currentPatientId);
             const visits = p ? [...(p.visits || [])].sort((a, b) => new Date(a.date) - new Date(b.date)) : [];
             renderChart(visits);
@@ -7001,20 +7061,55 @@ service cloud.firestore {
             if (progressionChart) progressionChart.destroy();
 
             const chartConfigs = {
-                '30sts': { key: 'sts30', label: '30STS (ครั้ง)', subtitle: '30-Second Chair Stand Test (ยิ่งมากยิ่งแข็งแรง)', color: '#2563eb', bg: 'rgba(37, 99, 235, 0.10)', unit: 'ครั้ง', ref: null },
-                'tug': { key: 'tug', label: 'TUG (วินาที)', subtitle: 'Timed Up and Go Test (เส้นประแดง = Cutoff 12s เฝ้าระวังหกล้ม)', color: '#0284c7', bg: 'rgba(2, 132, 199, 0.12)', unit: 'วินาที', ref: { value: 12, label: 'Cutoff 12s (เสี่ยงล้ม)', color: '#e11d48' } },
-                'bbs': { key: 'bbs', label: 'BBS (คะแนน)', subtitle: 'Berg Balance Scale 0–56 (เส้นประเขียว = Cutoff 45 ความเสี่ยงต่ำ)', color: '#4f46e5', bg: 'rgba(79, 70, 229, 0.12)', unit: 'คะแนน', ref: { value: 45, label: 'Cutoff 45 (เสี่ยงต่ำ)', color: '#059669' } },
-                'frt': { key: 'frt', label: 'FRT (ซม.)', subtitle: 'Functional Reach Test (เส้นประ = 15 ซม. เฝ้าระวังหกล้ม)', color: '#0891b2', bg: 'rgba(8, 145, 178, 0.12)', unit: 'ซม.', ref: { value: 15, label: 'Cutoff 15 ซม.', color: '#d97706' } },
-                'gait': { key: 'gaitSpeed', label: 'Gait Speed (m/s)', subtitle: 'ความเร็วการเดิน 4 เมตร (เส้นประเขียว = 0.8 m/s ปลอดภัยในชุมชน)', color: '#059669', bg: 'rgba(5, 150, 105, 0.12)', unit: 'm/s', ref: { value: 0.8, label: 'Cutoff 0.8 m/s', color: '#059669' } },
-                'pain': { key: 'pain', label: 'Pain Score (0–10)', subtitle: 'ระดับความปวด (เส้นประส้ม = 4/10 ปวดปานกลาง)', color: '#d97706', bg: 'rgba(217, 119, 6, 0.12)', unit: '/10', ref: { value: 4, label: 'ปวดปานกลาง (4/10)', color: '#d97706' } }
+                '30sts': { get: v => v.sts30, label: '30STS (ครั้ง)', subtitle: '30-Second Chair Stand Test • ยิ่งมากยิ่งแข็งแรง', color: '#2563eb', bg: 'rgba(37, 99, 235, 0.10)', unit: 'ครั้ง', higherBetter: true, ref: null },
+                '5xsts': { get: v => v.moduleData?.neuro_sts5x ?? v.specialty?.neuro?.sts5x, label: '5xSTS (วินาที)', subtitle: 'Five Times Sit-to-Stand • พื้นที่สีเขียว = ต่ำกว่า 12s', color: '#7c3aed', bg: 'rgba(124, 58, 237, 0.10)', unit: 'วินาที', higherBetter: false, ref: { value: 12, safeSide: 'below', label: 'เกณฑ์ 12s', color: '#e11d48' } },
+                'tug': { get: v => v.tug, label: 'TUG (วินาที)', subtitle: 'Timed Up and Go • พื้นที่สีเขียว = ต่ำกว่า 12s (เสี่ยงล้มต่ำ)', color: '#0284c7', bg: 'rgba(2, 132, 199, 0.10)', unit: 'วินาที', higherBetter: false, ref: { value: 12, safeSide: 'below', label: 'Cutoff 12s (เสี่ยงล้ม)', color: '#e11d48' } },
+                'bbs': { get: v => v.bbs, label: 'BBS (คะแนน)', subtitle: 'Berg Balance Scale 0–56 • พื้นที่สีเขียว = ≥ 45 (เสี่ยงต่ำ)', color: '#4f46e5', bg: 'rgba(79, 70, 229, 0.10)', unit: 'คะแนน', higherBetter: true, ref: { value: 45, safeSide: 'above', label: 'Cutoff 45 (เสี่ยงต่ำ)', color: '#059669' } },
+                'frt': { get: v => v.frt, label: 'FRT (ซม.)', subtitle: 'Functional Reach Test • พื้นที่สีเขียว = ≥ 15 ซม.', color: '#0891b2', bg: 'rgba(8, 145, 178, 0.10)', unit: 'ซม.', higherBetter: true, ref: { value: 15, safeSide: 'above', label: 'Cutoff 15 ซม.', color: '#d97706' } },
+                'gait': { get: v => v.gaitSpeed, label: 'Gait Speed (m/s)', subtitle: 'ความเร็วเดิน 4 เมตร • พื้นที่สีเขียว = ≥ 0.8 m/s', color: '#059669', bg: 'rgba(5, 150, 105, 0.10)', unit: 'm/s', higherBetter: true, ref: { value: 0.8, safeSide: 'above', label: 'Cutoff 0.8 m/s', color: '#059669' } },
+                'pain': { get: v => v.pain, label: 'Pain Score (0–10)', subtitle: 'ระดับความปวด • พื้นที่สีเขียว = ต่ำกว่า 4/10', color: '#d97706', bg: 'rgba(217, 119, 6, 0.10)', unit: '/10', higherBetter: false, ref: { value: 4, safeSide: 'below', label: 'ปวดปานกลาง (4/10)', color: '#d97706' } }
             };
 
             const cfg = chartConfigs[currentChartType] || chartConfigs['30sts'];
             document.getElementById('chart-subtitle').textContent = cfg.subtitle;
 
-            const filtered = visits.filter(v => v[cfg.key] !== null && v[cfg.key] !== undefined && v[cfg.key] !== '');
+            const filtered = visits.filter(v => {
+                const raw = cfg.get(v);
+                return raw !== null && raw !== undefined && raw !== '' && !isNaN(Number(raw));
+            });
             const labels = filtered.map(v => formatDateTH(v.date));
-            const data = filtered.map(v => Number(v[cfg.key]));
+            const data = filtered.map(v => Number(cfg.get(v)));
+
+            // Update plain-language summary pill (latest + trend / safe-zone status)
+            const pillEl = document.getElementById('chart-status-pill');
+            if (pillEl) {
+                if (data.length === 0) {
+                    pillEl.className = 'hidden';
+                    pillEl.textContent = '';
+                } else {
+                    const fmtNum = n => Number.isInteger(n) ? String(n) : (Math.round(n * 100) / 100).toString();
+                    const latest = data[data.length - 1];
+                    const first = data[0];
+                    const diff = Math.round((latest - first) * 100) / 100;
+                    const improved = data.length >= 2 && diff !== 0 && (cfg.higherBetter ? diff > 0 : diff < 0);
+                    const worse = data.length >= 2 && diff !== 0 && !improved;
+                    const inSafe = cfg.ref
+                        ? (cfg.ref.safeSide === 'above' ? latest >= cfg.ref.value : latest < cfg.ref.value)
+                        : null;
+                    let text = `ล่าสุด ${fmtNum(latest)} ${cfg.unit}`;
+                    let pillCls = 'bg-slate-100 text-slate-700';
+                    if (data.length >= 2 && diff !== 0) {
+                        const sign = diff > 0 ? '+' : '';
+                        text += ` • ${improved ? 'ดีขึ้น' : 'ควรติดตาม'} ${sign}${fmtNum(diff)}`;
+                        pillCls = improved ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-rose-50 text-rose-700 border border-rose-200';
+                    } else if (inSafe !== null) {
+                        text += ` • ${inSafe ? 'เกณฑ์ปลอดภัย' : 'เฝ้าระวัง'}`;
+                        pillCls = inSafe ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-amber-50 text-amber-700 border border-amber-200';
+                    }
+                    pillEl.className = `inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold shrink-0 self-start sm:self-center ${pillCls}`;
+                    pillEl.textContent = text;
+                }
+            }
 
             const maxVal = data.length ? Math.max(...data) : 0;
             const suggestedMax = currentChartType === 'pain'
@@ -7027,6 +7122,22 @@ service cloud.firestore {
 
             const referenceLinePlugin = {
                 id: 'referenceLine',
+                beforeDatasetsDraw(chart) {
+                    if (!cfg.ref || !cfg.ref.safeSide) return;
+                    const yScale = chart.scales.y;
+                    if (!yScale) return;
+                    const area = chart.chartArea;
+                    const yRef = Math.min(Math.max(yScale.getPixelForValue(cfg.ref.value), area.top), area.bottom);
+                    const c = chart.ctx;
+                    c.save();
+                    c.fillStyle = 'rgba(16, 185, 129, 0.08)';
+                    if (cfg.ref.safeSide === 'above') {
+                        c.fillRect(area.left, area.top, area.right - area.left, yRef - area.top);
+                    } else {
+                        c.fillRect(area.left, yRef, area.right - area.left, area.bottom - yRef);
+                    }
+                    c.restore();
+                },
                 afterDatasetsDraw(chart) {
                     if (!cfg.ref) return;
                     const yScale = chart.scales.y;

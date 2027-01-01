@@ -994,10 +994,31 @@
             </div><!-- /detail-pane-visit -->
 
             <!-- TAB 3: VISITS HISTORY -->
-            <div id="detail-pane-history" class="detail-pane hidden">
+            <div id="detail-pane-history" class="detail-pane hidden space-y-4">
 
-            <!-- Visits History Table -->
-            <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden print-card">
+            <!-- Horizontal Bar Progression Card -->
+            <div id="history-hbar-card" class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 space-y-4 shadow-sm print-card">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div>
+                        <h3 class="text-base font-semibold text-slate-800 flex items-center gap-2">
+                            <i data-lucide="bar-chart-horizontal" class="w-4 h-4 text-blue-600"></i>
+                            กราฟแท่งแนวนอนเปรียบเทียบแต่ละครั้ง
+                        </h3>
+                        <p class="text-xs text-slate-500 mt-0.5">เรียงตามวันที่ (เก่าสุด → ใหม่สุด) เพื่อดูแนวโน้มความก้าวหน้า</p>
+                    </div>
+                </div>
+                <div id="history-hbar-tabs" class="flex flex-wrap gap-1.5"></div>
+                <div id="history-hbar-bars" class="space-y-2.5"></div>
+            </div>
+
+            <!-- Toggle Full History Table Button -->
+            <button type="button" id="history-table-toggle-btn" onclick="toggleHistoryTable()" class="no-print w-full flex items-center justify-center gap-2 px-4 py-3 rounded-2xl bg-white hover:bg-blue-50 border border-slate-200 hover:border-blue-200 text-sm font-semibold text-slate-700 hover:text-blue-700 shadow-sm transition-colors">
+                <i id="history-table-toggle-icon" data-lucide="chevron-down" class="w-4 h-4"></i>
+                <span id="history-table-toggle-text">ดูประวัติทั้งหมด (0 ครั้ง)</span>
+            </button>
+
+            <!-- Visits History Table (Collapsed by default) -->
+            <div id="history-table-wrap" class="hidden bg-white rounded-2xl border border-slate-200 overflow-hidden print-card">
                 <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
                     <h3 class="text-base font-semibold text-slate-800">ประวัติการตรวจติดตาม (<span id="visits-count">0</span> ครั้ง)</h3>
                 </div>
@@ -5917,9 +5938,182 @@ service cloud.firestore {
                 `).join('');
             }
 
+            renderHistoryHorizontalBars(visits, p.id);
             safeCreateIcons();
             renderProgressSnapshot(visits);
             renderChart(visits);
+        }
+
+        // --- History Horizontal Bar Progression & Collapsible Table ---
+        let currentHistoryMetric = '';
+        let historyTableOpen = false;
+        let _lastHistoryPatientId = null;
+        let _latestHistoryVisits = [];
+
+        function formatDateTHShort(dateStr) {
+            if (!dateStr || typeof dateStr !== 'string') return '-';
+            const clean = dateStr.slice(0, 10);
+            const parts = clean.split('-');
+            if (parts.length !== 3) return dateStr;
+            const y = parseInt(parts[0], 10);
+            const m = parseInt(parts[1], 10);
+            const d = parseInt(parts[2], 10);
+            if (isNaN(y) || isNaN(m) || isNaN(d) || m < 1 || m > 12) return dateStr;
+            const months = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+            return `${d} ${months[m - 1]} ${String(y + 543).slice(-2)}`;
+        }
+
+        const HISTORY_BAR_METRICS = [
+            {
+                key: 'sts30',
+                label: '30STS',
+                unit: ' ครั้ง',
+                get: v => v.sts30,
+                color: () => ({ bar: 'bg-blue-500', text: 'text-blue-700' })
+            },
+            {
+                key: 'tug',
+                label: 'TUG (วินาที)',
+                unit: ' s',
+                get: v => v.tug,
+                note: v => v.tugDevice ? String(v.tugDevice).trim() : '',
+                color: n => n > 12
+                    ? { bar: 'bg-rose-500', text: 'text-rose-700' }
+                    : (n > 10 ? { bar: 'bg-amber-500', text: 'text-amber-700' } : { bar: 'bg-emerald-500', text: 'text-emerald-700' })
+            },
+            {
+                key: 'bbs',
+                label: 'BBS (0-56)',
+                unit: '/56',
+                fixedMax: 56,
+                get: v => v.bbs,
+                color: n => n >= 45
+                    ? { bar: 'bg-emerald-500', text: 'text-emerald-700' }
+                    : (n >= 40 ? { bar: 'bg-amber-500', text: 'text-amber-700' } : { bar: 'bg-rose-500', text: 'text-rose-700' })
+            },
+            {
+                key: 'frt',
+                label: 'FRT (ซม.)',
+                unit: ' ซม.',
+                get: v => v.frt,
+                color: () => ({ bar: 'bg-cyan-500', text: 'text-cyan-700' })
+            },
+            {
+                key: 'gait',
+                label: 'Gait Speed (m/s)',
+                unit: ' m/s',
+                get: v => v.gaitSpeed,
+                color: () => ({ bar: 'bg-indigo-500', text: 'text-indigo-700' })
+            },
+            {
+                key: 'pain',
+                label: 'Pain (0-10)',
+                unit: '/10',
+                fixedMax: 10,
+                get: v => v.pain,
+                color: n => n >= 7
+                    ? { bar: 'bg-rose-500', text: 'text-rose-700' }
+                    : (n >= 4 ? { bar: 'bg-amber-500', text: 'text-amber-700' } : { bar: 'bg-emerald-500', text: 'text-emerald-700' })
+            }
+        ];
+
+        function updateHistoryTableToggleUI(count) {
+            const wrap = document.getElementById('history-table-wrap');
+            const textEl = document.getElementById('history-table-toggle-text');
+            const iconEl = document.getElementById('history-table-toggle-icon');
+            if (wrap) wrap.classList.toggle('hidden', !historyTableOpen);
+            if (textEl) {
+                textEl.textContent = historyTableOpen
+                    ? 'ซ่อนตารางประวัติ'
+                    : `ดูประวัติทั้งหมด (${count} ครั้ง)`;
+            }
+            if (iconEl) iconEl.setAttribute('data-lucide', historyTableOpen ? 'chevron-up' : 'chevron-down');
+        }
+
+        function toggleHistoryTable() {
+            historyTableOpen = !historyTableOpen;
+            updateHistoryTableToggleUI(_latestHistoryVisits.length);
+            safeCreateIcons();
+        }
+
+        function selectHistoryMetric(key) {
+            currentHistoryMetric = key;
+            renderHistoryHorizontalBars(_latestHistoryVisits, _lastHistoryPatientId);
+            safeCreateIcons();
+        }
+
+        function renderHistoryHorizontalBars(visits, patientId) {
+            const list = Array.isArray(visits) ? visits : [];
+            if (_lastHistoryPatientId !== patientId) {
+                _lastHistoryPatientId = patientId;
+                historyTableOpen = false;
+                currentHistoryMetric = '';
+            }
+            _latestHistoryVisits = list;
+            updateHistoryTableToggleUI(list.length);
+
+            const tabsEl = document.getElementById('history-hbar-tabs');
+            const barsEl = document.getElementById('history-hbar-bars');
+            if (!tabsEl || !barsEl) return;
+
+            const toNum = val => {
+                if (val === '' || val === null || val === undefined) return null;
+                const n = Number(val);
+                return Number.isFinite(n) ? n : null;
+            };
+
+            const available = HISTORY_BAR_METRICS.filter(m =>
+                list.some(v => toNum(m.get(v)) !== null)
+            );
+
+            if (!available.length) {
+                tabsEl.innerHTML = '';
+                barsEl.innerHTML = '<p class="text-sm text-slate-400 text-center py-6">ยังไม่มีข้อมูลตัวชี้วัดนี้</p>';
+                return;
+            }
+
+            if (!available.some(m => m.key === currentHistoryMetric)) {
+                currentHistoryMetric = available[0].key;
+            }
+
+            tabsEl.innerHTML = available.map(m => {
+                const active = m.key === currentHistoryMetric;
+                return `<button type="button" onclick="selectHistoryMetric('${m.key}')" class="px-3 py-1.5 rounded-xl text-xs font-semibold transition-colors border ${
+                    active
+                        ? 'bg-blue-600 text-white border-blue-600 shadow-sm'
+                        : 'bg-slate-50 hover:bg-blue-50 text-slate-600 hover:text-blue-700 border-slate-200'
+                }">${escapeHtml(m.label)}</button>`;
+            }).join('');
+
+            const metric = available.find(m => m.key === currentHistoryMetric) || available[0];
+            const points = list
+                .map(v => ({ v, val: toNum(metric.get(v)) }))
+                .filter(pt => pt.val !== null);
+
+            if (!points.length) {
+                barsEl.innerHTML = '<p class="text-sm text-slate-400 text-center py-6">ยังไม่มีข้อมูลตัวชี้วัดนี้</p>';
+                return;
+            }
+
+            const maxVal = metric.fixedMax || Math.max(...points.map(pt => pt.val), 1);
+
+            barsEl.innerHTML = points.map(({ v, val }) => {
+                const pct = val <= 0 ? 0 : Math.min(100, Math.max(4, Math.round((val / maxVal) * 100)));
+                const colors = metric.color(val);
+                const valStr = Number.isInteger(val) ? String(val) : val.toFixed(metric.key === 'gait' ? 2 : 1);
+                const noteText = metric.note ? metric.note(v) : '';
+                return `
+                    <div class="grid grid-cols-[78px_1fr_auto] sm:grid-cols-[90px_1fr_auto] items-center gap-2.5 sm:gap-3">
+                        <span class="text-xs font-medium text-slate-600 whitespace-nowrap">${escapeHtml(formatDateTHShort(v.date))}</span>
+                        <div class="h-5 bg-slate-100 rounded-full overflow-hidden">
+                            <div class="h-full ${colors.bar} rounded-full transition-all duration-300" style="width:${pct}%"></div>
+                        </div>
+                        <div class="text-right min-w-[72px] sm:min-w-[84px]">
+                            <span class="text-xs sm:text-sm font-bold ${colors.text} whitespace-nowrap">${escapeHtml(valStr)}${escapeHtml(metric.unit)}</span>
+                            ${noteText ? `<p class="text-[10px] text-slate-500 leading-tight truncate max-w-[110px]" title="${escapeHtml(noteText)}">${escapeHtml(noteText)}</p>` : ''}
+                        </div>
+                    </div>`;
+            }).join('');
         }
 
         function renderProgressSnapshot(visits) {

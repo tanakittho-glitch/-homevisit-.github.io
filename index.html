@@ -125,8 +125,88 @@
 </head>
 <body class="min-h-screen overflow-x-clip">
 
+    <!-- FULL-SCREEN AUTH GATE (#view-auth): Shown exclusively when user is not signed in -->
+    <section id="view-auth" class="min-h-screen bg-gradient-to-br from-sky-50 via-white to-blue-50 flex items-center justify-center p-4 no-print">
+        <div class="w-full max-w-md bg-white rounded-3xl border border-slate-200/80 shadow-xl p-6 sm:p-8 space-y-5">
+            <!-- Brand -->
+            <div class="text-center space-y-2">
+                <img src="./icon-192.png" alt="HomeyPT" class="w-16 h-16 rounded-2xl object-cover mx-auto shadow-md">
+                <h1 class="text-2xl font-bold text-slate-800 tracking-tight">HomeyPT</h1>
+                <p class="text-xs sm:text-sm text-slate-500">เข้าสู่ระบบเพื่อบันทึกและจัดการเคสกายภาพบำบัดของคุณ</p>
+            </div>
+
+            <!-- Checking Session Loader -->
+            <div id="view-auth-loading" class="py-8 text-center space-y-3">
+                <div class="w-8 h-8 rounded-full border-3 border-blue-600 border-t-transparent animate-spin mx-auto"></div>
+                <p class="text-xs text-slate-500 font-medium">กำลังตรวจสอบสถานะการเข้าสู่ระบบ...</p>
+            </div>
+
+            <!-- Login / Sign-up Form Card -->
+            <div id="view-auth-form-card" class="hidden space-y-4">
+                <!-- Google Sign-In -->
+                <button id="auth-google-btn" type="button" onclick="handleAuthViewGoogleLogin()" class="w-full flex items-center justify-center gap-2.5 px-4 py-2.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-300 text-slate-700 text-sm font-semibold shadow-sm transition-colors cursor-pointer disabled:opacity-60">
+                    <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+                        <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+                        <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+                        <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
+                        <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
+                    </svg>
+                    <span>เข้าสู่ระบบด้วย Google</span>
+                </button>
+
+                <div class="relative flex items-center py-1">
+                    <div class="flex-1 border-t border-slate-200"></div>
+                    <span class="px-3 text-[11px] font-medium text-slate-400">หรือใช้อีเมลและรหัสผ่าน</span>
+                    <div class="flex-1 border-t border-slate-200"></div>
+                </div>
+
+                <!-- Mode Tabs -->
+                <div class="grid grid-cols-2 p-1 rounded-xl bg-slate-100 border border-slate-200/70 gap-1">
+                    <button id="auth-tab-login" type="button" onclick="switchAuthViewMode('login')" class="py-2 rounded-lg text-xs sm:text-sm font-bold bg-white text-blue-700 shadow-sm transition-all cursor-pointer">
+                        เข้าสู่ระบบ
+                    </button>
+                    <button id="auth-tab-signup" type="button" onclick="switchAuthViewMode('signup')" class="py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-500 hover:text-slate-700 transition-all cursor-pointer">
+                        สมัครสมาชิกใหม่
+                    </button>
+                </div>
+
+                <!-- Error / Success Messages -->
+                <p id="auth-error" class="hidden text-xs text-rose-700 bg-rose-50 border border-rose-200 rounded-xl px-3.5 py-2.5 leading-relaxed"></p>
+                <p id="auth-success" class="hidden text-xs text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-xl px-3.5 py-2.5 leading-relaxed"></p>
+
+                <form id="auth-form" onsubmit="handleAuthViewSubmit(event)" class="space-y-3.5">
+                    <div id="auth-name-wrap" class="hidden">
+                        <label for="auth-display-name" class="block text-xs font-semibold text-slate-700 mb-1">ชื่อ-นามสกุลผู้ตรวจ (ไม่บังคับ)</label>
+                        <input id="auth-display-name" type="text" autocomplete="name" placeholder="เช่น กภ.สมชาย ใจดี" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-100 outline-none text-sm">
+                    </div>
+                    <div>
+                        <label for="auth-email" class="block text-xs font-semibold text-slate-700 mb-1">อีเมล</label>
+                        <input id="auth-email" type="email" required autocomplete="email" placeholder="example@email.com" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-100 outline-none text-sm">
+                    </div>
+                    <div>
+                        <div class="flex items-center justify-between mb-1">
+                            <label for="auth-password" class="block text-xs font-semibold text-slate-700">รหัสผ่าน</label>
+                            <button id="auth-forgot-btn" type="button" onclick="handleAuthViewResetPassword()" class="text-[11px] font-semibold text-blue-600 hover:text-blue-800 hover:underline cursor-pointer">
+                                ลืมรหัสผ่าน?
+                            </button>
+                        </div>
+                        <input id="auth-password" type="password" required minlength="6" autocomplete="current-password" placeholder="อย่างน้อย 6 ตัวอักษร" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-100 outline-none text-sm">
+                    </div>
+                    <button id="auth-submit-btn" type="submit" class="w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold shadow-sm transition-colors cursor-pointer disabled:opacity-60">
+                        เข้าสู่ระบบ
+                    </button>
+                </form>
+
+                <p class="text-[11px] text-slate-400 text-center flex items-center justify-center gap-1.5 pt-1">
+                    <i data-lucide="shield-check" class="w-3.5 h-3.5 text-emerald-500 shrink-0"></i>
+                    <span>ข้อมูลคนไข้แยกเก็บเฉพาะบัญชีของคุณอย่างปลอดภัย</span>
+                </p>
+            </div>
+        </div>
+    </section>
+
     <!-- Mobile Top Header -->
-    <header class="lg:hidden sticky top-0 z-30 bg-white/95 backdrop-blur-sm border-b border-slate-200 px-4 py-3 flex items-center justify-between no-print">
+    <header id="mobile-header" class="hidden lg:hidden sticky top-0 z-30 bg-white/95 backdrop-blur-sm border-b border-slate-200 px-4 py-3 flex items-center justify-between no-print">
         <div class="flex items-center gap-2.5 min-w-0">
             <button type="button" onclick="toggleSidebar(true)" class="p-2 -ml-2 rounded-xl text-slate-600 hover:bg-slate-100 active:bg-slate-200 transition-colors" aria-label="เปิดเมนู">
                 <i data-lucide="menu" class="w-5 h-5"></i>
@@ -139,16 +219,21 @@
                 </div>
             </div>
         </div>
-        <button type="button" onclick="openNewPatientForm()" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-sm shrink-0">
-            <i data-lucide="user-plus" class="w-3.5 h-3.5"></i> เพิ่มเคส
-        </button>
+        <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" onclick="openNewPatientForm()" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-sm shrink-0">
+                <i data-lucide="user-plus" class="w-3.5 h-3.5"></i> เพิ่มเคส
+            </button>
+            <button type="button" onclick="handleCloudLogout()" class="p-2 rounded-xl border border-slate-200 text-slate-500 hover:text-rose-600 hover:bg-rose-50 transition-colors" title="ออกจากระบบ" aria-label="ออกจากระบบ">
+                <i data-lucide="log-out" class="w-4 h-4"></i>
+            </button>
+        </div>
     </header>
 
     <!-- Mobile Sidebar Backdrop -->
     <div id="sidebar-backdrop" onclick="toggleSidebar(false)" class="fixed inset-0 z-40 bg-slate-900/40 backdrop-blur-sm hidden lg:hidden no-print"></div>
 
     <!-- Sidebar Navigation -->
-    <aside id="sidebar" class="fixed inset-y-0 left-0 z-50 w-64 bg-white border-r border-slate-200 flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-out no-print">
+    <aside id="sidebar" class="hidden fixed inset-y-0 left-0 z-50 w-64 bg-white border-r border-slate-200 flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-out no-print">
         <!-- Brand -->
         <div class="p-5 border-b border-slate-100 flex items-center justify-between gap-2">
             <div class="flex items-center gap-3 min-w-0">
@@ -187,23 +272,35 @@
             </div>
         </nav>
 
-        <!-- Compact Cloud Sync Footer -->
+        <!-- Compact Cloud Sync & Account Footer -->
         <div class="p-4 border-t border-slate-100 bg-slate-50/50 space-y-2.5 text-xs">
             <p id="save-status-line" class="flex items-center gap-2 text-[11px] font-medium text-amber-700 truncate">
                 <span id="save-status-dot" class="w-2 h-2 rounded-full bg-amber-500 inline-block shrink-0"></span>
                 <span id="save-status-text" class="truncate">กำลังเชื่อมต่อคลาวด์...</span>
             </p>
-            <p id="cloud-user-id-wrap" class="hidden text-[10px] text-slate-400 break-all font-mono">
-                Sync ID: <span id="cloud-user-id"></span>
-            </p>
-            <button id="btn-cloud-auth" type="button" onclick="openCloudModal()" class="w-full flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-700 font-medium border border-slate-200 transition-colors">
-                <i data-lucide="cloud" class="w-3.5 h-3.5 text-blue-600"></i> <span id="btn-cloud-auth-text">ตั้งค่าคลาวด์ / เข้าสู่ระบบ</span>
-            </button>
+            <div id="cloud-user-id-wrap" class="hidden flex items-center gap-2 px-2.5 py-1.5 rounded-xl bg-white border border-slate-200/80">
+                <div class="w-6 h-6 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center shrink-0">
+                    <i data-lucide="user" class="w-3.5 h-3.5"></i>
+                </div>
+                <div class="min-w-0 flex-1">
+                    <p id="cloud-user-name" class="text-[11px] font-bold text-slate-700 truncate hidden"></p>
+                    <p id="cloud-user-id" class="text-[10px] text-slate-500 truncate"></p>
+                </div>
+            </div>
+            <div class="flex items-center gap-1.5">
+                <button id="btn-cloud-auth" type="button" onclick="openCloudModal()" class="flex-1 min-w-0 flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-700 font-medium border border-slate-200 transition-colors truncate">
+                    <i data-lucide="cloud" class="w-3.5 h-3.5 text-blue-600 shrink-0"></i> <span id="btn-cloud-auth-text" class="truncate">บัญชีคลาวด์</span>
+                </button>
+                <button id="btn-sidebar-logout" type="button" onclick="handleCloudLogout()" class="hidden inline-flex items-center justify-center gap-1 px-2.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 font-semibold border border-rose-200 transition-colors shrink-0" title="ออกจากระบบ">
+                    <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+                    <span>ออก</span>
+                </button>
+            </div>
         </div>
     </aside>
 
     <!-- Main Content Container -->
-    <main class="lg:ml-64 print-full min-h-screen p-4 sm:p-6 lg:p-8 max-w-7xl space-y-6">
+    <main id="app-main" class="hidden lg:ml-64 print-full min-h-screen p-4 sm:p-6 lg:p-8 max-w-7xl space-y-6">
 
         <!-- Printable Header (only visible on print) -->
         <div class="hidden print:block border-b border-slate-300 pb-3 mb-4">
@@ -2040,6 +2137,7 @@
             deleteDoc,
             onSnapshot,
             collection,
+            getDoc,
             getDocs
         } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
@@ -2153,6 +2251,7 @@
         let unsubPatients = null;
         let unsubTax = null;
         let unsubProfile = null;
+        let unsubProfileInfo = null;
         let unsubAuth = null;
 
         function detachFirestoreListeners() {
@@ -2167,6 +2266,50 @@
             if (unsubProfile) {
                 unsubProfile();
                 unsubProfile = null;
+            }
+            if (unsubProfileInfo) {
+                unsubProfileInfo();
+                unsubProfileInfo = null;
+            }
+        }
+
+        async function ensureUserProfileInfoDoc(user, preferredDisplayName = '') {
+            if (!db || !user || !user.uid) return;
+            try {
+                const infoRef = doc(db, 'artifacts', appId, 'users', user.uid, 'profile', 'info');
+                const snap = await getDoc(infoRef);
+                if (!snap.exists()) {
+                    // Check legacy settings/profile so existing accounts keep their name/license
+                    let legacyName = '';
+                    let legacyLicense = '';
+                    try {
+                        const legacySnap = await getDoc(doc(db, 'artifacts', appId, 'users', user.uid, 'settings', 'profile'));
+                        if (legacySnap.exists()) {
+                            const ld = legacySnap.data() || {};
+                            legacyName = String(ld.name || ld.displayName || '').trim();
+                            legacyLicense = String(ld.license || ld.licenseNo || '').trim();
+                        }
+                    } catch (_) {}
+                    const displayName = String(preferredDisplayName || legacyName || user.displayName || '').trim();
+                    const nowIso = new Date().toISOString();
+                    await setDoc(infoRef, cleanForCloud({
+                        email: user.email || '',
+                        displayName,
+                        licenseNo: legacyLicense,
+                        createdAt: nowIso,
+                        updatedAt: nowIso
+                    }), { merge: true });
+                } else if (preferredDisplayName) {
+                    const existing = snap.data() || {};
+                    if (!String(existing.displayName || '').trim()) {
+                        await setDoc(infoRef, cleanForCloud({
+                            displayName: String(preferredDisplayName).trim(),
+                            updatedAt: new Date().toISOString()
+                        }), { merge: true });
+                    }
+                }
+            } catch (e) {
+                console.warn('ensureUserProfileInfoDoc warning:', e);
             }
         }
 
@@ -2192,6 +2335,24 @@
         function attachFirestoreListeners(user, { onPatientsUpdate, onTaxUpdate, onProfileUpdate, onError }) {
             detachFirestoreListeners();
             if (!db || !user) return;
+
+            let latestProfileInfo = null;
+            let latestLegacyProfile = null;
+            const emitMergedProfile = () => {
+                if (typeof onProfileUpdate !== 'function') return;
+                const info = latestProfileInfo || {};
+                const legacy = latestLegacyProfile || {};
+                const mergedName = String(info.displayName || legacy.name || user.displayName || '').trim();
+                const mergedLicense = String(info.licenseNo || legacy.license || '').trim();
+                const mergedEmail = String(info.email || user.email || '').trim();
+                onProfileUpdate({
+                    name: mergedName,
+                    displayName: mergedName,
+                    license: mergedLicense,
+                    licenseNo: mergedLicense,
+                    email: mergedEmail
+                });
+            };
 
             // Strict private user path, sort in JS memory (no composite index needed)
             const patientsCol = collection(db, 'artifacts', appId, 'users', user.uid, 'patients');
@@ -2232,13 +2393,24 @@
                 }
             );
 
+            const profileInfoRef = doc(db, 'artifacts', appId, 'users', user.uid, 'profile', 'info');
+            unsubProfileInfo = onSnapshot(
+                profileInfoRef,
+                (docSnap) => {
+                    latestProfileInfo = docSnap.exists() ? docSnap.data() : null;
+                    emitMergedProfile();
+                },
+                (error) => {
+                    console.error('Profile info listener error:', error);
+                }
+            );
+
             const profileDocRef = doc(db, 'artifacts', appId, 'users', user.uid, 'settings', 'profile');
             unsubProfile = onSnapshot(
                 profileDocRef,
                 (docSnap) => {
-                    if (typeof onProfileUpdate === 'function') {
-                        onProfileUpdate(docSnap.exists() ? docSnap.data() : null);
-                    }
+                    latestLegacyProfile = docSnap.exists() ? docSnap.data() : null;
+                    emitMergedProfile();
                 },
                 (error) => {
                     console.error('Profile cloud listener error:', error);
@@ -2252,6 +2424,7 @@
             getConfigSource() { return currentSource; },
             getProjectId() { return currentProjectId; },
             getUserEmail() { return cloudUser ? (cloudUser.email || null) : null; },
+            getUserDisplayName() { return cloudUser ? (cloudUser.displayName || null) : null; },
             getUserId() { return cloudUser ? cloudUser.uid : null; },
             parseConfigInput,
 
@@ -2311,11 +2484,12 @@
                             source: 'canvas',
                             projectId: currentProjectId,
                             userId: cloudUser.uid,
-                            userEmail: null
+                            userEmail: null,
+                            userDisplayName: null
                         };
                     }
 
-                    // External hosting mode (GitHub Pages): keep session across refreshes & require Email/Password auth
+                    // External hosting mode (GitHub Pages / Cloudflare Pages): keep session across refreshes & require login
                     try {
                         await setPersistence(auth, browserLocalPersistence);
                     } catch (e) {
@@ -2327,6 +2501,7 @@
                         unsubAuth = onAuthStateChanged(auth, (user) => {
                             cloudUser = user || null;
                             if (cloudUser) {
+                                ensureUserProfileInfoDoc(cloudUser);
                                 attachFirestoreListeners(cloudUser, { onPatientsUpdate, onTaxUpdate, onProfileUpdate, onError });
                                 const info = {
                                     connected: true,
@@ -2335,7 +2510,8 @@
                                     source: currentSource,
                                     projectId: currentProjectId,
                                     userId: cloudUser.uid,
-                                    userEmail: cloudUser.email || null
+                                    userEmail: cloudUser.email || null,
+                                    userDisplayName: cloudUser.displayName || null
                                 };
                                 if (typeof onAuthStateChange === 'function' && initialResolved) {
                                     onAuthStateChange(info);
@@ -2354,7 +2530,8 @@
                                     projectId: currentProjectId,
                                     reason: 'needs_login',
                                     userId: null,
-                                    userEmail: null
+                                    userEmail: null,
+                                    userDisplayName: null
                                 };
                                 if (typeof onAuthStateChange === 'function' && initialResolved) {
                                     onAuthStateChange(info);
@@ -2375,12 +2552,14 @@
             async signIn(email, password) {
                 if (!auth) throw new Error('ยังไม่ได้ตั้งค่า Firebase');
                 const cred = await signInWithEmailAndPassword(auth, email, password);
+                if (cred.user) ensureUserProfileInfoDoc(cred.user);
                 return cred.user;
             },
 
-            async signUp(email, password) {
+            async signUp(email, password, displayName = '') {
                 if (!auth) throw new Error('ยังไม่ได้ตั้งค่า Firebase');
                 const cred = await createUserWithEmailAndPassword(auth, email, password);
+                if (cred.user) await ensureUserProfileInfoDoc(cred.user, displayName);
                 return cred.user;
             },
 
@@ -2393,19 +2572,29 @@
                 if (!auth) throw new Error('ยังไม่ได้ตั้งค่า Firebase');
                 const provider = new GoogleAuthProvider();
                 const cred = await signInWithPopup(auth, provider);
+                if (cred.user) await ensureUserProfileInfoDoc(cred.user, cred.user.displayName || '');
                 return cred.user;
             },
 
             async saveProfile(profile) {
                 if (!cloudUser || !db || !profile) return false;
-                const ref = doc(db, 'artifacts', appId, 'users', cloudUser.uid, 'settings', 'profile');
-                await setDoc(ref, cleanForCloud({ ...profile, updatedAt: new Date().toISOString() }));
+                const nowIso = new Date().toISOString();
+                const name = String(profile.name || profile.displayName || '').trim();
+                const license = String(profile.license || profile.licenseNo || '').trim();
+                const email = String(profile.email || cloudUser.email || '').trim();
+                const infoRef = doc(db, 'artifacts', appId, 'users', cloudUser.uid, 'profile', 'info');
+                const legacyRef = doc(db, 'artifacts', appId, 'users', cloudUser.uid, 'settings', 'profile');
+                await Promise.all([
+                    setDoc(infoRef, cleanForCloud({ email, displayName: name, licenseNo: license, updatedAt: nowIso }), { merge: true }),
+                    setDoc(legacyRef, cleanForCloud({ name, license, updatedAt: nowIso }), { merge: true })
+                ]);
                 return true;
             },
 
             async signOutUser() {
-                if (!auth) return;
                 detachFirestoreListeners();
+                cloudUser = null;
+                if (!auth) return;
                 await signOut(auth);
             },
 
@@ -2478,7 +2667,8 @@
     <script>
         // --- Constants & Application State ---
         const LOCAL_DATA_KEY = 'home_visit_data_local_v1';
-        const LOCAL_CACHE_PREFIX = 'home_visit_data_cache_v1_';
+        const LOCAL_CACHE_PREFIX = 'homeypt_patients_';
+        const LOCAL_PROFILE_PREFIX = 'homeypt_profile_';
 
         const MMT_MUSCLES = [
             'Hip Flexors',
@@ -2871,21 +3061,246 @@
             return `${hh}:${mm}`;
         }
 
-        function showCloudUserId(uid, email = null) {
+        let authViewMode = 'login';
+        let cloudUserDisplayName = null;
+
+        function setAppAuthGate(isSignedIn, isChecking = false) {
+            const authView = document.getElementById('view-auth');
+            const authLoading = document.getElementById('view-auth-loading');
+            const authCard = document.getElementById('view-auth-form-card');
+            const mobHeader = document.getElementById('mobile-header');
+            const sidebar = document.getElementById('sidebar');
+            const main = document.getElementById('app-main');
+            const backdrop = document.getElementById('sidebar-backdrop');
+
+            if (isSignedIn) {
+                if (authView) authView.classList.add('hidden');
+                if (mobHeader) mobHeader.classList.remove('hidden');
+                if (sidebar) sidebar.classList.remove('hidden');
+                if (main) main.classList.remove('hidden');
+            } else {
+                if (mobHeader) mobHeader.classList.add('hidden');
+                if (sidebar) {
+                    sidebar.classList.add('hidden');
+                    sidebar.classList.add('-translate-x-full');
+                }
+                if (backdrop) backdrop.classList.add('hidden');
+                if (main) main.classList.add('hidden');
+                if (authView) authView.classList.remove('hidden');
+                if (authLoading) authLoading.classList.toggle('hidden', !isChecking);
+                if (authCard) authCard.classList.toggle('hidden', Boolean(isChecking));
+            }
+            safeCreateIcons();
+        }
+
+        function clearAppStateAndDom() {
+            patients = [];
+            taxSettings = { ...DEFAULT_TAX_SETTINGS };
+            currentPatientId = null;
+            editingVisitId = null;
+            editingTreatmentId = null;
+            if (typeof progressionChart !== 'undefined' && progressionChart) {
+                try { progressionChart.destroy(); } catch (_) {}
+                progressionChart = null;
+            }
+            if (typeof exerciseChart !== 'undefined' && exerciseChart) {
+                try { exerciseChart.destroy(); } catch (_) {}
+                exerciseChart = null;
+            }
+            if (typeof incomeChart !== 'undefined' && incomeChart) {
+                try { incomeChart.destroy(); } catch (_) {}
+                incomeChart = null;
+            }
+            if (typeof historyLineChart !== 'undefined' && historyLineChart) {
+                try { historyLineChart.destroy(); } catch (_) {}
+                historyLineChart = null;
+            }
+            // Clear sensitive patient DOM nodes immediately
+            [
+                'patients-grid',
+                'dashboard-stats',
+                'upcoming-visits-card',
+                'visits-table-body',
+                'treatment-table-body',
+                'latest-exam-summary-content',
+                'detail-goal-plan-card',
+                'detail-latest-subjective',
+                'progress-snapshot-card',
+                'calendar-grid',
+                'calendar-agenda-list',
+                'income-table-body'
+            ].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.innerHTML = '';
+            });
+            ['detail-name', 'detail-meta', 'detail-dx', 'treat-patient-name', 'treat-patient-meta'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.textContent = '-';
+            });
+            const precBanner = document.getElementById('detail-precautions-banner');
+            if (precBanner) precBanner.classList.add('hidden');
+            const goalCard = document.getElementById('detail-goal-plan-card');
+            if (goalCard) goalCard.classList.add('hidden');
+            const latestSubj = document.getElementById('detail-latest-subjective');
+            if (latestSubj) latestSubj.classList.add('hidden');
+        }
+
+        function switchAuthViewMode(mode) {
+            authViewMode = mode === 'signup' ? 'signup' : 'login';
+            const isSignup = authViewMode === 'signup';
+            const tabLogin = document.getElementById('auth-tab-login');
+            const tabSignup = document.getElementById('auth-tab-signup');
+            const nameWrap = document.getElementById('auth-name-wrap');
+            const forgotBtn = document.getElementById('auth-forgot-btn');
+            const submitBtn = document.getElementById('auth-submit-btn');
+            const pwEl = document.getElementById('auth-password');
+            const errEl = document.getElementById('auth-error');
+            const okEl = document.getElementById('auth-success');
+
+            if (errEl) errEl.classList.add('hidden');
+            if (okEl) okEl.classList.add('hidden');
+            if (nameWrap) nameWrap.classList.toggle('hidden', !isSignup);
+            if (forgotBtn) forgotBtn.classList.toggle('hidden', isSignup);
+            if (submitBtn) submitBtn.textContent = isSignup ? 'สมัครสมาชิกใหม่' : 'เข้าสู่ระบบ';
+            if (pwEl) pwEl.setAttribute('autocomplete', isSignup ? 'new-password' : 'current-password');
+
+            if (tabLogin && tabSignup) {
+                tabLogin.className = !isSignup
+                    ? 'py-2 rounded-lg text-xs sm:text-sm font-bold bg-white text-blue-700 shadow-sm transition-all cursor-pointer'
+                    : 'py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-500 hover:text-slate-700 transition-all cursor-pointer';
+                tabSignup.className = isSignup
+                    ? 'py-2 rounded-lg text-xs sm:text-sm font-bold bg-white text-blue-700 shadow-sm transition-all cursor-pointer'
+                    : 'py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-500 hover:text-slate-700 transition-all cursor-pointer';
+            }
+        }
+
+        async function handleAuthViewSubmit(e) {
+            e.preventDefault();
+            const isSignup = authViewMode === 'signup';
+            const displayName = (document.getElementById('auth-display-name')?.value || '').trim();
+            const email = (document.getElementById('auth-email')?.value || '').trim();
+            const password = document.getElementById('auth-password')?.value || '';
+            const errEl = document.getElementById('auth-error');
+            const okEl = document.getElementById('auth-success');
+            const submitBtn = document.getElementById('auth-submit-btn');
+
+            if (errEl) errEl.classList.add('hidden');
+            if (okEl) okEl.classList.add('hidden');
+            if (!window.CloudDB) {
+                if (errEl) {
+                    errEl.textContent = 'ระบบคลาวด์ยังไม่พร้อมใช้งาน กรุณารีเฟรชหน้าเว็บ';
+                    errEl.classList.remove('hidden');
+                }
+                return;
+            }
+            if (submitBtn) {
+                submitBtn.disabled = true;
+                submitBtn.textContent = isSignup ? 'กำลังสมัครสมาชิก...' : 'กำลังเข้าสู่ระบบ...';
+            }
+            try {
+                if (isSignup) {
+                    await window.CloudDB.signUp(email, password, displayName);
+                    showToast('สมัครสมาชิกและเข้าสู่ระบบเรียบร้อย');
+                } else {
+                    await window.CloudDB.signIn(email, password);
+                    showToast('เข้าสู่ระบบเรียบร้อย');
+                }
+                const pwEl = document.getElementById('auth-password');
+                if (pwEl) pwEl.value = '';
+            } catch (err) {
+                if (errEl) {
+                    errEl.textContent = translateAuthError(err);
+                    errEl.classList.remove('hidden');
+                }
+            } finally {
+                if (submitBtn) {
+                    submitBtn.disabled = false;
+                    submitBtn.textContent = isSignup ? 'สมัครสมาชิกใหม่' : 'เข้าสู่ระบบ';
+                }
+            }
+        }
+
+        async function handleAuthViewResetPassword() {
+            const email = (document.getElementById('auth-email')?.value || '').trim();
+            const errEl = document.getElementById('auth-error');
+            const okEl = document.getElementById('auth-success');
+            if (errEl) errEl.classList.add('hidden');
+            if (okEl) okEl.classList.add('hidden');
+            if (!email) {
+                if (errEl) {
+                    errEl.textContent = 'กรุณากรอกอีเมลของคุณก่อนกดลืมรหัสผ่าน';
+                    errEl.classList.remove('hidden');
+                }
+                return;
+            }
+            try {
+                await window.CloudDB.resetPassword(email);
+                if (okEl) {
+                    okEl.textContent = `ส่งลิงก์รีเซ็ตรหัสผ่านไปที่ ${email} แล้ว (ตรวจสอบกล่องข้อความและสแปม)`;
+                    okEl.classList.remove('hidden');
+                }
+            } catch (err) {
+                if (errEl) {
+                    errEl.textContent = translateAuthError(err);
+                    errEl.classList.remove('hidden');
+                }
+            }
+        }
+
+        async function handleAuthViewGoogleLogin() {
+            const errEl = document.getElementById('auth-error');
+            const okEl = document.getElementById('auth-success');
+            const btn = document.getElementById('auth-google-btn');
+            if (errEl) errEl.classList.add('hidden');
+            if (okEl) okEl.classList.add('hidden');
+            if (!window.CloudDB) {
+                if (errEl) {
+                    errEl.textContent = 'ระบบคลาวด์ยังไม่พร้อมใช้งาน กรุณารีเฟรชหน้าเว็บ';
+                    errEl.classList.remove('hidden');
+                }
+                return;
+            }
+            if (btn) btn.disabled = true;
+            try {
+                await window.CloudDB.signInWithGoogle();
+                showToast('เข้าสู่ระบบด้วย Google เรียบร้อย');
+            } catch (err) {
+                if (errEl) {
+                    errEl.textContent = translateAuthError(err);
+                    errEl.classList.remove('hidden');
+                }
+            } finally {
+                if (btn) btn.disabled = false;
+            }
+        }
+
+        function showCloudUserId(uid, email = null, displayName = null) {
             cloudUserId = uid || null;
             cloudUserEmail = email || null;
+            cloudUserDisplayName = displayName || null;
             const wrap = document.getElementById('cloud-user-id-wrap');
+            const nameEl = document.getElementById('cloud-user-name');
             const el = document.getElementById('cloud-user-id');
+            const logoutBtn = document.getElementById('btn-sidebar-logout');
             if (wrap && el) {
-                if (cloudUserEmail) {
-                    el.textContent = cloudUserEmail;
-                    wrap.classList.remove('hidden');
-                } else if (cloudUserId) {
-                    el.textContent = cloudUserId;
+                const shownName = String((typeof therapistProfile === 'object' && therapistProfile?.name) || cloudUserDisplayName || '').trim();
+                if (cloudUserEmail || cloudUserId) {
+                    if (nameEl) {
+                        if (shownName) {
+                            nameEl.textContent = shownName;
+                            nameEl.classList.remove('hidden');
+                        } else {
+                            nameEl.classList.add('hidden');
+                        }
+                    }
+                    el.textContent = cloudUserEmail || cloudUserId;
                     wrap.classList.remove('hidden');
                 } else {
                     wrap.classList.add('hidden');
                 }
+            }
+            if (logoutBtn) {
+                logoutBtn.classList.toggle('hidden', !(cloudMode === 'external' && cloudUserId));
             }
             updateCloudBannerAndButtons();
         }
@@ -2897,11 +3312,11 @@
                 if (cloudMode === 'canvas') {
                     btnText.textContent = 'สถานะคลาวด์ (Preview)';
                 } else if (isCloudConnected && cloudUserEmail) {
-                    btnText.textContent = 'บัญชีคลาวด์ / ออกจากระบบ';
+                    btnText.textContent = 'บัญชีคลาวด์';
                 } else if (cloudMode === 'external') {
-                    btnText.textContent = 'เข้าสู่ระบบคลาวด์';
+                    btnText.textContent = 'เข้าสู่ระบบ';
                 } else {
-                    btnText.textContent = 'ตั้งค่าคลาวด์ข้ามเครื่อง';
+                    btnText.textContent = 'ตั้งค่าคลาวด์';
                 }
             }
 
@@ -2913,18 +3328,8 @@
             }
 
             if (cloudMode === 'external') {
-                banner.className = 'no-print rounded-xl border border-blue-200/80 bg-blue-50/70 px-3.5 py-2 flex items-center justify-between gap-2 text-xs';
-                banner.innerHTML = `
-                    <div class="flex items-center gap-2 text-slate-700 min-w-0 truncate">
-                        <span class="w-1.5 h-1.5 rounded-full bg-blue-500 shrink-0"></span>
-                        <span class="truncate">เข้าสู่ระบบคลาวด์ <b>${escapeHtml(cloudProjectId || '')}</b> เพื่อซิงค์ข้ามอุปกรณ์</span>
-                    </div>
-                    <div class="flex items-center gap-1.5 shrink-0">
-                        <button type="button" onclick="openCloudModal()" class="px-2.5 py-1 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-medium transition-colors">เข้าสู่ระบบ</button>
-                        <button type="button" onclick="this.closest('#cloud-status-banner').classList.add('hidden')" class="p-1 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-blue-100/60" aria-label="ปิด"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>
-                    </div>
-                `;
-                banner.classList.remove('hidden');
+                banner.classList.add('hidden');
+                banner.innerHTML = '';
             } else {
                 banner.className = 'no-print rounded-xl border border-slate-200 bg-white px-3.5 py-2 flex items-center justify-between gap-2 text-xs';
                 banner.innerHTML = `
@@ -2943,27 +3348,32 @@
         }
 
         const LOCAL_PROFILE_KEY = 'home_visit_profile_v1';
-        let therapistProfile = { name: '', license: '' };
+        let therapistProfile = { name: '', license: '', email: '' };
 
-        function loadLocalProfile() {
+        function getScopedProfileCacheKey(uid = cloudUserId) {
+            return uid ? `${LOCAL_PROFILE_PREFIX}${uid}` : LOCAL_PROFILE_KEY;
+        }
+
+        function loadLocalProfile(uid = cloudUserId) {
             try {
-                const raw = localStorage.getItem(LOCAL_PROFILE_KEY);
-                if (!raw) return { name: '', license: '' };
+                const raw = localStorage.getItem(getScopedProfileCacheKey(uid));
+                if (!raw) return { name: '', license: '', email: '' };
                 const parsed = JSON.parse(raw);
                 return {
-                    name: String(parsed?.name || '').trim(),
-                    license: String(parsed?.license || '').trim()
+                    name: String(parsed?.name || parsed?.displayName || '').trim(),
+                    license: String(parsed?.license || parsed?.licenseNo || '').trim(),
+                    email: String(parsed?.email || '').trim()
                 };
             } catch (_) {
-                return { name: '', license: '' };
+                return { name: '', license: '', email: '' };
             }
         }
 
         function applyTherapistProfile(profile) {
-            therapistProfile = {
-                name: String(profile?.name || '').trim(),
-                license: String(profile?.license || '').trim()
-            };
+            const pName = String(profile?.name || profile?.displayName || '').trim();
+            const pLic = String(profile?.license || profile?.licenseNo || '').trim();
+            const pEmail = String(profile?.email || cloudUserEmail || '').trim();
+            therapistProfile = { name: pName, license: pLic, email: pEmail };
             const name = therapistProfile.name;
             const lic = therapistProfile.license;
             const subtitle = name
@@ -2976,26 +3386,38 @@
             const mob = document.getElementById('brand-subtitle-mobile');
             const side = document.getElementById('brand-subtitle-sidebar');
             const prn = document.getElementById('print-therapist-line');
+            const sideUserName = document.getElementById('cloud-user-name');
             if (mob) mob.textContent = subtitle;
             if (side) side.textContent = subtitle;
             if (prn) prn.textContent = printLine;
+            if (sideUserName) {
+                const shownName = name || cloudUserDisplayName || '';
+                if (shownName) {
+                    sideUserName.textContent = shownName;
+                    sideUserName.classList.remove('hidden');
+                } else {
+                    sideUserName.classList.add('hidden');
+                }
+            }
             document.title = name ? `HomeyPT - ${name}` : 'HomeyPT';
         }
 
         function handleProfileUpdate(data) {
             if (data && typeof data === 'object') {
                 applyTherapistProfile(data);
-                try { localStorage.setItem(LOCAL_PROFILE_KEY, JSON.stringify(therapistProfile)); } catch (_) {}
+                if (cloudUserId) {
+                    try { localStorage.setItem(getScopedProfileCacheKey(cloudUserId), JSON.stringify(therapistProfile)); } catch (_) {}
+                }
             } else {
-                applyTherapistProfile({ name: '', license: '' });
+                applyTherapistProfile({ name: '', license: '', email: cloudUserEmail || '' });
             }
         }
 
         async function saveTherapistProfile() {
             const name = (document.getElementById('prof-name')?.value || '').trim();
             const license = (document.getElementById('prof-license')?.value || '').trim();
-            applyTherapistProfile({ name, license });
-            try { localStorage.setItem(LOCAL_PROFILE_KEY, JSON.stringify(therapistProfile)); } catch (_) {}
+            applyTherapistProfile({ name, license, email: cloudUserEmail || '' });
+            try { localStorage.setItem(getScopedProfileCacheKey(cloudUserId), JSON.stringify(therapistProfile)); } catch (_) {}
             if (isCloudConnected && window.CloudDB) {
                 try {
                     await window.CloudDB.saveProfile(therapistProfile);
@@ -3362,8 +3784,8 @@ service cloud.firestore {
 
         function handleCloudLogout() {
             openModal({
-                title: 'ออกจากระบบคลาวด์?',
-                message: 'ระบบจะล้างแคชข้อมูลคนไข้บนเบราว์เซอร์เครื่องนี้เพื่อความปลอดภัย ข้อมูลทั้งหมดยังปลอดภัยอยู่บนคลาวด์ครับ',
+                title: 'ออกจากระบบ?',
+                message: 'ระบบจะยกเลิกการเชื่อมต่อข้อมูลและล้างแคชของบัญชีนี้บนเครื่อง เพื่อไม่ให้ข้อมูลค้างเมื่อสลับบัญชีครับ',
                 confirmText: 'ออกจากระบบ',
                 onConfirm: async () => {
                     const prevUid = cloudUserId;
@@ -3373,9 +3795,18 @@ service cloud.firestore {
                         console.error('Sign out error:', e);
                     }
                     clearCloudCache(prevUid);
+                    if (prevUid) {
+                        try { localStorage.removeItem(getScopedProfileCacheKey(prevUid)); } catch (_) {}
+                    }
                     try { localStorage.removeItem(LOCAL_PROFILE_KEY); } catch (_) {}
-                    applyTherapistProfile({ name: '', license: '' });
+                    isCloudConnected = false;
+                    isCloudLoading = false;
+                    clearAppStateAndDom();
+                    applyTherapistProfile({ name: '', license: '', email: '' });
+                    showCloudUserId(null, null, null);
                     closeCloudModal();
+                    switchAuthViewMode('login');
+                    setAppAuthGate(false, false);
                     showToast('ออกจากระบบเรียบร้อยแล้ว', 'info');
                 }
             });
@@ -3518,27 +3949,44 @@ service cloud.firestore {
                 if (state.signedIn) {
                     isCloudConnected = true;
                     isCloudLoading = true;
-                    showCloudUserId(state.userId, state.userEmail);
+                    clearAppStateAndDom();
+                    showCloudUserId(state.userId, state.userEmail, state.userDisplayName || null);
+                    const cachedProf = loadLocalProfile(state.userId);
+                    applyTherapistProfile({
+                        name: cachedProf.name || state.userDisplayName || '',
+                        license: cachedProf.license || '',
+                        email: state.userEmail || ''
+                    });
                     const cached = loadCloudCache(state.userId);
                     if (cached) {
                         patients = cached.patients;
                         if (cached.taxSettings) taxSettings = { ...DEFAULT_TAX_SETTINGS, ...cached.taxSettings };
-                        refreshActiveViewAfterSync();
                     }
+                    setAppAuthGate(true, false);
                     updateSaveStatus('กำลังโหลดข้อมูลจากคลาวด์...', 'loading');
+                    navigate('dashboard');
                 } else {
                     const prevUid = cloudUserId;
                     clearCloudCache(prevUid);
+                    if (prevUid) {
+                        try { localStorage.removeItem(getScopedProfileCacheKey(prevUid)); } catch (_) {}
+                    }
                     isCloudConnected = false;
                     isCloudLoading = false;
-                    currentPatientId = null;
-                    showCloudUserId(null, null);
-                    const localRaw = readLocalDataRaw();
-                    patients = localRaw ? localRaw.patients : [];
-                    taxSettings = localRaw?.taxSettings ? { ...DEFAULT_TAX_SETTINGS, ...localRaw.taxSettings } : { ...DEFAULT_TAX_SETTINGS };
-                    updateSaveStatus('ยังไม่เข้าสู่ระบบ (เก็บในเครื่องชั่วคราว)', 'warn');
-                    updateCloudBannerAndButtons();
-                    navigate('dashboard');
+                    clearAppStateAndDom();
+                    applyTherapistProfile({ name: '', license: '', email: '' });
+                    showCloudUserId(null, null, null);
+                    if (cloudMode === 'external') {
+                        updateSaveStatus('กรุณาเข้าสู่ระบบ', 'warn');
+                        setAppAuthGate(false, false);
+                    } else {
+                        const localRaw = readLocalDataRaw();
+                        patients = localRaw ? localRaw.patients : [];
+                        taxSettings = localRaw?.taxSettings ? { ...DEFAULT_TAX_SETTINGS, ...localRaw.taxSettings } : { ...DEFAULT_TAX_SETTINGS };
+                        setAppAuthGate(true, false);
+                        updateSaveStatus('บันทึกในเครื่อง (LocalStorage)', 'local');
+                        navigate('dashboard');
+                    }
                 }
             };
 
@@ -3556,14 +4004,22 @@ service cloud.firestore {
 
             if (result && result.connected) {
                 isCloudConnected = true;
-                showCloudUserId(result.userId, result.userEmail || null);
+                clearAppStateAndDom();
+                showCloudUserId(result.userId, result.userEmail || null, result.userDisplayName || null);
+                const cachedProf = loadLocalProfile(result.userId);
+                applyTherapistProfile({
+                    name: cachedProf.name || result.userDisplayName || '',
+                    license: cachedProf.license || '',
+                    email: result.userEmail || ''
+                });
                 const cached = loadCloudCache(result.userId);
                 if (cached) {
                     patients = cached.patients;
                     if (cached.taxSettings) taxSettings = { ...DEFAULT_TAX_SETTINGS, ...cached.taxSettings };
                     isCloudLoading = false;
-                    refreshActiveViewAfterSync();
                 }
+                setAppAuthGate(true, false);
+                refreshActiveViewAfterSync();
                 setTimeout(() => {
                     if (isCloudLoading) {
                         isCloudLoading = false;
@@ -3574,20 +4030,25 @@ service cloud.firestore {
             } else {
                 isCloudLoading = false;
                 isCloudConnected = false;
-                showCloudUserId(null, null);
-                const localRaw = readLocalDataRaw();
-                patients = localRaw ? localRaw.patients : [];
-                taxSettings = localRaw?.taxSettings ? { ...DEFAULT_TAX_SETTINGS, ...localRaw.taxSettings } : { ...DEFAULT_TAX_SETTINGS };
+                clearAppStateAndDom();
+                applyTherapistProfile({ name: '', license: '', email: '' });
+                showCloudUserId(null, null, null);
 
                 if (result && result.reason === 'needs_login') {
-                    updateSaveStatus('กรุณาเข้าสู่ระบบคลาวด์ (เก็บในเครื่อง)', 'warn');
+                    updateSaveStatus('กรุณาเข้าสู่ระบบ', 'warn');
+                    setAppAuthGate(false, false);
                 } else if (result && result.reason === 'missing_config') {
+                    const localRaw = readLocalDataRaw();
+                    patients = localRaw ? localRaw.patients : [];
+                    taxSettings = localRaw?.taxSettings ? { ...DEFAULT_TAX_SETTINGS, ...localRaw.taxSettings } : { ...DEFAULT_TAX_SETTINGS };
                     updateSaveStatus('บันทึกในเครื่องแล้ว (LocalStorage)', 'local');
+                    setAppAuthGate(true, false);
+                    updateCloudBannerAndButtons();
+                    refreshActiveViewAfterSync();
                 } else {
-                    updateSaveStatus('เชื่อมต่อคลาวด์ไม่สำเร็จ (เก็บในเครื่อง)', 'error');
+                    updateSaveStatus('เชื่อมต่อคลาวด์ไม่สำเร็จ', 'error');
+                    setAppAuthGate(false, false);
                 }
-                updateCloudBannerAndButtons();
-                refreshActiveViewAfterSync();
             }
         }
 
@@ -10391,15 +10852,16 @@ service cloud.firestore {
                 lines.push(`\nข้อควรระวัง:\n${precList.map(x => `• ${x}`).join('\n')}`);
             }
 
-            // 6. Friendly sign-off (uses therapistProfile if customized, defaulting to กภ.ธนกฤต ทองเรือง (ก.15047))
-            const ptName = (therapistProfile && String(therapistProfile.name || '').trim())
-                ? String(therapistProfile.name).trim()
-                : 'กภ.ธนกฤต ทองเรือง';
-            const ptLic = (therapistProfile && String(therapistProfile.license || '').trim())
-                ? String(therapistProfile.license).trim()
-                : 'ก.15047';
-            const signOff = ptName.includes(ptLic) ? ptName : `${ptName} (${ptLic})`;
-            lines.push(`\nหากมีอาการปวดผิดปกติหรือข้อสงสัย สามารถทักสอบถามได้ตลอดครับ — ${signOff}`);
+            // 6. Friendly sign-off (strictly from the logged-in user's profile / displayName)
+            const ptName = String((therapistProfile && therapistProfile.name) || cloudUserDisplayName || '').trim();
+            const ptLic = String((therapistProfile && therapistProfile.license) || '').trim();
+            let signOff = '';
+            if (ptName && ptLic) signOff = ptName.includes(ptLic) ? ptName : `${ptName} (${ptLic})`;
+            else if (ptName) signOff = ptName;
+            else if (ptLic) signOff = `(${ptLic})`;
+            lines.push(signOff
+                ? `\nหากมีอาการปวดผิดปกติหรือข้อสงสัย สามารถทักสอบถามได้ตลอดครับ — ${signOff}`
+                : `\nหากมีอาการปวดผิดปกติหรือข้อสงสัย สามารถทักสอบถามได้ตลอดครับ`);
 
             return lines.join('\n');
         }
@@ -10980,7 +11442,7 @@ service cloud.firestore {
         // --- App Init ---
         window.onload = function() {
             initWebAppManifest();
-            applyTherapistProfile(loadLocalProfile());
+            setAppAuthGate(false, true);
             initMMTTable();
             initBodyMap();
             const vitalsPanel = document.getElementById('vitals-panel');
@@ -11000,7 +11462,6 @@ service cloud.firestore {
             if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
                 navigator.serviceWorker.register('./sw.js').catch(() => {});
             }
-            navigate('dashboard');
             startCloudSync();
         };
 

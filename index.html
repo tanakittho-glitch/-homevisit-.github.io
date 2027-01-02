@@ -553,33 +553,25 @@
 
             </div><!-- /detail-pane-overview -->
 
-            <!-- TAB 2: ADD / EDIT VISIT FORM -->
+            <!-- TAB 2: ADD / EDIT VISIT FORM (Vertical SOAP Note: S -> O -> A -> P) -->
             <div id="detail-pane-visit" class="detail-pane hidden no-print">
 
-            <!-- Add New Visit / Examination Form -->
-            <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-4">
+            <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-4 sm:p-5 space-y-4">
+                <!-- Header -->
                 <div class="flex items-center justify-between gap-2">
-                    <h3 id="visit-form-title" class="text-base font-bold text-slate-800 flex items-center gap-2">
-                        <i data-lucide="clipboard-plus" class="w-5 h-5 text-blue-600"></i>
-                        <span>บันทึกการตรวจร่างกายรอบใหม่ (New Visit)</span>
+                    <h3 id="visit-form-title" class="text-base font-bold text-slate-800 flex items-center gap-2 min-w-0">
+                        <i data-lucide="clipboard-plus" class="w-5 h-5 text-blue-600 shrink-0"></i>
+                        <span class="truncate">บันทึกการตรวจร่างกายรอบใหม่ (New Visit)</span>
                     </h3>
-                    <div class="flex items-center gap-1.5 shrink-0">
-                        <button type="button" onclick="openAiScribeModal()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-sm transition-colors">
-                            <i data-lucide="mic" class="w-3.5 h-3.5"></i>
-                            <span class="hidden sm:inline">AI Scribe (บันทึกเสียง)</span>
-                            <span class="sm:hidden">AI Scribe</span>
-                        </button>
-                        <button type="button" onclick="clearVisitFormBlank()" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 text-xs font-medium transition-colors">
-                            <i data-lucide="eraser" class="w-3.5 h-3.5"></i> ล้างฟอร์ม
-                        </button>
-                    </div>
+                    <button type="button" onclick="clearVisitFormBlank()" class="shrink-0 inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200/70 text-slate-600 text-xs font-medium transition-colors">
+                        <i data-lucide="eraser" class="w-3.5 h-3.5"></i> ล้างฟอร์มเปล่า
+                    </button>
                 </div>
 
                 <div id="visit-form-mode-banner" class="hidden rounded-xl px-3.5 py-2 text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-2"></div>
 
-                <form id="visit-form" onsubmit="saveVisit(event)" class="space-y-3.5">
+                <form id="visit-form" onsubmit="saveVisit(event)" class="space-y-4">
                     <input type="hidden" id="v-edit-id">
-                    <!-- รายการแนะนำอุปกรณ์ช่วยเดิน (ใช้ร่วมกับหลายช่อง) -->
                     <datalist id="assistive-devices-list">
                         <option value="ไม่ใช้ (Independent)">
                         <option value="Single Cane (ไม้เท้าเดี่ยว)">
@@ -591,464 +583,496 @@
                         <option value="Wheelchair">
                     </datalist>
 
-                    <!-- Built-in Clinical Timer Gadget (30STS / TUG / Gait Speed 4m) -->
-                    <details id="timer-gadget" class="group rounded-2xl bg-slate-50/90 open:bg-white open:ring-1 open:ring-slate-200 transition-all">
-                        <summary class="flex items-center justify-between px-4 py-2.5 cursor-pointer select-none">
-                            <span class="flex items-center gap-2.5">
-                                <span class="w-8 h-8 rounded-xl bg-blue-100/80 text-blue-600 flex items-center justify-center shrink-0">
-                                    <i data-lucide="timer" class="w-4 h-4"></i>
-                                </span>
-                                <span class="text-sm sm:text-base font-bold text-slate-800 leading-tight">นาฬิกาจับเวลา</span>
-                            </span>
-                            <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400 group-open:rotate-180 transition-transform shrink-0"></i>
-                        </summary>
-                        <div class="px-4 pb-3.5 pt-2 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                            <div class="space-y-2">
-                                <div class="flex flex-wrap gap-1.5 text-[11px]">
-                                    <button type="button" data-timer-mode="30sts" onclick="setTimerMode('30sts')" class="timer-mode-btn px-2.5 py-1 rounded-lg font-medium bg-blue-600 text-white transition-colors">30STS (30s)</button>
-                                    <button type="button" data-timer-mode="tug" onclick="setTimerMode('tug')" class="timer-mode-btn px-2.5 py-1 rounded-lg font-medium bg-slate-100 text-slate-600 hover:bg-slate-200/70 transition-colors">TUG</button>
-                                    <button type="button" data-timer-mode="gait" onclick="setTimerMode('gait')" class="timer-mode-btn px-2.5 py-1 rounded-lg font-medium bg-slate-100 text-slate-600 hover:bg-slate-200/70 transition-colors">Gait Speed 4m</button>
-                                </div>
-                                <div class="flex items-baseline gap-2">
-                                    <span id="timer-display" class="font-mono tabular-nums text-3xl font-semibold text-slate-800 tracking-tight">30.0</span>
-                                    <span class="text-xs text-slate-400">วินาที</span>
-                                    <span id="timer-status-hint" class="text-[11px] text-slate-500">นับถอยหลัง 30 วินาที</span>
-                                </div>
-                            </div>
-                            <div class="flex flex-wrap gap-2 text-xs">
-                                <button type="button" id="timer-toggle-btn" onclick="toggleTimer()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-medium transition-colors">
-                                    <i data-lucide="play" class="w-3.5 h-3.5"></i> เริ่ม
-                                </button>
-                                <button type="button" onclick="resetTimer()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200/70 text-slate-700 font-medium transition-colors">
-                                    <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> รีเซ็ต
-                                </button>
-                                <button type="button" id="timer-apply-btn" onclick="applyTimerValue()" class="hidden inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 font-semibold transition-colors">
-                                    <i data-lucide="check" class="w-3.5 h-3.5"></i> นำค่าลงช่อง
-                                </button>
-                            </div>
-                        </div>
-                    </details>
+                    <!-- Keep #emr-dynamic-card wrapping S/O/A/P so collectEmrModuleData() gathers all [data-emr] fields -->
+                    <div id="emr-dynamic-card" class="space-y-4">
 
-                    <!-- Vital Signs (Collapsed by default with live summary pill & soft borderless inner surfaces) -->
-                    <details id="vitals-panel" class="group rounded-2xl bg-slate-50/90 open:bg-white open:ring-1 open:ring-slate-200 transition-all">
-                        <summary class="flex items-center justify-between px-4 py-3 cursor-pointer text-sm font-semibold text-slate-700 select-none gap-2">
-                            <span class="flex items-center gap-2 flex-wrap min-w-0">
-                                <i data-lucide="heart-pulse" class="w-4 h-4 text-blue-600 shrink-0"></i>
-                                <span>Vital Signs</span>
-                                <span id="vitals-summary-pill" class="px-2 py-0.5 rounded-full bg-white text-slate-500 text-[11px] font-medium truncate">แตะเพื่อกรอก BP / HR / SpO2</span>
-                            </span>
-                            <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400 group-open:rotate-180 transition-transform shrink-0"></i>
-                        </summary>
-                        <div class="px-4 pb-4 pt-2.5 border-t border-slate-100 space-y-2.5 text-xs">
-                            <div class="bg-slate-50 rounded-xl p-3 space-y-2">
-                                <p class="font-semibold text-slate-700">ก่อนออกกำลังกาย (Pre)</p>
-                                <div class="grid grid-cols-3 gap-2">
-                                    <div>
-                                        <label class="block font-medium text-slate-500 mb-1">BP (mmHg)</label>
-                                        <input type="text" id="v-bp-pre" placeholder="126/78" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200/80 bg-white">
-                                    </div>
-                                    <div>
-                                        <label class="block font-medium text-slate-500 mb-1">HR (bpm)</label>
-                                        <input type="number" id="v-hr-pre" min="0" max="300" step="1" placeholder="72" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200/80 bg-white">
-                                    </div>
-                                    <div>
-                                        <label class="block font-medium text-slate-500 mb-1">SpO2 (%)</label>
-                                        <input type="number" id="v-spo2-pre" min="0" max="100" step="1" placeholder="98" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200/80 bg-white">
-                                    </div>
-                                </div>
-                            </div>
-
-                            <details id="vitals-extra-details" class="group/vex rounded-xl bg-slate-50/70">
-                                <summary class="px-3 py-2 cursor-pointer select-none flex items-center justify-between text-[11px] font-semibold text-blue-700 hover:text-blue-800">
-                                    <span>+ ช่วง 30 นาที &amp; หลังออกกำลังกาย</span>
-                                    <i data-lucide="chevron-down" class="w-3.5 h-3.5 group-open/vex:rotate-180 transition-transform"></i>
-                                </summary>
-                                <div class="px-3 pb-3 pt-1 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                                    <div class="bg-white/80 rounded-xl p-2.5 space-y-1.5">
-                                        <p class="font-semibold text-slate-700">ขณะฝึก 30 นาที</p>
-                                        <div class="grid grid-cols-3 gap-2">
-                                            <div>
-                                                <label class="block text-slate-500 mb-0.5">BP</label>
-                                                <input type="text" id="v-bp-30m" placeholder="138/82" class="w-full px-2 py-1.5 rounded-lg border border-slate-200/80 bg-white">
-                                            </div>
-                                            <div>
-                                                <label class="block text-slate-500 mb-0.5">HR</label>
-                                                <input type="number" id="v-hr-30m" min="0" max="300" step="1" placeholder="105" class="w-full px-2 py-1.5 rounded-lg border border-slate-200/80 bg-white">
-                                            </div>
-                                            <div>
-                                                <label class="block text-slate-500 mb-0.5">SpO2</label>
-                                                <input type="number" id="v-spo2-30m" min="0" max="100" step="1" placeholder="97" class="w-full px-2 py-1.5 rounded-lg border border-slate-200/80 bg-white">
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class="bg-white/80 rounded-xl p-2.5 space-y-1.5">
-                                        <p class="font-semibold text-slate-700">หลังฝึก (Post)</p>
-                                        <div class="grid grid-cols-3 gap-2">
-                                            <div>
-                                                <label class="block text-slate-500 mb-0.5">BP</label>
-                                                <input type="text" id="v-bp-post" placeholder="122/76" class="w-full px-2 py-1.5 rounded-lg border border-slate-200/80 bg-white">
-                                            </div>
-                                            <div>
-                                                <label class="block text-slate-500 mb-0.5">HR</label>
-                                                <input type="number" id="v-hr-post" min="0" max="300" step="1" placeholder="76" class="w-full px-2 py-1.5 rounded-lg border border-slate-200/80 bg-white">
-                                            </div>
-                                            <div>
-                                                <label class="block text-slate-500 mb-0.5">SpO2</label>
-                                                <input type="number" id="v-spo2-post" min="0" max="100" step="1" placeholder="98" oninput="checkVitalRedFlags()" class="w-full px-2 py-1.5 rounded-lg border border-slate-200/80 bg-white">
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </details>
-
-                            <!-- Live Vital Red-Flag Alert Banner -->
-                            <div id="vital-redflag-alert" class="hidden rounded-xl bg-rose-50 border border-rose-200 px-3 py-2 text-rose-800 text-xs font-semibold flex items-start gap-2"></div>
-                            <!-- Red Flag Alert Checklist & Escalation (Collapsed by default; auto-opens when triggered) -->
-                            <details id="rf-screening-details" class="group/rf rounded-xl bg-amber-50/70 overflow-hidden">
-                                <summary class="px-3 py-2 cursor-pointer select-none flex items-center justify-between gap-2 font-semibold text-amber-900 hover:bg-amber-100/50 transition-colors">
-                                    <span class="flex items-center gap-1.5 flex-wrap">
-                                        <i data-lucide="shield-alert" class="w-3.5 h-3.5 text-amber-600 shrink-0"></i>
-                                        <span>Red Flag Screening</span>
-                                        <span id="rf-summary-badge" class="px-2 py-0.5 rounded-full bg-white text-[10px] font-medium text-amber-700">ปกติ</span>
-                                    </span>
-                                    <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-amber-600 group-open/rf:rotate-180 transition-transform shrink-0"></i>
-                                </summary>
-                                <div class="px-3 pb-3 pt-2 space-y-2">
-                                    <div class="flex flex-wrap gap-1.5">
-                                        <label class="sp-chip inline-flex items-center gap-1.5 cursor-pointer bg-white"><input type="checkbox" id="rf-bp" onchange="updateRedFlagSummaryBadge()" class="rounded text-rose-600"> BP ผิดปกติ (&ge;180/110 หรือ &lt;90/60)</label>
-                                        <label class="sp-chip inline-flex items-center gap-1.5 cursor-pointer bg-white"><input type="checkbox" id="rf-spo2" onchange="updateRedFlagSummaryBadge()" class="rounded text-rose-600"> SpO2 &lt; 92% / หอบ</label>
-                                        <label class="sp-chip inline-flex items-center gap-1.5 cursor-pointer bg-white"><input type="checkbox" id="rf-dvt" onchange="updateRedFlagSummaryBadge()" class="rounded text-rose-600"> สงสัย DVT</label>
-                                        <label class="sp-chip inline-flex items-center gap-1.5 cursor-pointer bg-white"><input type="checkbox" id="rf-chest" onchange="updateRedFlagSummaryBadge()" class="rounded text-rose-600"> เจ็บหน้าอก / เวียนศีรษะ</label>
-                                        <label class="sp-chip inline-flex items-center gap-1.5 cursor-pointer bg-white"><input type="checkbox" id="rf-neuro" onchange="updateRedFlagSummaryBadge()" class="rounded text-rose-600"> Neuro แย่ลงเฉียบพลัน</label>
-                                    </div>
-                                    <div class="flex flex-wrap items-center gap-2 pt-1">
-                                        <label class="inline-flex items-center gap-1 text-[11px] text-slate-700 cursor-pointer"><input type="checkbox" id="rf-esc-family" onchange="updateRedFlagSummaryBadge()" class="rounded text-blue-600"> แจ้งญาติแล้ว</label>
-                                        <label class="inline-flex items-center gap-1 text-[11px] text-slate-700 cursor-pointer"><input type="checkbox" id="rf-esc-doctor" onchange="updateRedFlagSummaryBadge()" class="rounded text-rose-600"> ส่งต่อแพทย์</label>
-                                        <input type="text" id="rf-note" placeholder="บันทึกเพิ่มเติม..." class="flex-1 min-w-[160px] px-2.5 py-1 rounded-lg border border-amber-200/80 bg-white text-[11px] outline-none focus:border-blue-500">
-                                    </div>
-                                </div>
-                            </details>
-                        </div>
-                    </details>
-
-                    <!-- Interactive 3D Body Map (Pain / Numbness / Tenderness ×) -->
-                    <details id="bodymap-panel" class="group rounded-2xl bg-slate-50/90 open:bg-white open:ring-1 open:ring-slate-200 transition-all text-xs">
-                        <summary class="flex items-center justify-between px-4 py-3 cursor-pointer text-sm font-semibold text-slate-700 select-none">
-                            <span class="flex items-center gap-2 flex-wrap">
-                                <i data-lucide="box" class="w-4 h-4 text-blue-600"></i> แผนภาพจุดปวด / ชา 3D
-                                <span id="bm-count-badge" class="hidden text-[10px] font-medium px-2 py-0.5 rounded-full bg-blue-50 text-blue-700">0 จุด</span>
-                            </span>
-                            <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400 group-open:rotate-180 transition-transform"></i>
-                        </summary>
-                        <div class="px-4 pb-4 pt-3 border-t border-slate-100 space-y-3">
-                            <!-- Mode Toolbar -->
-                            <div class="flex flex-wrap items-center justify-between gap-2">
-                                <div class="flex flex-wrap gap-1.5">
-                                    <button type="button" data-bm-mode="pain" onclick="setBodyMapMode('pain')" class="bm-mode-btn inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg font-medium bg-rose-600 text-white transition-colors">
-                                        <span class="w-2 h-2 rounded-full bg-white"></span> จุดปวด (Pain)
-                                    </button>
-                                    <button type="button" data-bm-mode="numb" onclick="setBodyMapMode('numb')" class="bm-mode-btn inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg font-medium bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 transition-colors">
-                                        <span class="w-2 h-2 rounded-full bg-blue-500"></span> จุดชา/เสียว (Numb)
-                                    </button>
-                                    <button type="button" data-bm-mode="tender" onclick="setBodyMapMode('tender')" class="bm-mode-btn inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg font-medium bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 transition-colors">
-                                        <span class="font-bold text-orange-600 leading-none">×</span> กดเจ็บ (Tenderness ×)
-                                    </button>
-                                    <button type="button" data-bm-mode="rotate" onclick="setBodyMapMode('rotate')" class="bm-mode-btn inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg font-medium bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 transition-colors">
-                                        <i data-lucide="rotate-3d" class="w-3.5 h-3.5"></i> หมุนมุมกล้อง
-                                    </button>
-                                </div>
-                                <div class="flex items-center gap-1.5">
-                                    <button type="button" onclick="undoBodyMap3D()" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 text-[11px] font-medium transition-colors" title="ย้อนกลับ">
-                                        <i data-lucide="undo-2" class="w-3.5 h-3.5"></i> ย้อนกลับ
-                                    </button>
-                                    <button type="button" onclick="clearBodyMap()" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-rose-600 hover:bg-rose-50 hover:border-rose-200 text-[11px] font-medium transition-colors">
-                                        ล้าง
-                                    </button>
-                                </div>
-                            </div>
-
-                            <!-- Quick Camera View Buttons -->
-                            <div class="flex flex-wrap items-center gap-1.5">
-                                <span class="text-[11px] text-slate-400 mr-0.5">มุมมอง:</span>
-                                <button type="button" onclick="setBodyMapView('front')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-blue-50 hover:text-blue-700 text-slate-600 text-[11px] font-medium transition-colors">ด้านหน้า</button>
-                                <button type="button" onclick="setBodyMapView('back')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-blue-50 hover:text-blue-700 text-slate-600 text-[11px] font-medium transition-colors">ด้านหลัง</button>
-                                <button type="button" onclick="setBodyMapView('left')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-blue-50 hover:text-blue-700 text-slate-600 text-[11px] font-medium transition-colors">ซ้าย</button>
-                                <button type="button" onclick="setBodyMapView('right')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-blue-50 hover:text-blue-700 text-slate-600 text-[11px] font-medium transition-colors">ขวา</button>
-                                <button type="button" onclick="setBodyMapView('reset')" class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:bg-slate-50 text-slate-600 text-[11px] font-medium transition-colors inline-flex items-center gap-1">
-                                    <i data-lucide="refresh-cw" class="w-3 h-3"></i> รีเซ็ต
-                                </button>
-                            </div>
-
-                            <!-- 3D Canvas Container -->
-                            <div id="bm-3d-wrap" class="relative w-full h-[360px] sm:h-[420px] rounded-xl bg-gradient-to-b from-sky-50/80 via-slate-50 to-blue-100/60 overflow-hidden touch-none select-none">
-                                <div id="bm-3d-hint" class="absolute bottom-2 left-2.5 right-2.5 flex items-center justify-between text-[10px] text-slate-600 pointer-events-none z-10">
-                                    <span id="bm-mode-hint" class="px-2 py-0.5 rounded-md bg-white/90 backdrop-blur-sm">ลากบนตัวหุ่นเพื่อปักจุด • ลากพื้นที่ว่างเพื่อหมุน</span>
-                                    <span class="px-2 py-0.5 rounded-md bg-white/90 backdrop-blur-sm hidden sm:inline">ขวา (R) ← หน้า → ซ้าย (L)</span>
-                                </div>
-                                <div id="bm-3d-fallback" class="hidden absolute inset-0 flex flex-col items-center justify-center p-4 text-center text-slate-500 bg-slate-50">
-                                    <i data-lucide="box" class="w-8 h-8 text-slate-300 mb-2"></i>
-                                    <p class="text-xs font-medium text-slate-600">ไม่สามารถโหลดโมเดล 3D ได้</p>
-                                </div>
-                            </div>
-
-                            <div id="bm-selected-summary" class="text-[11px] text-slate-500 text-center">แตะหรือลากบนโมเดล 3D เพื่อปักจุด</div>
-                        </div>
-                    </details>
-
-                    <!-- EMR Dynamic Assessment Module (3 Tabs: Subjective & Precautions / Physical Exam / Outcome & Plan) -->
-                    <div id="emr-dynamic-card" class="border border-slate-200/90 rounded-2xl bg-white shadow-sm overflow-hidden">
-                        <!-- Header + Category Selector -->
-                        <div class="px-4 py-2.5 bg-slate-50/70 border-b border-slate-100 flex items-center justify-between gap-2">
-                            <div class="flex items-center gap-2 min-w-0">
-                                <div class="w-7 h-7 rounded-lg bg-blue-600 text-white flex items-center justify-center shrink-0">
-                                    <i data-lucide="stethoscope" class="w-3.5 h-3.5"></i>
-                                </div>
-                                <p class="text-sm font-bold text-slate-800 truncate">EMR Assessment</p>
-                            </div>
-                            <div class="flex items-center gap-1.5 shrink-0">
-                                <label for="emr-category" class="text-xs font-medium text-slate-600 whitespace-nowrap">Category:</label>
-                                <select id="emr-category" onchange="onEmrCategoryChange(this.value)" class="px-3 py-1.5 rounded-xl border border-blue-200 bg-white text-xs font-semibold text-blue-800 outline-none focus:border-blue-500">
-                                    <option value="NEURO">Neuro (ระบบประสาท)</option>
-                                    <option value="ORTHO_PAIN">Ortho Pain (ทั่วไป)</option>
-                                    <option value="TKA">Post-op TKA (เข่า)</option>
-                                    <option value="THA">Post-op THA (สะโพก)</option>
-                                    <option value="SPINE">Post-op Spine (กระดูกสันหลัง)</option>
-                                    <option value="ACLR">Sport Rehab: ACLR</option>
-                                    <option value="SCI">SCI (บาดเจ็บไขสันหลัง)</option>
-                                </select>
-                            </div>
-                        </div>
-
-                        <!-- Real-time Precautions / Red Flag Auto-Banner -->
-                        <div id="emr-alert-banner" class="hidden px-4 py-2.5 text-xs font-medium border-b flex items-start gap-2"></div>
-
-                        <!-- Core Metrics & Date (Integrated in EMR Assessment) -->
-                        <div class="px-4 sm:px-5 py-4 bg-slate-50/40 border-b border-slate-100 space-y-2.5">
-                            <div class="flex flex-wrap items-center justify-between gap-2">
-                                <p class="text-[11px] font-semibold text-slate-500 uppercase tracking-wide">วันที่ตรวจ &amp; ค่าประเมินหลัก (Functional Metrics)</p>
-                                <span id="emr-metrics-hint" class="text-[11px] text-blue-600 font-medium hidden"></span>
-                            </div>
-                            <div id="emr-metrics-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3.5">
-                                <div id="metric-wrap-date" class="col-span-2 sm:col-span-1">
-                                    <label class="block text-xs font-medium text-slate-600 mb-1">วันที่ตรวจ <span class="text-rose-500">*</span></label>
+                        <!-- 1. TOP BAR: Date, Case Category, Collapsible Timer -->
+                        <div class="rounded-2xl bg-slate-50/90 p-3 space-y-2.5">
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                                <div>
+                                    <label for="v-date" class="block text-[11px] font-semibold text-slate-500 mb-1">วันที่ตรวจ <span class="text-rose-500">*</span></label>
                                     <input type="date" id="v-date" required onchange="updateEmrCalculations()" class="w-full px-3 py-2 rounded-xl border border-slate-200 focus:border-blue-500 outline-none text-sm bg-white">
                                 </div>
-                                <div id="metric-wrap-30sts">
-                                    <label class="block text-xs font-medium text-slate-600 mb-1">30STS (ครั้ง)</label>
-                                    <input type="number" id="v-30sts" step="1" min="0" oninput="updateLiveInterpretations()" placeholder="เช่น 10" class="w-full px-3 py-2 rounded-xl border border-slate-200 focus:border-blue-500 outline-none text-sm bg-white">
-                                    <p id="interp-30sts" class="text-[10px] mt-1 text-slate-400"></p>
-                                </div>
-                                <div id="metric-wrap-tug">
-                                    <label class="block text-xs font-medium text-slate-600 mb-1">TUG (วินาที)</label>
-                                    <input type="number" id="v-tug" step="0.1" min="0" oninput="updateLiveInterpretations()" placeholder="เช่น 13.5" class="w-full px-3 py-2 rounded-xl border border-slate-200 focus:border-blue-500 outline-none text-sm bg-white">
-                                    <input type="text" id="v-tug-device" list="assistive-devices-list" placeholder="Assistive device (TUG)" class="w-full mt-1.5 px-2.5 py-1.5 rounded-lg border border-slate-200 focus:border-blue-500 outline-none text-[11px] bg-white">
-                                    <p id="interp-tug" class="text-[10px] mt-1 text-slate-400"></p>
-                                </div>
-                                <div id="metric-wrap-bbs">
-                                    <label class="block text-xs font-medium text-slate-600 mb-1">BBS (0-56)</label>
-                                    <input type="number" id="v-bbs" min="0" max="56" step="1" oninput="updateLiveInterpretations()" placeholder="0-56" class="w-full px-3 py-2 rounded-xl border border-slate-200 focus:border-blue-500 outline-none text-sm bg-white">
-                                    <p id="interp-bbs" class="text-[10px] mt-1 text-slate-400"></p>
-                                </div>
-                                <div id="metric-wrap-frt">
-                                    <label class="block text-xs font-medium text-slate-600 mb-1">FRT (ซม.)</label>
-                                    <input type="number" id="v-frt" min="0" step="0.5" oninput="updateLiveInterpretations()" placeholder="เช่น 20" class="w-full px-3 py-2 rounded-xl border border-slate-200 focus:border-blue-500 outline-none text-sm bg-white">
-                                    <p id="interp-frt" class="text-[10px] mt-1 text-slate-400"></p>
-                                </div>
-                                <div id="metric-wrap-pain">
-                                    <div class="flex items-center justify-between gap-1 mb-1">
-                                        <label class="block text-xs font-medium text-slate-600">Pain (0-10)</label>
-                                        <span id="pain-sync-badge" class="hidden text-[9px] px-1.5 py-0.5 rounded bg-blue-50 text-blue-600 font-semibold">ซิงก์จาก NPRS</span>
-                                    </div>
-                                    <input type="number" id="v-pain" min="0" max="10" step="1" placeholder="0-10" oninput="document.getElementById('pain-sync-badge')?.classList.add('hidden')" class="w-full px-3 py-2 rounded-xl border border-slate-200 focus:border-blue-500 outline-none text-sm bg-white">
+                                <div>
+                                    <label for="emr-category" class="block text-[11px] font-semibold text-slate-500 mb-1">หมวดหมู่เคส (Category)</label>
+                                    <select id="emr-category" onchange="onEmrCategoryChange(this.value)" class="w-full px-3 py-2 rounded-xl border border-blue-200 bg-white text-sm font-semibold text-blue-800 outline-none focus:border-blue-500">
+                                        <option value="NEURO">Neuro (ระบบประสาท)</option>
+                                        <option value="ORTHO_PAIN">Ortho Pain (ทั่วไป)</option>
+                                        <option value="TKA">Post-op TKA (เข่า)</option>
+                                        <option value="THA">Post-op THA (สะโพก)</option>
+                                        <option value="SPINE">Post-op Spine (กระดูกสันหลัง)</option>
+                                        <option value="ACLR">Sport Rehab: ACLR</option>
+                                        <option value="SCI">SCI (บาดเจ็บไขสันหลัง)</option>
+                                    </select>
                                 </div>
                             </div>
+
+                            <!-- Built-in Clinical Timer Gadget (collapsible) -->
+                            <details id="timer-gadget" class="group rounded-xl bg-white/90 open:ring-1 open:ring-slate-200/80 transition-all">
+                                <summary class="flex items-center justify-between px-3 py-2 cursor-pointer select-none">
+                                    <span class="flex items-center gap-2">
+                                        <span class="w-7 h-7 rounded-lg bg-blue-100/80 text-blue-600 flex items-center justify-center shrink-0">
+                                            <i data-lucide="timer" class="w-3.5 h-3.5"></i>
+                                        </span>
+                                        <span class="text-sm font-bold text-slate-800 leading-tight">นาฬิกาจับเวลา</span>
+                                    </span>
+                                    <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400 group-open:rotate-180 transition-transform shrink-0"></i>
+                                </summary>
+                                <div class="px-3 pb-3 pt-2 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                                    <div class="space-y-2">
+                                        <div class="flex flex-wrap gap-1.5 text-[11px]">
+                                            <button type="button" data-timer-mode="30sts" onclick="setTimerMode('30sts')" class="timer-mode-btn px-2.5 py-1 rounded-lg font-medium bg-blue-600 text-white transition-colors">30STS (30s)</button>
+                                            <button type="button" data-timer-mode="tug" onclick="setTimerMode('tug')" class="timer-mode-btn px-2.5 py-1 rounded-lg font-medium bg-slate-100 text-slate-600 hover:bg-slate-200/70 transition-colors">TUG</button>
+                                            <button type="button" data-timer-mode="gait" onclick="setTimerMode('gait')" class="timer-mode-btn px-2.5 py-1 rounded-lg font-medium bg-slate-100 text-slate-600 hover:bg-slate-200/70 transition-colors">Gait Speed 4m</button>
+                                        </div>
+                                        <div class="flex items-baseline gap-2">
+                                            <span id="timer-display" class="font-mono tabular-nums text-3xl font-semibold text-slate-800 tracking-tight">30.0</span>
+                                            <span class="text-xs text-slate-400">วินาที</span>
+                                            <span id="timer-status-hint" class="text-[11px] text-slate-500">นับถอยหลัง 30 วินาที</span>
+                                        </div>
+                                    </div>
+                                    <div class="flex flex-wrap gap-2 text-xs">
+                                        <button type="button" id="timer-toggle-btn" onclick="toggleTimer()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-medium transition-colors">
+                                            <i data-lucide="play" class="w-3.5 h-3.5"></i> เริ่ม
+                                        </button>
+                                        <button type="button" onclick="resetTimer()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200/70 text-slate-700 font-medium transition-colors">
+                                            <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> รีเซ็ต
+                                        </button>
+                                        <button type="button" id="timer-apply-btn" onclick="applyTimerValue()" class="hidden inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 font-semibold transition-colors">
+                                            <i data-lucide="check" class="w-3.5 h-3.5"></i> นำค่าลงช่อง
+                                        </button>
+                                    </div>
+                                </div>
+                            </details>
                         </div>
 
-                        <!-- 3 Sub-Tabs Bar -->
-                        <div class="px-4 pt-3 pb-2.5 bg-slate-50/60 border-b border-slate-200 flex gap-2 overflow-x-auto" role="tablist">
-                            <button type="button" data-emr-tab="subjective" onclick="switchEmrTab('subjective')" class="emr-tab-btn px-4 py-2.5 sm:px-5 sm:py-3 rounded-xl text-sm sm:text-base font-bold whitespace-nowrap border transition-all">1. Subjective &amp; Precautions</button>
-                            <button type="button" data-emr-tab="exam" onclick="switchEmrTab('exam')" class="emr-tab-btn px-4 py-2.5 sm:px-5 sm:py-3 rounded-xl text-sm sm:text-base font-bold whitespace-nowrap border transition-all">2. Physical Exam</button>
-                            <button type="button" data-emr-tab="outcome" onclick="switchEmrTab('outcome')" class="emr-tab-btn px-4 py-2.5 sm:px-5 sm:py-3 rounded-xl text-sm sm:text-base font-bold whitespace-nowrap border transition-all">3. Outcome &amp; Plan</button>
-                        </div>
+                        <!-- ============================================ -->
+                        <!-- [S] SUBJECTIVE                               -->
+                        <!-- ============================================ -->
+                        <section class="rounded-2xl bg-slate-50/80 p-4 space-y-3">
+                            <div class="flex items-center gap-2.5">
+                                <span class="w-8 h-8 rounded-xl bg-blue-600 text-white text-base font-extrabold flex items-center justify-center shrink-0 shadow-xs">S</span>
+                                <div class="leading-tight min-w-0">
+                                    <h4 class="text-sm sm:text-base font-bold text-slate-800">Subjective</h4>
+                                    <p class="text-[11px] text-slate-500">อาการและข้อมูลจากคนไข้ / ญาติ</p>
+                                </div>
+                            </div>
 
-                        <!-- Dynamic Tab Panes -->
-                        <div class="p-4 sm:p-5 text-xs">
-                            <div id="emr-pane-subjective" class="emr-pane space-y-4"></div>
-                            <div id="emr-pane-exam" class="emr-pane hidden space-y-4">
-                                <div id="emr-pane-exam-dynamic" class="space-y-4"></div>
+                            <!-- Real-time Precautions / Red Flag Auto-Banner -->
+                            <div id="emr-alert-banner" class="hidden px-3.5 py-2.5 rounded-xl text-xs font-medium border flex items-start gap-2"></div>
 
-                                                    <!-- Collapsible Neuro / Balance / MMT Group (auto-collapsed for Ortho & Sport Rehab) -->
-                                <details id="neuro-balance-wrapper" open class="group rounded-2xl bg-slate-50/70">
-                                    <summary class="flex items-center justify-between px-3.5 py-2.5 cursor-pointer text-xs font-semibold text-slate-600 select-none hover:bg-slate-100/70 rounded-2xl">
+                            <!-- Subjective Free-Text + AI Scribe button -->
+                            <div class="space-y-1.5">
+                                <div class="flex flex-wrap items-center justify-between gap-2">
+                                    <label for="v-subjective-note" class="text-xs font-semibold text-slate-700">อาการที่คนไข้เล่า (Subjective / Chief Complaint)</label>
+                                    <button type="button" onclick="openAiScribeModal()" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-semibold shadow-xs transition-colors">
+                                        <i data-lucide="mic" class="w-3.5 h-3.5"></i> AI Scribe (บันทึกเสียง)
+                                    </button>
+                                </div>
+                                <textarea id="v-subjective-note" rows="3" oninput="visitFormDirty=true" placeholder="วันนี้ปวดเข่าลดลง ลุกจากเตียงเองได้ง่ายขึ้น..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white focus:border-blue-500 outline-none text-sm leading-relaxed"></textarea>
+                            </div>
+
+                            <!-- Pain (0-10) Single Source of Truth -->
+                            <div class="grid grid-cols-1 sm:grid-cols-4 gap-2.5 items-end">
+                                <div id="metric-wrap-pain" class="sm:col-span-1">
+                                    <div class="flex items-center justify-between gap-1 mb-1">
+                                        <label for="v-pain" class="block text-xs font-semibold text-slate-600">Pain (0–10)</label>
+                                        <span id="pain-sync-badge" class="hidden text-[9px] px-1.5 py-0.5 rounded bg-blue-100 text-blue-700 font-semibold">ซิงก์จาก NPRS</span>
+                                    </div>
+                                    <input type="number" id="v-pain" min="0" max="10" step="1" placeholder="0-10" oninput="document.getElementById('pain-sync-badge')?.classList.add('hidden'); updateLiveInterpretations();" class="w-full px-3 py-2 rounded-xl border border-slate-200 focus:border-blue-500 outline-none text-sm bg-white">
+                                </div>
+                                <div class="sm:col-span-3 text-xs">
+                                    <div id="emr-pane-subjective" class="emr-pane space-y-2.5"></div>
+                                </div>
+                            </div>
+                        </section>
+
+                        <!-- ============================================ -->
+                        <!-- [O] OBJECTIVE                                -->
+                        <!-- ============================================ -->
+                        <section class="rounded-2xl bg-slate-50/80 p-4 space-y-3">
+                            <div class="flex items-center gap-2.5">
+                                <span class="w-8 h-8 rounded-xl bg-indigo-600 text-white text-base font-extrabold flex items-center justify-center shrink-0 shadow-xs">O</span>
+                                <div class="leading-tight min-w-0">
+                                    <h4 class="text-sm sm:text-base font-bold text-slate-800">Objective</h4>
+                                    <p class="text-[11px] text-slate-500">สิ่งที่ตรวจวัดได้จริง สัญญาณชีพ และแบบประเมิน</p>
+                                </div>
+                            </div>
+
+                            <!-- Vital Signs (Collapsed by default with live summary pill) -->
+                            <details id="vitals-panel" class="group rounded-xl bg-white open:ring-1 open:ring-slate-200/90 transition-all">
+                                <summary class="flex items-center justify-between px-3.5 py-2.5 cursor-pointer text-xs sm:text-sm font-semibold text-slate-700 select-none gap-2">
+                                    <span class="flex items-center gap-2 flex-wrap min-w-0">
+                                        <i data-lucide="heart-pulse" class="w-4 h-4 text-blue-600 shrink-0"></i>
+                                        <span>Vital Signs</span>
+                                        <span id="vitals-summary-pill" class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-500 text-[11px] font-medium truncate">แตะเพื่อกรอก BP / HR / SpO2</span>
+                                    </span>
+                                    <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400 group-open:rotate-180 transition-transform shrink-0"></i>
+                                </summary>
+                                <div class="px-3.5 pb-3.5 pt-2.5 border-t border-slate-100 space-y-2.5 text-xs">
+                                    <div class="bg-slate-50 rounded-xl p-3 space-y-2">
+                                        <p class="font-semibold text-slate-700">ก่อนออกกำลังกาย (Pre)</p>
+                                        <div class="grid grid-cols-3 gap-2">
+                                            <div>
+                                                <label class="block font-medium text-slate-500 mb-1">BP (mmHg)</label>
+                                                <input type="text" id="v-bp-pre" placeholder="126/78" oninput="checkVitalRedFlags()" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200/80 bg-white">
+                                            </div>
+                                            <div>
+                                                <label class="block font-medium text-slate-500 mb-1">HR (bpm)</label>
+                                                <input type="number" id="v-hr-pre" min="0" max="300" step="1" placeholder="72" oninput="checkVitalRedFlags()" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200/80 bg-white">
+                                            </div>
+                                            <div>
+                                                <label class="block font-medium text-slate-500 mb-1">SpO2 (%)</label>
+                                                <input type="number" id="v-spo2-pre" min="0" max="100" step="1" placeholder="98" oninput="checkVitalRedFlags()" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200/80 bg-white">
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <details id="vitals-extra-details" class="group/vex rounded-xl bg-slate-50/70">
+                                        <summary class="px-3 py-2 cursor-pointer select-none flex items-center justify-between text-[11px] font-semibold text-blue-700 hover:text-blue-800">
+                                            <span>+ ช่วง 30 นาที &amp; หลังออกกำลังกาย</span>
+                                            <i data-lucide="chevron-down" class="w-3.5 h-3.5 group-open/vex:rotate-180 transition-transform"></i>
+                                        </summary>
+                                        <div class="px-3 pb-3 pt-1 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                                            <div class="bg-white/90 rounded-xl p-2.5 space-y-1.5">
+                                                <p class="font-semibold text-slate-700">ขณะฝึก 30 นาที</p>
+                                                <div class="grid grid-cols-3 gap-2">
+                                                    <div><label class="block text-slate-500 mb-0.5">BP</label><input type="text" id="v-bp-30m" placeholder="138/82" class="w-full px-2 py-1.5 rounded-lg border border-slate-200/80 bg-white"></div>
+                                                    <div><label class="block text-slate-500 mb-0.5">HR</label><input type="number" id="v-hr-30m" min="0" max="300" step="1" placeholder="105" class="w-full px-2 py-1.5 rounded-lg border border-slate-200/80 bg-white"></div>
+                                                    <div><label class="block text-slate-500 mb-0.5">SpO2</label><input type="number" id="v-spo2-30m" min="0" max="100" step="1" placeholder="97" class="w-full px-2 py-1.5 rounded-lg border border-slate-200/80 bg-white"></div>
+                                                </div>
+                                            </div>
+                                            <div class="bg-white/90 rounded-xl p-2.5 space-y-1.5">
+                                                <p class="font-semibold text-slate-700">หลังฝึก (Post)</p>
+                                                <div class="grid grid-cols-3 gap-2">
+                                                    <div><label class="block text-slate-500 mb-0.5">BP</label><input type="text" id="v-bp-post" placeholder="122/76" class="w-full px-2 py-1.5 rounded-lg border border-slate-200/80 bg-white"></div>
+                                                    <div><label class="block text-slate-500 mb-0.5">HR</label><input type="number" id="v-hr-post" min="0" max="300" step="1" placeholder="76" class="w-full px-2 py-1.5 rounded-lg border border-slate-200/80 bg-white"></div>
+                                                    <div><label class="block text-slate-500 mb-0.5">SpO2</label><input type="number" id="v-spo2-post" min="0" max="100" step="1" placeholder="98" oninput="checkVitalRedFlags()" class="w-full px-2 py-1.5 rounded-lg border border-slate-200/80 bg-white"></div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </details>
+
+                                    <div id="vital-redflag-alert" class="hidden rounded-xl bg-rose-50 border border-rose-200 px-3 py-2 text-rose-800 text-xs font-semibold flex items-start gap-2"></div>
+                                    <details id="rf-screening-details" class="group/rf rounded-xl bg-amber-50/70 overflow-hidden">
+                                        <summary class="px-3 py-2 cursor-pointer select-none flex items-center justify-between gap-2 font-semibold text-amber-900 hover:bg-amber-100/50 transition-colors">
+                                            <span class="flex items-center gap-1.5 flex-wrap">
+                                                <i data-lucide="shield-alert" class="w-3.5 h-3.5 text-amber-600 shrink-0"></i>
+                                                <span>Red Flag Screening</span>
+                                                <span id="rf-summary-badge" class="px-2 py-0.5 rounded-full bg-white text-[10px] font-medium text-amber-700">ปกติ</span>
+                                            </span>
+                                            <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-amber-600 group-open/rf:rotate-180 transition-transform shrink-0"></i>
+                                        </summary>
+                                        <div class="px-3 pb-3 pt-2 space-y-2">
+                                            <div class="flex flex-wrap gap-1.5">
+                                                <label class="sp-chip inline-flex items-center gap-1.5 cursor-pointer bg-white"><input type="checkbox" id="rf-bp" onchange="updateRedFlagSummaryBadge()" class="rounded text-rose-600"> BP ผิดปกติ (&ge;180/110 หรือ &lt;90/60)</label>
+                                                <label class="sp-chip inline-flex items-center gap-1.5 cursor-pointer bg-white"><input type="checkbox" id="rf-spo2" onchange="updateRedFlagSummaryBadge()" class="rounded text-rose-600"> SpO2 &lt; 92% / หอบ</label>
+                                                <label class="sp-chip inline-flex items-center gap-1.5 cursor-pointer bg-white"><input type="checkbox" id="rf-dvt" onchange="updateRedFlagSummaryBadge()" class="rounded text-rose-600"> สงสัย DVT</label>
+                                                <label class="sp-chip inline-flex items-center gap-1.5 cursor-pointer bg-white"><input type="checkbox" id="rf-chest" onchange="updateRedFlagSummaryBadge()" class="rounded text-rose-600"> เจ็บหน้าอก / เวียนศีรษะ</label>
+                                                <label class="sp-chip inline-flex items-center gap-1.5 cursor-pointer bg-white"><input type="checkbox" id="rf-neuro" onchange="updateRedFlagSummaryBadge()" class="rounded text-rose-600"> Neuro แย่ลงเฉียบพลัน</label>
+                                            </div>
+                                            <div class="flex flex-wrap items-center gap-2 pt-1">
+                                                <label class="inline-flex items-center gap-1 text-[11px] text-slate-700 cursor-pointer"><input type="checkbox" id="rf-esc-family" onchange="updateRedFlagSummaryBadge()" class="rounded text-blue-600"> แจ้งญาติแล้ว</label>
+                                                <label class="inline-flex items-center gap-1 text-[11px] text-slate-700 cursor-pointer"><input type="checkbox" id="rf-esc-doctor" onchange="updateRedFlagSummaryBadge()" class="rounded text-rose-600"> ส่งต่อแพทย์</label>
+                                                <input type="text" id="rf-note" placeholder="บันทึกเพิ่มเติม..." class="flex-1 min-w-[160px] px-2.5 py-1 rounded-lg border border-amber-200/80 bg-white text-[11px] outline-none focus:border-blue-500">
+                                            </div>
+                                        </div>
+                                    </details>
+                                </div>
+                            </details>
+
+                            <!-- Interactive 3D Body Map (Pain / Numbness / Tenderness ×) -->
+                            <details id="bodymap-panel" class="group rounded-xl bg-white open:ring-1 open:ring-slate-200/90 transition-all text-xs">
+                                <summary class="flex items-center justify-between px-3.5 py-2.5 cursor-pointer text-xs sm:text-sm font-semibold text-slate-700 select-none">
+                                    <span class="flex items-center gap-2 flex-wrap">
+                                        <i data-lucide="box" class="w-4 h-4 text-blue-600"></i> แผนภาพจุดปวด / ชา 3D
+                                        <span id="bm-count-badge" class="hidden text-[10px] font-medium px-2 py-0.5 rounded-full bg-blue-50 text-blue-700">0 จุด</span>
+                                    </span>
+                                    <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400 group-open:rotate-180 transition-transform"></i>
+                                </summary>
+                                <div class="px-3.5 pb-3.5 pt-3 border-t border-slate-100 space-y-3">
+                                    <div class="flex flex-wrap items-center justify-between gap-2">
+                                        <div class="flex flex-wrap gap-1.5">
+                                            <button type="button" data-bm-mode="pain" onclick="setBodyMapMode('pain')" class="bm-mode-btn inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg font-medium bg-rose-600 text-white transition-colors">
+                                                <span class="w-2 h-2 rounded-full bg-white"></span> จุดปวด (Pain)
+                                            </button>
+                                            <button type="button" data-bm-mode="numb" onclick="setBodyMapMode('numb')" class="bm-mode-btn inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg font-medium bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 transition-colors">
+                                                <span class="w-2 h-2 rounded-full bg-blue-500"></span> จุดชา/เสียว (Numb)
+                                            </button>
+                                            <button type="button" data-bm-mode="tender" onclick="setBodyMapMode('tender')" class="bm-mode-btn inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg font-medium bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 transition-colors">
+                                                <span class="font-bold text-orange-600 leading-none">×</span> กดเจ็บ (Tenderness ×)
+                                            </button>
+                                            <button type="button" data-bm-mode="rotate" onclick="setBodyMapMode('rotate')" class="bm-mode-btn inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg font-medium bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 transition-colors">
+                                                <i data-lucide="rotate-3d" class="w-3.5 h-3.5"></i> หมุนมุมกล้อง
+                                            </button>
+                                        </div>
+                                        <div class="flex items-center gap-1.5">
+                                            <button type="button" onclick="undoBodyMap3D()" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 text-[11px] font-medium transition-colors" title="ย้อนกลับ">
+                                                <i data-lucide="undo-2" class="w-3.5 h-3.5"></i> ย้อนกลับ
+                                            </button>
+                                            <button type="button" onclick="clearBodyMap()" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-rose-600 hover:bg-rose-50 hover:border-rose-200 text-[11px] font-medium transition-colors">
+                                                ล้าง
+                                            </button>
+                                        </div>
+                                    </div>
+
+                                    <div class="flex flex-wrap items-center gap-1.5">
+                                        <span class="text-[11px] text-slate-400 mr-0.5">มุมมอง:</span>
+                                        <button type="button" onclick="setBodyMapView('front')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-blue-50 hover:text-blue-700 text-slate-600 text-[11px] font-medium transition-colors">ด้านหน้า</button>
+                                        <button type="button" onclick="setBodyMapView('back')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-blue-50 hover:text-blue-700 text-slate-600 text-[11px] font-medium transition-colors">ด้านหลัง</button>
+                                        <button type="button" onclick="setBodyMapView('left')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-blue-50 hover:text-blue-700 text-slate-600 text-[11px] font-medium transition-colors">ซ้าย</button>
+                                        <button type="button" onclick="setBodyMapView('right')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-blue-50 hover:text-blue-700 text-slate-600 text-[11px] font-medium transition-colors">ขวา</button>
+                                        <button type="button" onclick="setBodyMapView('reset')" class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:bg-slate-50 text-slate-600 text-[11px] font-medium transition-colors inline-flex items-center gap-1">
+                                            <i data-lucide="refresh-cw" class="w-3 h-3"></i> รีเซ็ต
+                                        </button>
+                                    </div>
+
+                                    <div id="bm-3d-wrap" class="relative w-full h-[360px] sm:h-[420px] rounded-xl bg-gradient-to-b from-sky-50/80 via-slate-50 to-blue-100/60 overflow-hidden touch-none select-none">
+                                        <div id="bm-3d-hint" class="absolute bottom-2 left-2.5 right-2.5 flex items-center justify-between text-[10px] text-slate-600 pointer-events-none z-10">
+                                            <span id="bm-mode-hint" class="px-2 py-0.5 rounded-md bg-white/90 backdrop-blur-sm">ลากบนตัวหุ่นเพื่อปักจุด • ลากพื้นที่ว่างเพื่อหมุน</span>
+                                            <span class="px-2 py-0.5 rounded-md bg-white/90 backdrop-blur-sm hidden sm:inline">ขวา (R) ← หน้า → ซ้าย (L)</span>
+                                        </div>
+                                        <div id="bm-3d-fallback" class="hidden absolute inset-0 flex flex-col items-center justify-center p-4 text-center text-slate-500 bg-slate-50">
+                                            <i data-lucide="box" class="w-8 h-8 text-slate-300 mb-2"></i>
+                                            <p class="text-xs font-medium text-slate-600">ไม่สามารถโหลดโมเดล 3D ได้</p>
+                                        </div>
+                                    </div>
+
+                                    <div id="bm-selected-summary" class="text-[11px] text-slate-500 text-center">แตะหรือลากบนโมเดล 3D เพื่อปักจุด</div>
+                                </div>
+                            </details>
+
+                            <!-- Dynamic Functional Metrics (by Category) -->
+                            <div id="emr-metrics-section" class="rounded-xl bg-white p-3.5 space-y-2.5">
+                                <div class="flex flex-wrap items-center justify-between gap-2">
+                                    <p class="text-xs font-semibold text-slate-700">Functional Metrics</p>
+                                    <span id="emr-metrics-hint" class="text-[11px] text-blue-600 font-medium hidden"></span>
+                                </div>
+                                <div id="emr-metrics-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                                    <div id="metric-wrap-30sts">
+                                        <label class="block text-xs font-medium text-slate-600 mb-1">30STS (ครั้ง)</label>
+                                        <input type="number" id="v-30sts" step="1" min="0" oninput="updateLiveInterpretations()" placeholder="เช่น 10" class="w-full px-3 py-2 rounded-xl border border-slate-200 focus:border-blue-500 outline-none text-sm bg-white">
+                                        <p id="interp-30sts" class="text-[10px] mt-1 text-slate-400"></p>
+                                    </div>
+                                    <div id="metric-wrap-tug">
+                                        <label class="block text-xs font-medium text-slate-600 mb-1">TUG (วินาที)</label>
+                                        <input type="number" id="v-tug" step="0.1" min="0" oninput="updateLiveInterpretations()" placeholder="เช่น 13.5" class="w-full px-3 py-2 rounded-xl border border-slate-200 focus:border-blue-500 outline-none text-sm bg-white">
+                                        <input type="text" id="v-tug-device" list="assistive-devices-list" placeholder="Assistive device (TUG)" class="w-full mt-1.5 px-2.5 py-1.5 rounded-lg border border-slate-200 focus:border-blue-500 outline-none text-[11px] bg-white">
+                                        <p id="interp-tug" class="text-[10px] mt-1 text-slate-400"></p>
+                                    </div>
+                                    <div id="metric-wrap-bbs">
+                                        <label class="block text-xs font-medium text-slate-600 mb-1">BBS (0-56)</label>
+                                        <input type="number" id="v-bbs" min="0" max="56" step="1" oninput="updateLiveInterpretations()" placeholder="0-56" class="w-full px-3 py-2 rounded-xl border border-slate-200 focus:border-blue-500 outline-none text-sm bg-white">
+                                        <p id="interp-bbs" class="text-[10px] mt-1 text-slate-400"></p>
+                                    </div>
+                                    <div id="metric-wrap-frt">
+                                        <label class="block text-xs font-medium text-slate-600 mb-1">FRT (ซม.)</label>
+                                        <input type="number" id="v-frt" min="0" step="0.5" oninput="updateLiveInterpretations()" placeholder="เช่น 20" class="w-full px-3 py-2 rounded-xl border border-slate-200 focus:border-blue-500 outline-none text-sm bg-white">
+                                        <p id="interp-frt" class="text-[10px] mt-1 text-slate-400"></p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Specialty Physical Exam (Dynamic by Category) -->
+                            <div id="emr-pane-exam" class="emr-pane space-y-3 text-xs">
+                                <div id="emr-pane-exam-dynamic" class="bg-white rounded-xl p-3.5 space-y-3"></div>
+
+                                <!-- Collapsible Neuro / Balance / MMT Group -->
+                                <details id="neuro-balance-wrapper" open class="group rounded-xl bg-white transition-all">
+                                    <summary class="flex items-center justify-between px-3.5 py-2.5 cursor-pointer text-xs sm:text-sm font-semibold text-slate-700 select-none hover:bg-slate-50/70 rounded-xl">
                                         <span class="flex items-center gap-2">
                                             <i data-lucide="list-checks" class="w-4 h-4 text-blue-600"></i>
                                             แบบประเมินการทรงตัว &amp; MMT (หมวด 1–3)
-                                            <span id="nb-wrapper-hint" class="hidden text-[10px] px-2 py-0.5 rounded-full bg-white text-slate-500">พับไว้สำหรับ Ortho/Sport</span>
+                                            <span id="nb-wrapper-hint" class="hidden text-[10px] px-2 py-0.5 rounded-full bg-slate-100 text-slate-500">พับไว้สำหรับ Ortho/Sport</span>
                                         </span>
                                         <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400 group-open:rotate-180 transition-transform"></i>
                                     </summary>
-                                    <div class="p-2.5 pt-1 space-y-2.5">
-            
-                                <!-- Accordion 1: Additional Balance Assessments (Gait Speed 4m & Fall History) -->
-                                <details id="nb-acc-1" class="group/a1 rounded-xl bg-white shadow-xs transition-colors">
-                                    <summary class="flex items-center justify-between px-3.5 py-2.5 cursor-pointer text-xs sm:text-sm font-semibold text-slate-700 select-none">
-                                        <span class="flex items-center gap-2"><i data-lucide="scale" class="w-4 h-4 text-blue-600"></i> 1. Gait Speed 4m &amp; ประวัติล้ม</span>
-                                        <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400 group-open/a1:rotate-180 transition-transform"></i>
-                                    </summary>
-                                    <div class="px-3.5 pb-3.5 pt-1 space-y-3 text-xs">
-                                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
-                                            <div>
-                                                <label class="block font-medium text-slate-600 mb-1">Gait Speed 4m (วินาที)</label>
-                                                <input type="number" id="v-gait-time" step="0.1" min="0" oninput="calcGaitSpeed()" placeholder="เช่น 5.0 วิ" class="w-full px-3 py-2 rounded-lg border border-slate-200/80 outline-none text-sm">
-                                            </div>
-                                            <div>
-                                                <label class="block font-medium text-slate-600 mb-1">ความเร็วการเดิน (m/s)</label>
-                                                <input type="number" id="v-gait-speed" step="0.01" readonly placeholder="คำนวณอัตโนมัติ" class="w-full px-3 py-2 rounded-lg bg-slate-100 text-slate-700 outline-none text-sm">
-                                            </div>
-                                            <div>
-                                                <label class="block font-medium text-slate-600 mb-1">Assistive device</label>
-                                                <input type="text" id="v-gait-device" list="assistive-devices-list" placeholder="เช่น ไม่ใช้, Walker, Cane" class="w-full px-3 py-2 rounded-lg border border-slate-200/80 bg-white outline-none text-sm">
-                                            </div>
-                                            <div>
-                                                <label class="block font-medium text-slate-600 mb-1">ประวัติล้ม 6 เดือน (ครั้ง)</label>
-                                                <input type="number" id="v-falls-6m" min="0" placeholder="0" class="w-full px-3 py-2 rounded-lg border border-slate-200/80 outline-none text-sm">
-                                            </div>
-                                        </div>
-                                    </div>
-                                </details>
-            
-                                <!-- Accordion 2: Static & Dynamic Standing Balance -->
-                                <details id="nb-acc-2" class="group/a2 rounded-xl bg-white shadow-xs transition-colors">
-                                    <summary class="flex items-center justify-between px-3.5 py-2.5 cursor-pointer text-xs sm:text-sm font-semibold text-slate-700 select-none">
-                                        <span class="flex items-center gap-2"><i data-lucide="person-standing" class="w-4 h-4 text-blue-600"></i> 2. Static &amp; Dynamic Standing Balance</span>
-                                        <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400 group-open/a2:rotate-180 transition-transform"></i>
-                                    </summary>
-                                    <div class="px-3.5 pb-3.5 pt-1 space-y-3 text-xs">
-                                        <div>
-                                            <p class="font-semibold text-slate-700 mb-1.5">Static Standing Balance</p>
-                                            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
-                                                <div>
-                                                    <label class="block text-slate-500 mb-1">Feet Together (EO)</label>
-                                                    <input type="text" id="sb-ft-eo" placeholder="เช่น >30s / Good" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200/80 bg-slate-50/50 focus:bg-white">
-                                                </div>
-                                                <div>
-                                                    <label class="block text-slate-500 mb-1">Feet Together (EC)</label>
-                                                    <input type="text" id="sb-ft-ec" placeholder="เช่น 20s / Fair" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200/80 bg-slate-50/50 focus:bg-white">
-                                                </div>
-                                                <div>
-                                                    <label class="block text-slate-500 mb-1">Semi-Tandem</label>
-                                                    <input type="text" id="sb-semi" placeholder="เช่น 10s" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200/80 bg-slate-50/50 focus:bg-white">
-                                                </div>
-                                                <div>
-                                                    <label class="block text-slate-500 mb-1">Tandem</label>
-                                                    <input type="text" id="sb-tandem" placeholder="เช่น 5s" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200/80 bg-slate-50/50 focus:bg-white">
-                                                </div>
-                                                <div>
-                                                    <label class="block text-slate-500 mb-1">Single-Leg (L)</label>
-                                                    <input type="text" id="sb-sls-l" placeholder="เช่น 4s" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200/80 bg-slate-50/50 focus:bg-white">
-                                                </div>
-                                                <div>
-                                                    <label class="block text-slate-500 mb-1">Single-Leg (R)</label>
-                                                    <input type="text" id="sb-sls-r" placeholder="เช่น 3s" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200/80 bg-slate-50/50 focus:bg-white">
+                                    <div class="p-3 pt-1 space-y-2.5 border-t border-slate-100">
+                                        <details id="nb-acc-1" class="group/a1 rounded-xl bg-slate-50/80 transition-colors">
+                                            <summary class="flex items-center justify-between px-3 py-2 cursor-pointer text-xs font-semibold text-slate-700 select-none">
+                                                <span class="flex items-center gap-2"><i data-lucide="scale" class="w-3.5 h-3.5 text-blue-600"></i> 1. Gait Speed 4m &amp; ประวัติล้ม</span>
+                                                <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400 group-open/a1:rotate-180 transition-transform"></i>
+                                            </summary>
+                                            <div class="px-3 pb-3 pt-1 space-y-2 text-xs">
+                                                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+                                                    <div><label class="block font-medium text-slate-600 mb-1">Gait Speed 4m (วินาที)</label><input type="number" id="v-gait-time" step="0.1" min="0" oninput="calcGaitSpeed()" placeholder="เช่น 5.0 วิ" class="w-full px-3 py-2 rounded-lg border border-slate-200/80 bg-white outline-none text-sm"></div>
+                                                    <div><label class="block font-medium text-slate-600 mb-1">ความเร็วการเดิน (m/s)</label><input type="number" id="v-gait-speed" step="0.01" readonly placeholder="คำนวณอัตโนมัติ" class="w-full px-3 py-2 rounded-lg bg-slate-100 text-slate-700 outline-none text-sm"></div>
+                                                    <div><label class="block font-medium text-slate-600 mb-1">Assistive device</label><input type="text" id="v-gait-device" list="assistive-devices-list" placeholder="เช่น ไม่ใช้, Walker, Cane" class="w-full px-3 py-2 rounded-lg border border-slate-200/80 bg-white outline-none text-sm"></div>
+                                                    <div><label class="block font-medium text-slate-600 mb-1">ประวัติล้ม 6 เดือน (ครั้ง)</label><input type="number" id="v-falls-6m" min="0" placeholder="0" class="w-full px-3 py-2 rounded-lg border border-slate-200/80 bg-white outline-none text-sm"></div>
                                                 </div>
                                             </div>
-                                        </div>
-                                        <div>
-                                            <p class="font-semibold text-slate-700 mb-1.5">Dynamic Standing Balance</p>
-                                            <div class="flex flex-wrap gap-1.5">
-                                                <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 bg-slate-50 rounded-lg cursor-pointer"><input type="checkbox" name="db-check" value="Weight shifting หน้า-หลัง/ซ้าย-ขวา" class="rounded text-blue-600"> Weight shifting</label>
-                                                <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 bg-slate-50 rounded-lg cursor-pointer"><input type="checkbox" name="db-check" value="Reaching forward/lateral" class="rounded text-blue-600"> Reaching</label>
-                                                <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 bg-slate-50 rounded-lg cursor-pointer"><input type="checkbox" name="db-check" value="Turning 360°" class="rounded text-blue-600"> Turning 360°</label>
-                                                <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 bg-slate-50 rounded-lg cursor-pointer"><input type="checkbox" name="db-check" value="Dual-task (เดินพร้อมนับเลข/พูดคุย)" class="rounded text-blue-600"> Dual-task</label>
-                                                <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 bg-slate-50 rounded-lg cursor-pointer"><input type="checkbox" name="db-check" value="Stepping over obstacle" class="rounded text-blue-600"> Obstacle step</label>
-                                                <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 bg-slate-50 rounded-lg cursor-pointer"><input type="checkbox" name="db-check" value="Tandem walk" class="rounded text-blue-600"> Tandem walk</label>
-                                            </div>
-                                            <div class="mt-2.5 max-w-sm">
-                                                <input type="text" id="v-dynamic-device" list="assistive-devices-list" placeholder="Assistive device (Dynamic tests)" class="w-full px-3 py-1.5 rounded-lg border border-slate-200/80 bg-slate-50/50 focus:bg-white outline-none text-xs">
-                                            </div>
-                                        </div>
-                                    </div>
-                                </details>
-            
-                                <!-- Accordion 3: Lower Extremity MMT -->
-                                <details id="nb-acc-3" class="group/a3 rounded-xl bg-white shadow-xs transition-colors">
-                                    <summary class="flex items-center justify-between px-3.5 py-2.5 cursor-pointer text-xs sm:text-sm font-semibold text-slate-700 select-none">
-                                        <span class="flex items-center gap-2"><i data-lucide="biceps-flexed" class="w-4 h-4 text-blue-600"></i> 3. MMT กล้ามเนื้อขา (L / R)</span>
-                                        <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400 group-open/a3:rotate-180 transition-transform"></i>
-                                    </summary>
-                                    <div class="px-3.5 pb-3.5 pt-1 overflow-x-auto">
-                                        <table class="w-full text-xs text-left min-w-[320px]">
-                                            <thead class="text-slate-500 border-b border-slate-100">
-                                                <tr>
-                                                    <th class="py-1.5 pr-3 font-semibold">มัดกล้ามเนื้อ</th>
-                                                    <th class="py-1.5 px-2 font-semibold text-center w-28">Left (L)</th>
-                                                    <th class="py-1.5 px-2 font-semibold text-center w-28">Right (R)</th>
-                                                </tr>
-                                            </thead>
-                                            <tbody id="mmt-table-body" class="divide-y divide-slate-100"></tbody>
-                                        </table>
-                                    </div>
-                                </details>
-            
-                                    </div>
-                                </details><!-- /neuro-balance-wrapper -->
-                            </div>
-                            <div id="emr-pane-outcome" class="emr-pane hidden space-y-4"></div>
-                        </div>
-                    </div>
+                                        </details>
 
-                    <!-- Collapsible Fee & WHT Box -->
-                    <details id="fee-panel" class="group rounded-2xl bg-slate-50/90 open:bg-white open:ring-1 open:ring-slate-200 transition-all">
-                        <summary class="flex items-center justify-between px-4 py-3 cursor-pointer text-sm font-semibold text-slate-700 select-none gap-2">
-                            <span class="flex items-center gap-2 flex-wrap min-w-0">
-                                <i data-lucide="banknote" class="w-4 h-4 text-emerald-600 shrink-0"></i>
-                                <span>รายรับ &amp; ภาษีหัก ณ ที่จ่าย</span>
-                                <span id="fee-summary-pill" class="px-2 py-0.5 rounded-full bg-white text-slate-500 text-[11px] font-medium truncate">แตะเพื่อระบุรายรับ</span>
-                            </span>
-                            <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400 group-open:rotate-180 transition-transform shrink-0"></i>
-                        </summary>
-                        <div class="px-4 pb-4 pt-2.5 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-3 gap-3.5 items-end">
-                            <div>
-                                <label class="block text-xs font-medium text-slate-700 mb-1">รายรับจากการเข้าเคส (บาท)</label>
-                                <input type="number" id="v-fee" min="0" step="1" oninput="updateFeeSummaryPill()" placeholder="เช่น 1500" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white focus:border-blue-500 outline-none text-sm">
+                                        <details id="nb-acc-2" class="group/a2 rounded-xl bg-slate-50/80 transition-colors">
+                                            <summary class="flex items-center justify-between px-3 py-2 cursor-pointer text-xs font-semibold text-slate-700 select-none">
+                                                <span class="flex items-center gap-2"><i data-lucide="person-standing" class="w-3.5 h-3.5 text-blue-600"></i> 2. Static &amp; Dynamic Standing Balance</span>
+                                                <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400 group-open/a2:rotate-180 transition-transform"></i>
+                                            </summary>
+                                            <div class="px-3 pb-3 pt-1 space-y-3 text-xs">
+                                                <div>
+                                                    <p class="font-semibold text-slate-700 mb-1.5">Static Standing Balance</p>
+                                                    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
+                                                        <div><label class="block text-slate-500 mb-1">Feet Together (EO)</label><input type="text" id="sb-ft-eo" placeholder="เช่น >30s / Good" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200/80 bg-white"></div>
+                                                        <div><label class="block text-slate-500 mb-1">Feet Together (EC)</label><input type="text" id="sb-ft-ec" placeholder="เช่น 20s / Fair" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200/80 bg-white"></div>
+                                                        <div><label class="block text-slate-500 mb-1">Semi-Tandem</label><input type="text" id="sb-semi" placeholder="เช่น 10s" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200/80 bg-white"></div>
+                                                        <div><label class="block text-slate-500 mb-1">Tandem</label><input type="text" id="sb-tandem" placeholder="เช่น 5s" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200/80 bg-white"></div>
+                                                        <div><label class="block text-slate-500 mb-1">Single-Leg (L)</label><input type="text" id="sb-sls-l" placeholder="เช่น 4s" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200/80 bg-white"></div>
+                                                        <div><label class="block text-slate-500 mb-1">Single-Leg (R)</label><input type="text" id="sb-sls-r" placeholder="เช่น 3s" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200/80 bg-white"></div>
+                                                    </div>
+                                                </div>
+                                                <div>
+                                                    <p class="font-semibold text-slate-700 mb-1.5">Dynamic Standing Balance</p>
+                                                    <div class="flex flex-wrap gap-1.5">
+                                                        <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 bg-white rounded-lg cursor-pointer"><input type="checkbox" name="db-check" value="Weight shifting หน้า-หลัง/ซ้าย-ขวา" class="rounded text-blue-600"> Weight shifting</label>
+                                                        <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 bg-white rounded-lg cursor-pointer"><input type="checkbox" name="db-check" value="Reaching forward/lateral" class="rounded text-blue-600"> Reaching</label>
+                                                        <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 bg-white rounded-lg cursor-pointer"><input type="checkbox" name="db-check" value="Turning 360°" class="rounded text-blue-600"> Turning 360°</label>
+                                                        <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 bg-white rounded-lg cursor-pointer"><input type="checkbox" name="db-check" value="Dual-task (เดินพร้อมนับเลข/พูดคุย)" class="rounded text-blue-600"> Dual-task</label>
+                                                        <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 bg-white rounded-lg cursor-pointer"><input type="checkbox" name="db-check" value="Stepping over obstacle" class="rounded text-blue-600"> Obstacle step</label>
+                                                        <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 bg-white rounded-lg cursor-pointer"><input type="checkbox" name="db-check" value="Tandem walk" class="rounded text-blue-600"> Tandem walk</label>
+                                                    </div>
+                                                    <div class="mt-2.5 max-w-sm">
+                                                        <input type="text" id="v-dynamic-device" list="assistive-devices-list" placeholder="Assistive device (Dynamic tests)" class="w-full px-3 py-1.5 rounded-lg border border-slate-200/80 bg-white outline-none text-xs">
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </details>
+
+                                        <details id="nb-acc-3" class="group/a3 rounded-xl bg-slate-50/80 transition-colors">
+                                            <summary class="flex items-center justify-between px-3 py-2 cursor-pointer text-xs font-semibold text-slate-700 select-none">
+                                                <span class="flex items-center gap-2"><i data-lucide="biceps-flexed" class="w-3.5 h-3.5 text-blue-600"></i> 3. MMT กล้ามเนื้อขา (L / R)</span>
+                                                <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400 group-open/a3:rotate-180 transition-transform"></i>
+                                            </summary>
+                                            <div class="px-3 pb-3 pt-1 overflow-x-auto">
+                                                <table class="w-full text-xs text-left min-w-[320px]">
+                                                    <thead class="text-slate-500 border-b border-slate-200/60">
+                                                        <tr>
+                                                            <th class="py-1.5 pr-3 font-semibold">มัดกล้ามเนื้อ</th>
+                                                            <th class="py-1.5 px-2 font-semibold text-center w-28">Left (L)</th>
+                                                            <th class="py-1.5 px-2 font-semibold text-center w-28">Right (R)</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody id="mmt-table-body" class="divide-y divide-slate-200/60"></tbody>
+                                                </table>
+                                            </div>
+                                        </details>
+                                    </div>
+                                </details>
                             </div>
-                            <div>
-                                <label class="block text-xs font-medium text-slate-600 mb-1">ภาษีหัก ณ ที่จ่าย (บาท)</label>
-                                <div class="flex gap-1.5">
-                                    <input type="number" id="v-wht" min="0" step="0.01" oninput="updateFeeSummaryPill()" placeholder="0.00" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white focus:border-blue-500 outline-none text-sm">
-                                    <button type="button" onclick="calcWHT3();updateFeeSummaryPill()" class="px-2.5 py-2 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-semibold whitespace-nowrap transition-colors" title="คำนวณหัก ณ ที่จ่าย 3%">3%</button>
+                        </section>
+
+                        <!-- ============================================ -->
+                        <!-- [A] ASSESSMENT                               -->
+                        <!-- ============================================ -->
+                        <section class="rounded-2xl bg-slate-50/80 p-4 space-y-3">
+                            <div class="flex items-center gap-2.5">
+                                <span class="w-8 h-8 rounded-xl bg-amber-500 text-white text-base font-extrabold flex items-center justify-center shrink-0 shadow-xs">A</span>
+                                <div class="leading-tight min-w-0">
+                                    <h4 class="text-sm sm:text-base font-bold text-slate-800">Assessment</h4>
+                                    <p class="text-[11px] text-slate-500">การประเมินความก้าวหน้า ความเสี่ยง และปัญหาหลักทางคลินิก</p>
                                 </div>
                             </div>
-                            <div>
-                                <label class="block text-xs font-medium text-slate-600 mb-1">ช่องทางรับเงิน</label>
-                                <select id="v-payment-method" onchange="updateFeeSummaryPill()" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white focus:border-blue-500 outline-none text-sm">
-                                    <option value="โอนเงิน">โอนเงิน</option>
-                                    <option value="เงินสด">เงินสด</option>
-                                    <option value="บริษัท/คลินิกจ่าย">บริษัท/คลินิกจ่าย (50 ทวิ)</option>
-                                </select>
-                            </div>
-                        </div>
-                    </details>
 
-                    <!-- Sticky Bottom Action Bar -->
-                    <div id="visit-sticky-bar" class="sticky bottom-0 z-30 bg-white/95 backdrop-blur-md border-t border-slate-200 shadow-[0_-6px_18px_-6px_rgba(15,23,42,0.12)] -mx-4 sm:-mx-6 px-4 sm:px-6 py-3 rounded-b-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 no-print">
-                        <div class="flex items-center gap-2">
-                            <label for="v-next-date" class="text-xs font-medium text-slate-600 whitespace-nowrap flex items-center gap-1.5">
-                                <i data-lucide="calendar-clock" class="w-3.5 h-3.5 text-blue-600"></i> นัดถัดไป
-                            </label>
-                            <input type="date" id="v-next-date" class="px-2.5 py-1.5 rounded-xl border border-slate-200 focus:border-blue-500 outline-none text-xs bg-white">
-                        </div>
-                        <div class="flex flex-wrap sm:flex-nowrap justify-end gap-2">
-                            <button id="v-cancel-edit-btn" type="button" onclick="cancelEditVisit()" class="hidden inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-medium transition-colors">
-                                <i data-lucide="x" class="w-4 h-4"></i> ยกเลิก
-                            </button>
-                            <button type="button" onclick="openTreatmentWithGuard()" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs sm:text-sm font-semibold transition-colors">
-                                <i data-lucide="dumbbell" class="w-4 h-4"></i> Treatment
-                            </button>
-                            <button id="v-submit-btn" type="submit" class="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold shadow-sm transition-colors">
-                                <i data-lucide="save" class="w-4 h-4"></i> <span id="v-submit-text">บันทึกผลการตรวจ &amp; อัปเดตกราฟ</span>
-                            </button>
-                        </div>
+                            <!-- Live comparison vs previous visit & Fall Risk -->
+                            <div id="visit-assessment-summary" class="rounded-xl bg-white p-3.5 text-xs text-slate-600">
+                                ยังไม่มีข้อมูล Visit ก่อนหน้าสำหรับเปรียบเทียบ
+                            </div>
+
+                            <!-- Standard Outcome Tool (rendered dynamically by renderEmrPanes) -->
+                            <div id="emr-pane-outcome" class="emr-pane bg-white rounded-xl p-3.5 text-xs"></div>
+
+                            <!-- Clinical Impression / Problem List -->
+                            <div class="space-y-1.5">
+                                <label for="v-assessment-note" class="block text-xs font-semibold text-slate-700">สรุปปัญหาหลัก / การวิเคราะห์ทางคลินิก (Clinical Impression / Problem List)</label>
+                                <textarea id="v-assessment-note" data-emr="clinicalImpression" rows="2" oninput="onEmrFieldChange()" placeholder="เช่น ปัญหาหลัก: ความแข็งแรง Quad ลดลง ส่งผลต่อการลุกยืนและเสี่ยงล้มปานกลาง..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white focus:border-blue-500 outline-none text-sm leading-relaxed"></textarea>
+                            </div>
+                        </section>
+
+                        <!-- ============================================ -->
+                        <!-- [P] PLAN & INTERVENTION                      -->
+                        <!-- ============================================ -->
+                        <section class="rounded-2xl bg-slate-50/80 p-4 space-y-3">
+                            <div class="flex items-center gap-2.5">
+                                <span class="w-8 h-8 rounded-xl bg-emerald-600 text-white text-base font-extrabold flex items-center justify-center shrink-0 shadow-xs">P</span>
+                                <div class="leading-tight min-w-0">
+                                    <h4 class="text-sm sm:text-base font-bold text-slate-800">Plan &amp; Intervention</h4>
+                                    <p class="text-[11px] text-slate-500">การรักษา โปรแกรมฝึก วันนัดครั้งถัดไป และรายรับ</p>
+                                </div>
+                            </div>
+
+                            <!-- Treatment Note + Quick Note / Templates -->
+                            <div class="bg-white rounded-xl p-3.5 space-y-2.5">
+                                <div class="flex flex-col gap-1.5">
+                                    <label for="v-note" class="block text-xs font-semibold text-slate-700">บันทึกการรักษา / แผนครั้งถัดไป (Treatment Note)</label>
+                                    <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
+                                        <span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 font-bold text-[10px]">ลัด:</span>
+                                        <button type="button" onclick="appendQuickNote('[S] อาการทั่วไปปกติ ไม่มีวิงเวียนหรือเหนื่อยผิดปกติ')" class="px-2 py-0.5 rounded-lg bg-slate-100 hover:bg-blue-50 text-slate-600 hover:text-blue-700 transition-colors">อาการปกติ</button>
+                                        <button type="button" onclick="appendQuickNote('[A] ตอบสนองดี ทนต่อการฝึกได้ดีขึ้น')" class="px-2 py-0.5 rounded-lg bg-slate-100 hover:bg-blue-50 text-slate-600 hover:text-blue-700 transition-colors">ตอบสนองดี</button>
+                                        <button type="button" onclick="appendQuickNote('[P] แนะนำ Home exercise program และทบทวนท่าทางปลอดภัย')" class="px-2 py-0.5 rounded-lg bg-slate-100 hover:bg-blue-50 text-slate-600 hover:text-blue-700 transition-colors">แนะนำ HEP</button>
+                                        <button type="button" onclick="appendQuickNote('[P] แผนครั้งถัดไป: ปรับเพิ่มความหนัก/จำนวนครั้งตามความทนทาน')" class="px-2 py-0.5 rounded-lg bg-slate-100 hover:bg-blue-50 text-slate-600 hover:text-blue-700 transition-colors">เพิ่มความหนัก</button>
+                                        <button type="button" onclick="appendQuickNote('[P] เฝ้าระวังความเสี่ยงหกล้ม แนะนำผู้ดูแลช่วยพยุงช่วงยืน/เดิน')" class="px-2 py-0.5 rounded-lg bg-slate-100 hover:bg-blue-50 text-slate-600 hover:text-blue-700 transition-colors">เฝ้าระวังล้ม</button>
+                                    </div>
+                                    <div id="clinical-snippets-bar" class="flex flex-wrap items-center gap-1.5 text-[11px]"></div>
+                                </div>
+                                <textarea id="v-note" rows="3" oninput="visitFormDirty=true" placeholder="สรุปการรักษาวันนี้ การตอบสนอง และแผนครั้งถัดไป..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-blue-500 outline-none text-sm leading-relaxed"></textarea>
+
+                                <!-- Treatment / Exercise Program button right under #v-note -->
+                                <button type="button" onclick="openTreatmentWithGuard()" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold shadow-xs transition-colors">
+                                    <i data-lucide="dumbbell" class="w-4 h-4"></i> บันทึกโปรแกรมฝึก / Treatment
+                                </button>
+                            </div>
+
+                            <!-- Next Visit Date -->
+                            <div class="bg-white rounded-xl p-3.5 flex flex-wrap items-center justify-between gap-2">
+                                <label for="v-next-date" class="text-xs font-semibold text-slate-700 flex items-center gap-1.5">
+                                    <i data-lucide="calendar-clock" class="w-4 h-4 text-blue-600"></i> วันนัดครั้งถัดไป
+                                </label>
+                                <input type="date" id="v-next-date" class="px-3 py-1.5 rounded-xl border border-slate-200 focus:border-blue-500 outline-none text-sm bg-slate-50/60">
+                            </div>
+
+                            <!-- Collapsible Fee & WHT Box (at the very bottom so exam stays clean) -->
+                            <details id="fee-panel" class="group rounded-xl bg-white open:ring-1 open:ring-slate-200/90 transition-all">
+                                <summary class="flex items-center justify-between px-3.5 py-2.5 cursor-pointer text-xs sm:text-sm font-semibold text-slate-700 select-none gap-2">
+                                    <span class="flex items-center gap-2 flex-wrap min-w-0">
+                                        <i data-lucide="banknote" class="w-4 h-4 text-emerald-600 shrink-0"></i>
+                                        <span>รายรับ &amp; ภาษีหัก ณ ที่จ่าย 3%</span>
+                                        <span id="fee-summary-pill" class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-500 text-[11px] font-medium truncate">แตะเพื่อระบุรายรับ</span>
+                                    </span>
+                                    <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400 group-open:rotate-180 transition-transform shrink-0"></i>
+                                </summary>
+                                <div class="px-3.5 pb-3.5 pt-2.5 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
+                                    <div>
+                                        <label class="block text-xs font-medium text-slate-700 mb-1">รายรับจากการเข้าเคส (บาท)</label>
+                                        <input type="number" id="v-fee" min="0" step="1" oninput="updateFeeSummaryPill()" placeholder="เช่น 1500" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white focus:border-blue-500 outline-none text-sm">
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-medium text-slate-600 mb-1">ภาษีหัก ณ ที่จ่าย (บาท)</label>
+                                        <div class="flex gap-1.5">
+                                            <input type="number" id="v-wht" min="0" step="0.01" oninput="updateFeeSummaryPill()" placeholder="0.00" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white focus:border-blue-500 outline-none text-sm">
+                                            <button type="button" onclick="calcWHT3();updateFeeSummaryPill()" class="px-2.5 py-2 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-semibold whitespace-nowrap transition-colors" title="คำนวณหัก ณ ที่จ่าย 3%">3%</button>
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-medium text-slate-600 mb-1">ช่องทางรับเงิน</label>
+                                        <select id="v-payment-method" onchange="updateFeeSummaryPill()" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white focus:border-blue-500 outline-none text-sm">
+                                            <option value="โอนเงิน">โอนเงิน</option>
+                                            <option value="เงินสด">เงินสด</option>
+                                            <option value="บริษัท/คลินิกจ่าย">บริษัท/คลินิกจ่าย (50 ทวิ)</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </details>
+                        </section>
+
+                    </div><!-- /emr-dynamic-card -->
+
+                    <!-- Sticky Bottom Save Bar -->
+                    <div id="visit-sticky-bar" class="sticky bottom-0 z-30 bg-white/95 backdrop-blur-md border-t border-slate-200 shadow-[0_-6px_18px_-6px_rgba(15,23,42,0.12)] -mx-4 sm:-mx-5 px-4 sm:px-5 py-3 rounded-b-2xl flex items-center justify-end gap-2 no-print">
+                        <button id="v-cancel-edit-btn" type="button" onclick="cancelEditVisit()" class="hidden inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-medium transition-colors">
+                            <i data-lucide="x" class="w-4 h-4"></i> ยกเลิก
+                        </button>
+                        <button id="v-submit-btn" type="submit" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold shadow-sm transition-colors">
+                            <i data-lucide="save" class="w-4 h-4"></i> <span id="v-submit-text">บันทึกผลการตรวจ &amp; อัปเดตกราฟ</span>
+                        </button>
                     </div>
                 </form>
             </div>
@@ -3652,6 +3676,71 @@ service cloud.firestore {
                 else if (frtVal <= 25) { frtEl.textContent = 'เสี่ยงปานกลาง (15-25 ซม.)'; frtEl.className = 'text-[10px] mt-1 font-medium text-amber-600'; }
                 else { frtEl.textContent = 'เกณฑ์ปกติ (>25 ซม.)'; frtEl.className = 'text-[10px] mt-1 font-medium text-emerald-600'; }
             } else { frtEl.textContent = ''; }
+
+            if (typeof renderVisitAssessmentSummary === 'function') renderVisitAssessmentSummary();
+        }
+
+        function renderVisitAssessmentSummary() {
+            const box = document.getElementById('visit-assessment-summary');
+            if (!box) return;
+            const p = (typeof patients !== 'undefined' && currentPatientId) ? patients.find(x => x.id === currentPatientId) : null;
+            const visits = p ? [...(p.visits || [])].sort((a, b) => new Date(a.date) - new Date(b.date)) : [];
+            const editId = document.getElementById('v-edit-id')?.value || editingVisitId;
+            // Previous visit = latest visit excluding currently edited visit
+            const prevVisits = editId ? visits.filter(v => v.id !== editId) : visits;
+            const prev = prevVisits.length ? prevVisits[prevVisits.length - 1] : null;
+
+            const cur = {
+                pain: parseFloat(document.getElementById('v-pain')?.value),
+                sts30: parseFloat(document.getElementById('v-30sts')?.value),
+                tug: parseFloat(document.getElementById('v-tug')?.value),
+                bbs: parseFloat(document.getElementById('v-bbs')?.value),
+                frt: parseFloat(document.getElementById('v-frt')?.value)
+            };
+
+            const tugRisk = !isNaN(cur.tug) ? (cur.tug > 12 ? 'high' : 'low') : null;
+            const bbsRisk = !isNaN(cur.bbs) ? (cur.bbs < 45 ? 'high' : 'low') : null;
+            const isHighRisk = tugRisk === 'high' || bbsRisk === 'high';
+            const hasRisk = tugRisk !== null || bbsRisk !== null;
+            const riskBadge = hasRisk
+                ? (isHighRisk
+                    ? '<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 text-[11px] font-bold">Fall Risk สูง</span>'
+                    : '<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-[11px] font-bold">Fall Risk ต่ำ</span>')
+                : '';
+
+            const fmt = n => Number.isInteger(n) ? String(n) : (Math.round(n * 100) / 100).toString();
+            const chips = [];
+            if (prev) {
+                const specs = [
+                    { label: 'Pain', unit: '/10', curVal: cur.pain, prevVal: parseFloat(prev.pain), higherBetter: false },
+                    { label: '30STS', unit: ' ครั้ง', curVal: cur.sts30, prevVal: parseFloat(prev.sts30), higherBetter: true },
+                    { label: 'TUG', unit: 's', curVal: cur.tug, prevVal: parseFloat(prev.tug), higherBetter: false },
+                    { label: 'BBS', unit: '', curVal: cur.bbs, prevVal: parseFloat(prev.bbs), higherBetter: true },
+                    { label: 'FRT', unit: ' ซม.', curVal: cur.frt, prevVal: parseFloat(prev.frt), higherBetter: true }
+                ];
+                specs.forEach(s => {
+                    if (isNaN(s.curVal) || isNaN(s.prevVal)) return;
+                    const diff = Math.round((s.curVal - s.prevVal) * 100) / 100;
+                    const improved = diff !== 0 && (s.higherBetter ? diff > 0 : diff < 0);
+                    const cls = diff === 0
+                        ? 'bg-slate-100 text-slate-600'
+                        : improved ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-rose-50 text-rose-700 border border-rose-200';
+                    const sign = diff > 0 ? '+' : '';
+                    chips.push(`<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg ${cls} text-[11px] font-medium">${s.label}: ${fmt(s.prevVal)} → <b>${fmt(s.curVal)}${s.unit}</b> (${diff === 0 ? 'คงที่' : `${sign}${fmt(diff)}`})</span>`);
+                });
+            }
+
+            if (!prev && !riskBadge) {
+                box.innerHTML = '<span class="text-slate-400">ยังไม่มีข้อมูล Visit ก่อนหน้าสำหรับเปรียบเทียบ — กรอกค่าในส่วน [S] และ [O] เพื่อวิเคราะห์ความเสี่ยงอัตโนมัติ</span>';
+                return;
+            }
+            box.innerHTML = `
+                <div class="flex flex-wrap items-center justify-between gap-2 ${chips.length ? 'mb-2' : ''}">
+                    <span class="font-semibold text-slate-700">${prev ? `เทียบครั้งก่อน (${formatDateTH(prev.date)})` : 'สรุปความเสี่ยงปัจจุบัน'}</span>
+                    ${riskBadge}
+                </div>
+                ${chips.length ? `<div class="flex flex-wrap gap-1.5">${chips.join('')}</div>` : '<span class="text-slate-400 text-[11px]">กรอกค่า Pain / 30STS / TUG / BBS เพื่อดูแนวโน้มเทียบครั้งก่อน</span>'}
+            `;
         }
 
         // --- Sidebar & Navigation ---
@@ -5669,6 +5758,10 @@ service cloud.firestore {
                 document.getElementById('v-date').value = todayISO();
                 const nd = document.getElementById('v-next-date');
                 if (nd) nd.value = '';
+                const sn = document.getElementById('v-subjective-note');
+                if (sn) sn.value = '';
+                const an = document.getElementById('v-assessment-note');
+                if (an) an.value = '';
                 fillBodyMap(null);
                 fillSpecialtyData(null);
                 switchSpecialtyTab(getCurrentPatientCaseType());
@@ -5760,6 +5853,10 @@ service cloud.firestore {
             switchSpecialtyTab(isEditMode ? (v.specialty?.type || patientCaseType) : patientCaseType);
             populateEmrModule(v, isEditMode);
 
+            const subjEl = document.getElementById('v-subjective-note');
+            if (subjEl) subjEl.value = isEditMode ? (v.subjectiveNote || v.moduleData?.subjectiveNote || '') : '';
+            const assessEl = document.getElementById('v-assessment-note');
+            if (assessEl) assessEl.value = isEditMode ? (v.moduleData?.clinicalImpression || '') : '';
             const noteEl = document.getElementById('v-note');
             if (noteEl) noteEl.value = isEditMode ? (v.note || '') : '';
             updateLiveInterpretations();
@@ -6982,10 +7079,11 @@ service cloud.firestore {
                 mmt: Object.keys(mmt).length ? mmt : null,
                 specialty: document.getElementById('specialty-panel') ? collectSpecialtyData() : (existingVisitForPreserve?.specialty || null),
                 category: emrCategory,
-                moduleData: emrModuleData,
+                moduleData: { ...emrModuleData, subjectiveNote: (document.getElementById('v-subjective-note')?.value || '').trim() },
+                subjectiveNote: (document.getElementById('v-subjective-note')?.value || '').trim(),
                 bodyMap: collectBodyMap(),
                 nextVisitDate: (document.getElementById('v-next-date')?.value || '').trim(),
-                note: (emrModuleData.subjectiveNote || document.getElementById('v-note')?.value || '').trim()
+                note: (document.getElementById('v-note')?.value || '').trim()
             };
 
             if (!p.visits) p.visits = [];
@@ -8585,37 +8683,32 @@ service cloud.firestore {
         }
 
         function applyEmrMetricsVisibility(cat) {
+            const section = document.getElementById('emr-metrics-section');
             const grid = document.getElementById('emr-metrics-grid');
             const hint = document.getElementById('emr-metrics-hint');
-            const wDate = document.getElementById('metric-wrap-date');
             const w30 = document.getElementById('metric-wrap-30sts');
             const wTug = document.getElementById('metric-wrap-tug');
             const wBbs = document.getElementById('metric-wrap-bbs');
             const wFrt = document.getElementById('metric-wrap-frt');
-            const wPain = document.getElementById('metric-wrap-pain');
             if (!grid) return;
 
             // Keep all inputs in DOM (toggle hidden only) so saved/typed values are never lost
-            if (wDate) wDate.classList.remove('hidden');
-            if (wPain) wPain.classList.remove('hidden');
-
             if (cat === 'NEURO') {
+                if (section) section.classList.remove('hidden');
                 [w30, wTug, wBbs, wFrt].forEach(el => el && el.classList.remove('hidden'));
-                grid.className = 'grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3.5';
-                if (wDate) wDate.className = 'col-span-2 sm:col-span-1';
+                grid.className = 'grid grid-cols-2 sm:grid-cols-4 gap-3';
                 if (hint) { hint.textContent = 'Neuro: แสดงครบทุกตัวชี้วัด'; hint.classList.remove('hidden'); }
             } else if (cat === 'TKA' || cat === 'THA') {
+                if (section) section.classList.remove('hidden');
                 [w30, wTug].forEach(el => el && el.classList.remove('hidden'));
                 [wBbs, wFrt].forEach(el => el && el.classList.add('hidden'));
-                grid.className = 'grid grid-cols-2 sm:grid-cols-4 gap-3.5';
-                if (wDate) wDate.className = 'col-span-2 sm:col-span-1';
-                if (hint) { hint.textContent = `${cat}: แสดง 30STS, TUG & Pain`; hint.classList.remove('hidden'); }
+                grid.className = 'grid grid-cols-1 sm:grid-cols-2 gap-3';
+                if (hint) { hint.textContent = `${cat}: แสดง 30STS & TUG`; hint.classList.remove('hidden'); }
             } else {
-                // ORTHO_PAIN, SPINE, ACLR, SCI: show only Date & Pain
+                // ORTHO_PAIN, SPINE, ACLR, SCI: hide Objective metrics section (Date is in Top Bar, Pain is in [S])
+                if (section) section.classList.add('hidden');
                 [w30, wTug, wBbs, wFrt].forEach(el => el && el.classList.add('hidden'));
-                grid.className = 'grid grid-cols-1 sm:grid-cols-2 gap-3.5 max-w-md';
-                if (wDate) wDate.className = '';
-                if (hint) { hint.textContent = 'แสดงเฉพาะวันที่ตรวจ & Pain'; hint.classList.remove('hidden'); }
+                if (hint) { hint.textContent = ''; hint.classList.add('hidden'); }
             }
         }
 
@@ -8656,19 +8749,16 @@ service cloud.firestore {
         }
 
         function switchEmrTab(tab) {
+            // Vertical SOAP layout: keep S, O, A, P sections visible at all times
             emrState.tab = tab || 'subjective';
-            document.querySelectorAll('.emr-tab-btn').forEach(btn => {
-                const active = btn.getAttribute('data-emr-tab') === emrState.tab;
-                btn.className = `emr-tab-btn px-4 py-2.5 sm:px-5 sm:py-3 rounded-xl text-sm sm:text-base font-bold whitespace-nowrap border transition-all ${
-                    active
-                        ? 'bg-blue-600 text-white border-blue-600 shadow-sm'
-                        : 'bg-slate-100 hover:bg-blue-50 text-slate-700 border-slate-200'
-                }`;
-            });
             ['subjective', 'exam', 'outcome'].forEach(k => {
                 const pane = document.getElementById(`emr-pane-${k}`);
-                if (pane) pane.classList.toggle('hidden', k !== emrState.tab);
+                if (pane) pane.classList.remove('hidden');
             });
+            if (tab) {
+                const target = document.getElementById(`emr-pane-${tab}`);
+                if (target) try { target.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (_) {}
+            }
         }
 
         function calcEmrPostOp(surgeryDate) {
@@ -8839,14 +8929,10 @@ service cloud.firestore {
                     ${postOpHeader}
                     ${sciHeader}
                     <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                        <div><label class="sp-lb">NPRS (At rest 0–10)</label><input type="number" min="0" max="10" data-emr="nprsRest" value="${escapeHtml(d.nprsRest || '')}" onchange="onEmrFieldChange()" placeholder="0-10" class="sp-in"></div>
-                        <div><label class="sp-lb">NPRS (Movement 0–10)</label><input type="number" min="0" max="10" data-emr="nprsMove" value="${escapeHtml(d.nprsMove || '')}" onchange="onEmrFieldChange()" placeholder="0-10" class="sp-in"></div>
+                        <div><label class="sp-lb">NPRS (Rest 0–10)</label><input type="number" min="0" max="10" data-emr="nprsRest" value="${escapeHtml(d.nprsRest || '')}" onchange="onEmrFieldChange()" placeholder="0-10" class="sp-in"></div>
+                        <div><label class="sp-lb">NPRS (Move 0–10)</label><input type="number" min="0" max="10" data-emr="nprsMove" value="${escapeHtml(d.nprsMove || '')}" onchange="onEmrFieldChange()" placeholder="0-10" class="sp-in"></div>
                         <div><label class="sp-lb">Aggravating factors</label><input type="text" data-emr="aggravating" value="${escapeHtml(d.aggravating || '')}" onchange="onEmrFieldChange()" placeholder="เช่น ยกแขน, นั่งนาน" class="sp-in"></div>
                         <div><label class="sp-lb">Easing factors</label><input type="text" data-emr="easing" value="${escapeHtml(d.easing || '')}" onchange="onEmrFieldChange()" placeholder="เช่น พัก, ประคบอุ่น" class="sp-in"></div>
-                    </div>
-                    <div class="space-y-1.5 pt-1">
-                        <label class="block text-xs font-semibold text-slate-700">อาการของคนไข้ที่เล่าให้ฟัง (Subjective Examination)</label>
-                        <textarea data-emr="subjectiveNote" rows="3" oninput="onEmrFieldChange()" placeholder="เช่น คนไข้บอกว่าวันนี้ปวดเข่าลดลง เดินในบ้านคล่องขึ้น นอนหลับได้ดี ไม่มีวิงเวียนหรือเหนื่อยผิดปกติ..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white focus:border-blue-500 outline-none text-sm leading-relaxed">${escapeHtml(d.subjectiveNote || '')}</textarea>
                     </div>
                 `;
             }
@@ -10549,18 +10635,16 @@ service cloud.firestore {
                 showAiScribeError('กรุณาพูดหรือพิมพ์ข้อความก่อนครับ', true);
                 return;
             }
+            const subjTa = document.getElementById('v-subjective-note');
+            const prev = (subjTa?.value || (typeof emrState !== 'undefined' ? emrState.data?.subjectiveNote : '') || '').trim();
+            const merged = prev ? `${prev}\n${transcript}` : transcript;
+            if (subjTa) subjTa.value = merged;
             if (typeof emrState !== 'undefined') {
-                const prev = (emrState.data?.subjectiveNote || '').trim();
-                const merged = prev ? `${prev}\n${transcript}` : transcript;
                 emrState.data = { ...(emrState.data || {}), subjectiveNote: merged };
-                const subjTa = document.querySelector('#emr-pane-subjective [data-emr="subjectiveNote"]');
-                if (subjTa) subjTa.value = merged;
-                const legacyNote = document.getElementById('v-note');
-                if (legacyNote) legacyNote.value = merged;
             }
             if (typeof visitFormDirty !== 'undefined') visitFormDirty = true;
             closeAiScribeModal();
-            showToast('วางข้อความลงช่อง Subjective Examination เรียบร้อยแล้ว');
+            showToast('นำข้อความลงช่อง Subjective เรียบร้อยแล้ว');
         }
 
         async function runAiScribeSummarize() {
@@ -10597,12 +10681,13 @@ service cloud.firestore {
                 style ? `สไตล์การสรุป SOAP Note (Custom Style):\n${style}` : '',
                 'กฎการสกัดข้อมูล:',
                 '- ตอบกลับเป็น JSON ถูกต้องตามโครงสร้างเท่านั้น ห้ามมีข้อความอื่นนอก JSON',
-                '- soapNote: สรุปแบบ S / O / A / P ภาษาไทยกระชับ พร้อมนำไปวางในเวชระเบียน',
+                '- subjectiveSummary: ข้อความอาการที่คนไข้เล่าให้ฟัง (Chief Complaint / Subjective) เรียบเรียงให้อ่านง่ายกระชับ',
+                '- soapNote: สรุปแบบ S / O / A / P ภาษาไทยกระชับ พร้อมลงช่อง Treatment Note (#v-note)',
                 '- extractedMetrics: ใส่เฉพาะตัวเลข/ค่าที่พูดถึงจริง ถ้าไม่ได้พูดถึงให้ใส่ null',
                 '- bpPre ต้องอยู่ในรูป "120/80" (string) ส่วน pain, sts30, tug, bbs, frt, gaitTime, hrPre, spo2Pre เป็นตัวเลขหรือ string ตัวเลขล้วน',
                 '- moduleHint: ใส่เฉพาะข้อมูลที่พูดถึงจริง (romNote, aggravating, easing, planSummary) ถ้าไม่มีให้เป็น null',
                 'โครงสร้าง JSON:',
-                '{"soapNote":"...","extractedMetrics":{"pain":null,"sts30":null,"tug":null,"tugDevice":null,"bbs":null,"frt":null,"gaitTime":null,"bpPre":null,"hrPre":null,"spo2Pre":null},"moduleHint":{"romNote":null,"aggravating":null,"easing":null,"planSummary":null}}'
+                '{"subjectiveSummary":"...","soapNote":"...","extractedMetrics":{"pain":null,"sts30":null,"tug":null,"tugDevice":null,"bbs":null,"frt":null,"gaitTime":null,"bpPre":null,"hrPre":null,"spo2Pre":null},"moduleHint":{"romNote":null,"aggravating":null,"easing":null,"planSummary":null}}'
             ].filter(Boolean).join('\n\n');
 
             const runBtn = document.getElementById('ai-scribe-run-btn');
@@ -10669,11 +10754,21 @@ service cloud.firestore {
             if (prevSec) prevSec.classList.remove('hidden');
             showAiScribeError('');
 
-            const existingNote = (document.getElementById('v-note')?.value || emrState?.data?.subjectiveNote || '').trim();
+            // Subjective summary -> #v-subjective-note
+            const existingSubj = (document.getElementById('v-subjective-note')?.value || '').trim();
+            const subjTa = document.getElementById('ai-scribe-prev-subj');
+            if (subjTa) subjTa.value = parsed.subjectiveSummary || '';
+            const subjChk = document.getElementById('ai-scribe-apply-subj');
+            if (subjChk) subjChk.checked = Boolean(parsed.subjectiveSummary) && !existingSubj;
+            const subjWarn = document.getElementById('ai-scribe-subj-overwrite-warn');
+            if (subjWarn) subjWarn.classList.toggle('hidden', !existingSubj);
+
+            // SOAP Note -> #v-note
+            const existingNote = (document.getElementById('v-note')?.value || '').trim();
             const soapTa = document.getElementById('ai-scribe-prev-soap');
             if (soapTa) soapTa.value = parsed.soapNote || '';
             const soapChk = document.getElementById('ai-scribe-apply-soap');
-            if (soapChk) soapChk.checked = Boolean(parsed.soapNote);
+            if (soapChk) soapChk.checked = Boolean(parsed.soapNote) && !existingNote;
             const soapWarn = document.getElementById('ai-scribe-soap-overwrite-warn');
             if (soapWarn) soapWarn.classList.toggle('hidden', !existingNote);
 
@@ -10706,7 +10801,7 @@ service cloud.firestore {
             if (listEl) {
                 listEl.innerHTML = rows.length
                     ? rows.join('')
-                    : '<p class="text-xs text-slate-400 text-center py-3 bg-slate-50 rounded-xl">ไม่พบตัวเลขหรือข้อมูลเฉพาะทางในข้อความ (เติมเฉพาะ SOAP Note ได้)</p>';
+                    : '<p class="text-xs text-slate-400 text-center py-3 bg-slate-50 rounded-xl">ไม่พบตัวเลขหรือข้อมูลเฉพาะทางในข้อความ</p>';
             }
             safeCreateIcons();
         }
@@ -10721,17 +10816,24 @@ service cloud.firestore {
             if (!parsed) return;
             let filledCount = 0;
 
-            // 1. Apply SOAP Note into Subjective Examination (or legacy #v-note if present)
+            // 1. Apply subjectiveSummary into #v-subjective-note
+            const applySubj = document.getElementById('ai-scribe-apply-subj')?.checked;
+            const subjVal = (document.getElementById('ai-scribe-prev-subj')?.value || '').trim();
+            if (applySubj && subjVal) {
+                const subjTa = document.getElementById('v-subjective-note');
+                if (subjTa) subjTa.value = subjVal;
+                if (typeof emrState !== 'undefined') {
+                    emrState.data = { ...(emrState.data || {}), subjectiveNote: subjVal };
+                }
+                filledCount++;
+            }
+
+            // 2. Apply soapNote into #v-note (Plan / Treatment Note)
             const applySoap = document.getElementById('ai-scribe-apply-soap')?.checked;
             const soapVal = (document.getElementById('ai-scribe-prev-soap')?.value || '').trim();
             if (applySoap && soapVal) {
-                if (typeof emrState !== 'undefined') {
-                    emrState.data = { ...(emrState.data || {}), subjectiveNote: soapVal };
-                }
-                const subjTa = document.querySelector('#emr-pane-subjective [data-emr="subjectiveNote"]');
-                if (subjTa) subjTa.value = soapVal;
-                const legacyNote = document.getElementById('v-note');
-                if (legacyNote) legacyNote.value = soapVal;
+                const noteEl = document.getElementById('v-note');
+                if (noteEl) noteEl.value = soapVal;
                 filledCount++;
             }
 
@@ -10866,10 +10968,10 @@ service cloud.firestore {
                     <div id="ai-scribe-error" class="hidden rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs text-rose-700 leading-relaxed"></div>
 
                     <button type="button" id="ai-scribe-run-btn" onclick="runAiScribeSummarize()" class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold shadow-sm transition-colors disabled:opacity-60">
-                        <i data-lucide="sparkles" class="w-4 h-4"></i> สรุปเป็น SOAP &amp; เติมลงฟอร์ม
+                        <i data-lucide="sparkles" class="w-4 h-4"></i> สรุป &amp; เติมลงฟอร์ม
                     </button>
-                    <button type="button" onclick="applyRawTranscriptToSubjective()" class="w-full py-1.5 text-xs font-medium text-slate-500 hover:text-blue-700 transition-colors">
-                        วางข้อความลงช่อง Subjective โดยตรง (ไม่ใช้ AI)
+                    <button type="button" onclick="applyRawTranscriptToSubjective()" class="w-full py-1.5 text-xs font-medium text-blue-700 bg-blue-50/70 hover:bg-blue-100/80 rounded-xl transition-colors">
+                        นำข้อความที่พูดลงช่อง Subjective ทันที
                     </button>
                 </div>
 
@@ -10882,8 +10984,19 @@ service cloud.firestore {
                     <div class="space-y-1.5">
                         <label class="flex items-center justify-between gap-2 text-xs font-semibold text-slate-700 cursor-pointer">
                             <span class="flex items-center gap-2">
+                                <input type="checkbox" id="ai-scribe-apply-subj" checked class="rounded text-blue-600">
+                                อาการที่คนไข้เล่า (ลงช่อง [S] Subjective)
+                            </span>
+                            <span id="ai-scribe-subj-overwrite-warn" class="hidden px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-bold">มีข้อความเดิม</span>
+                        </label>
+                        <textarea id="ai-scribe-prev-subj" rows="2" class="w-full px-3 py-2 rounded-xl border border-slate-200 focus:border-blue-500 outline-none text-xs leading-relaxed"></textarea>
+                    </div>
+
+                    <div class="space-y-1.5">
+                        <label class="flex items-center justify-between gap-2 text-xs font-semibold text-slate-700 cursor-pointer">
+                            <span class="flex items-center gap-2">
                                 <input type="checkbox" id="ai-scribe-apply-soap" checked class="rounded text-blue-600">
-                                ข้อความสรุป SOAP Note (ลงช่อง Subjective)
+                                สรุป SOAP Note (ลงช่อง [P] Treatment Note)
                             </span>
                             <span id="ai-scribe-soap-overwrite-warn" class="hidden px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-bold">มีข้อความเดิม</span>
                         </label>

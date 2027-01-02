@@ -426,9 +426,6 @@
                     </div>
                 </div>
                 <div class="no-print flex items-center gap-2 shrink-0 self-end sm:self-start">
-                    <button type="button" onclick="openLineShareModal()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#06C755] hover:bg-[#05b34c] text-white text-xs sm:text-sm font-semibold shadow-sm transition-colors">
-                        <i data-lucide="share-2" class="w-3.5 h-3.5"></i> ส่งสรุป/HEP (LINE)
-                    </button>
                     <details id="detail-more-menu" class="relative">
                         <summary class="list-none cursor-pointer inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 text-xs sm:text-sm font-medium transition-colors select-none" aria-label="เมนูจัดการและเอกสาร">
                             <i data-lucide="more-vertical" class="w-4 h-4 text-slate-500"></i>
@@ -436,6 +433,9 @@
                         </summary>
                         <div class="absolute right-0 mt-1.5 w-52 rounded-2xl bg-white border border-slate-200 shadow-xl py-1.5 z-40 text-xs font-medium text-slate-700 divide-y divide-slate-100">
                             <div class="py-1">
+                                <button type="button" onclick="document.getElementById('detail-more-menu').open=false;openLineShareModal()" class="w-full px-3.5 py-2 text-left hover:bg-emerald-50 flex items-center gap-2 text-emerald-700 font-semibold">
+                                    <i data-lucide="share-2" class="w-3.5 h-3.5"></i> ส่งสรุป/HEP (LINE)
+                                </button>
                                 <button type="button" onclick="document.getElementById('detail-more-menu').open=false;openSoapReportModal()" class="w-full px-3.5 py-2 text-left hover:bg-slate-50 flex items-center gap-2 text-indigo-700">
                                     <i data-lucide="file-text" class="w-3.5 h-3.5"></i> SOAP / รายงานส่งต่อ
                                 </button>
@@ -1090,13 +1090,17 @@
 
                     </div><!-- /emr-dynamic-card -->
 
-                    <!-- Sticky Bottom Save Bar -->
-                    <div id="visit-sticky-bar" class="sticky bottom-0 z-30 bg-white/95 backdrop-blur-md border-t border-slate-200 shadow-[0_-6px_18px_-6px_rgba(15,23,42,0.12)] -mx-4 sm:-mx-5 px-4 sm:px-5 py-3 rounded-b-2xl flex items-center justify-end gap-2 no-print">
-                        <button id="v-cancel-edit-btn" type="button" onclick="cancelEditVisit()" class="hidden inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-medium transition-colors">
+                    <!-- Sticky Bottom Save & LINE Share Bar -->
+                    <div id="visit-sticky-bar" class="sticky bottom-0 z-30 bg-white/95 backdrop-blur-md border-t border-slate-200 shadow-[0_-6px_18px_-6px_rgba(15,23,42,0.12)] -mx-4 sm:-mx-5 px-3.5 sm:px-5 py-3 rounded-b-2xl flex flex-wrap items-center justify-end gap-2 no-print">
+                        <button id="v-cancel-edit-btn" type="button" onclick="cancelEditVisit()" class="hidden inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-medium transition-colors shrink-0">
                             <i data-lucide="x" class="w-4 h-4"></i> ยกเลิก
                         </button>
-                        <button id="v-submit-btn" type="submit" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold shadow-sm transition-colors">
-                            <i data-lucide="save" class="w-4 h-4"></i> <span id="v-submit-text">บันทึกผลการตรวจ &amp; อัปเดตกราฟ</span>
+                        <button id="v-line-share-btn" type="button" onclick="openLineShareModal('visit-form')" class="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-3.5 sm:px-4 py-2.5 rounded-xl bg-[#06C755] hover:bg-[#05b34c] text-white text-xs sm:text-sm font-bold shadow-sm transition-colors whitespace-nowrap">
+                            <i data-lucide="share-2" class="w-4 h-4 shrink-0"></i>
+                            <span>ส่งสรุป/HEP (LINE)</span>
+                        </button>
+                        <button id="v-submit-btn" type="submit" class="flex-[1.35] sm:flex-none inline-flex items-center justify-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-bold shadow-sm transition-colors whitespace-nowrap">
+                            <i data-lucide="save" class="w-4 h-4 shrink-0"></i> <span id="v-submit-text">บันทึกผลการตรวจ &amp; อัปเดตกราฟ</span>
                         </button>
                     </div>
                 </form>
@@ -1220,7 +1224,7 @@
                         </div>
                         <div class="col-span-2">
                             <label class="block text-xs font-medium text-slate-600 mb-1">ท่าออกกำลังกาย <span class="text-rose-500">*</span></label>
-                            <input type="text" id="t-exercise" list="exercise-suggestions" required placeholder="เช่น Sit-to-stand" class="w-full px-3 py-2 rounded-xl border border-slate-200 focus:border-emerald-500 outline-none text-sm">
+                            <input type="text" id="t-exercise" list="exercise-suggestions" required onchange="autoFillExerciseVideoUrl(this.value)" placeholder="เช่น Sit-to-stand" class="w-full px-3 py-2 rounded-xl border border-slate-200 focus:border-emerald-500 outline-none text-sm">
                         </div>
                         <div>
                             <label class="block text-xs font-medium text-slate-600 mb-1">Sets <span class="text-rose-500">*</span></label>
@@ -1244,10 +1248,17 @@
                     <!-- Progressive Disclosure: Secondary details & Media -->
                     <details id="t-extra-details" class="group/tex rounded-xl bg-slate-50/80">
                         <summary class="px-3.5 py-2.5 cursor-pointer select-none flex items-center justify-between text-xs font-semibold text-slate-600 hover:text-emerald-700">
-                            <span class="flex items-center gap-1.5"><i data-lucide="camera" class="w-3.5 h-3.5 text-emerald-600"></i> + รายละเอียดเพิ่มเติม &amp; รูปภาพ/วิดีโอ</span>
+                            <span class="flex items-center gap-1.5"><i data-lucide="video" class="w-3.5 h-3.5 text-emerald-600"></i> + ลิงก์คลิปท่าฝึก (ส่ง LINE) / รายละเอียดเพิ่มเติม &amp; รูปภาพ</span>
                             <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-slate-400 group-open/tex:rotate-180 transition-transform"></i>
                         </summary>
                         <div class="px-3.5 pb-3.5 pt-1 space-y-3">
+                            <div>
+                                <label for="t-video-url" class="block text-xs font-medium text-slate-600 mb-1 flex items-center gap-1.5">
+                                    <i data-lucide="youtube" class="w-3.5 h-3.5 text-rose-500"></i>
+                                    <span>ลิงก์วิดีโอสาธิตท่าฝึก (videoUrl — แนบส่ง LINE ให้คนไข้ดูอัตโนมัติ)</span>
+                                </label>
+                                <input type="url" id="t-video-url" placeholder="เช่น https://youtube.com/... หรือลิงก์คลิปสาธิตท่าฝึก (ไม่บังคับ)" class="w-full px-3 py-2 rounded-xl border border-slate-200/80 bg-white focus:border-emerald-500 outline-none text-xs sm:text-sm">
+                            </div>
                             <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                                 <div>
                                     <label class="block text-xs font-medium text-slate-600 mb-1">แรงต้าน / รูปแบบ</label>
@@ -1854,24 +1865,51 @@
 
     <!-- Modal: One-tap LINE Summary & HEP Share -->
     <div id="line-share-modal" class="fixed inset-0 z-[65] hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 no-print">
-        <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-lg max-h-[90vh] flex flex-col overflow-hidden">
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-xl max-h-[92vh] flex flex-col overflow-hidden">
             <div class="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between gap-2">
-                <div class="flex items-center gap-2">
-                    <div class="w-8 h-8 rounded-xl bg-[#06C755] text-white flex items-center justify-center"><i data-lucide="share-2" class="w-4 h-4"></i></div>
-                    <div>
-                        <h3 class="text-sm font-bold text-slate-800">ส่งสรุปการรักษา &amp; การบ้าน (HEP)</h3>
-                        <p class="text-[11px] text-slate-500">ตรวจสอบหรือปรับแก้ข้อความก่อนส่งให้ญาติ/คนไข้</p>
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <div class="w-9 h-9 rounded-xl bg-[#06C755] text-white flex items-center justify-center shrink-0"><i data-lucide="share-2" class="w-4 h-4"></i></div>
+                    <div class="min-w-0">
+                        <h3 class="text-sm sm:text-base font-bold text-slate-800 truncate">ส่งสรุปการรักษา &amp; การบ้าน (LINE)</h3>
+                        <p class="text-[11px] text-slate-500">แปลงภาษาทั่วไปให้อัตโนมัติ • แก้ไขข้อความหรือแนบลิงก์คลิปท่าฝึกได้</p>
                     </div>
                 </div>
-                <button type="button" onclick="closeModalById('line-share-modal')" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100"><i data-lucide="x" class="w-4 h-4"></i></button>
+                <button type="button" onclick="closeModalById('line-share-modal')" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 shrink-0"><i data-lucide="x" class="w-4 h-4"></i></button>
             </div>
-            <div class="p-4 overflow-y-auto space-y-2.5 flex-1">
-                <textarea id="line-share-text" rows="12" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-blue-500 outline-none text-xs sm:text-sm leading-relaxed font-sans"></textarea>
+            <div class="p-4 overflow-y-auto space-y-3 flex-1">
+                <!-- Optional per-exercise videoUrl attachment panel -->
+                <details id="line-video-links-panel" class="hidden group rounded-xl bg-slate-50 border border-slate-200/80 overflow-hidden">
+                    <summary class="px-3.5 py-2.5 cursor-pointer select-none flex items-center justify-between gap-2 text-xs font-semibold text-slate-700 hover:text-emerald-700">
+                        <span class="flex items-center gap-1.5">
+                            <i data-lucide="video" class="w-3.5 h-3.5 text-rose-500"></i>
+                            <span>แนบลิงก์วิดีโอท่าฝึก (YouTube / คลิปสาธิต)</span>
+                            <span id="line-video-links-badge" class="px-1.5 py-0.5 rounded-full bg-white border border-slate-200 text-[10px] font-medium text-slate-500">ไม่บังคับ</span>
+                        </span>
+                        <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-slate-400 group-open:rotate-180 transition-transform"></i>
+                    </summary>
+                    <div class="px-3.5 pb-3.5 pt-1 border-t border-slate-100 space-y-2">
+                        <p class="text-[11px] text-slate-500">วางลิงก์คลิปท่าฝึก ระบบจะแทรกบรรทัด <b>"ดูคลิปท่าฝึก: ..."</b> ใต้ท่านั้นให้อัตโนมัติ และจำไว้ใช้ครั้งถัดไป</p>
+                        <div id="line-video-links-list" class="space-y-2"></div>
+                    </div>
+                </details>
+
+                <div class="space-y-1.5">
+                    <div class="flex items-center justify-between gap-2">
+                        <label for="line-share-text" class="text-xs font-semibold text-slate-700">ข้อความที่จะส่งให้คนไข้ / ญาติ (แก้ไขเพิ่มเติมได้)</label>
+                        <button type="button" onclick="regenerateLineShareMessage()" class="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-semibold text-blue-600 hover:bg-blue-50 transition-colors">
+                            <i data-lucide="refresh-cw" class="w-3 h-3"></i> สร้างข้อความใหม่
+                        </button>
+                    </div>
+                    <textarea id="line-share-text" rows="13" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-emerald-500 outline-none text-xs sm:text-sm leading-relaxed font-sans"></textarea>
+                </div>
             </div>
             <div class="px-4 py-3 border-t border-slate-100 bg-slate-50/70 flex flex-wrap items-center justify-end gap-2">
-                <button type="button" onclick="copyLineShareText()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-100 text-slate-700 text-xs font-semibold"><i data-lucide="copy" class="w-3.5 h-3.5"></i> คัดลอกข้อความ</button>
-                <button type="button" onclick="shareViaWebShare('line-share-text','สรุปการทำกายภาพบำบัด - HomeyPT')" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-blue-200 bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-semibold"><i data-lucide="share" class="w-3.5 h-3.5"></i> แชร์ผ่านมือถือ</button>
-                <button type="button" onclick="sendViaLineApp()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#06C755] hover:bg-[#05b34c] text-white text-xs font-bold shadow-sm"><i data-lucide="send" class="w-3.5 h-3.5"></i> เปิดส่งเข้า LINE</button>
+                <button type="button" onclick="sendViaLineApp()" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl border border-[#06C755]/40 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs sm:text-sm font-semibold transition-colors">
+                    <i data-lucide="external-link" class="w-3.5 h-3.5 text-[#06C755]"></i> เปิด LINE
+                </button>
+                <button type="button" onclick="copyLineShareText()" class="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#06C755] hover:bg-[#05b34c] text-white text-xs sm:text-sm font-bold shadow-sm transition-colors">
+                    <i data-lucide="copy" class="w-4 h-4"></i> คัดลอกข้อความ (ส่ง LINE)
+                </button>
             </div>
         </div>
     </div>
@@ -7884,6 +7922,8 @@ service cloud.firestore {
             document.getElementById('t-resistance').value = t.resistance || '';
             document.getElementById('t-rpe').value = (t.rpe !== null && t.rpe !== undefined) ? t.rpe : '';
             document.getElementById('t-note').value = t.note || '';
+            const vidEl = document.getElementById('t-video-url');
+            if (vidEl) vidEl.value = t.videoUrl || (typeof getSavedExerciseVideoUrl === 'function' ? getSavedExerciseVideoUrl(t.exercise) : '') || '';
             resetTreatmentMediaState();
             existingTreatmentMedia = Array.isArray(t.media) ? t.media.map(m => ({ ...m })) : [];
             renderTreatmentMediaPreview();
@@ -7892,7 +7932,7 @@ service cloud.firestore {
             const formDet = document.getElementById('treatment-form-details');
             if (formDet) formDet.open = true;
             const extraDet = document.getElementById('t-extra-details');
-            if (extraDet) extraDet.open = Boolean(t.resistance || t.note || (t.media && t.media.length));
+            if (extraDet) extraDet.open = Boolean(t.videoUrl || t.resistance || t.note || (t.media && t.media.length));
             const form = document.getElementById('treatment-form-details') || document.getElementById('treatment-form');
             if (form) form.scrollIntoView({ behavior: 'smooth', block: 'start' });
         }
@@ -7902,6 +7942,8 @@ service cloud.firestore {
             document.getElementById('treatment-form').reset();
             document.getElementById('t-edit-id').value = '';
             document.getElementById('t-date').value = todayISO();
+            const vidEl = document.getElementById('t-video-url');
+            if (vidEl) vidEl.value = '';
             resetTreatmentMediaState();
             updateTreatmentVolumePreview();
             updateTreatmentFormModeUI(false);
@@ -8172,6 +8214,10 @@ service cloud.firestore {
             }
 
             const weightVal = document.getElementById('t-weight').value;
+            const rawVideoUrl = (document.getElementById('t-video-url')?.value || '').trim();
+            if (rawVideoUrl && typeof saveExerciseVideoUrlToLibrary === 'function') {
+                saveExerciseVideoUrlToLibrary(exerciseName, rawVideoUrl);
+            }
             const entry = {
                 id: treatmentId,
                 date: document.getElementById('t-date').value,
@@ -8182,6 +8228,7 @@ service cloud.firestore {
                 resistance: document.getElementById('t-resistance').value.trim(),
                 rpe: document.getElementById('t-rpe').value !== '' ? parseInt(document.getElementById('t-rpe').value, 10) : null,
                 note: document.getElementById('t-note').value.trim(),
+                videoUrl: rawVideoUrl,
                 media: uploadedMedia
             };
 
@@ -8201,6 +8248,8 @@ service cloud.firestore {
             document.getElementById('treatment-form').reset();
             document.getElementById('t-edit-id').value = '';
             document.getElementById('t-date').value = todayISO();
+            const vidEl = document.getElementById('t-video-url');
+            if (vidEl) vidEl.value = '';
             document.getElementById('treat-chart-filter').value = exerciseName;
             resetTreatmentMediaState();
             updateTreatmentVolumePreview();
@@ -8229,6 +8278,7 @@ service cloud.firestore {
                 weight: (t.weight !== null && t.weight !== undefined && t.weight !== '') ? parseFloat(t.weight) : null,
                 resistance: t.resistance || '',
                 rpe: (t.rpe !== null && t.rpe !== undefined) ? t.rpe : null,
+                videoUrl: t.videoUrl || (typeof getSavedExerciseVideoUrl === 'function' ? getSavedExerciseVideoUrl(t.exercise) : '') || '',
                 note: ''
             }));
             if (!p.treatments) p.treatments = [];
@@ -9921,59 +9971,520 @@ service cloud.firestore {
                 list.map(item => `<button type="button" onclick="appendQuickNote('${item.text.replace(/'/g, "\\'")}')" class="px-2 py-0.5 rounded-lg border border-blue-200/80 bg-blue-50/50 hover:bg-blue-100 text-blue-800 transition-colors">+ ${escapeHtml(item.label)}</button>`).join('');
         }
 
-        // --- 3. One-tap LINE Summary & HEP Share ---
-        function openLineShareModal() {
-            const p = patients.find(x => x.id === currentPatientId);
-            if (!p) return;
+        // --- 3. One-tap LINE Summary & HEP Share (Plain-Language + Video URL Library) ---
+        const PT_EXERCISE_PLAIN_DICT = {
+            'sit-to-stand': 'ลุกจากเก้าอี้แล้วยืน',
+            'sit to stand': 'ลุกจากเก้าอี้แล้วยืน',
+            'sts': 'ลุกจากเก้าอี้แล้วยืน',
+            'step-up / step-down': 'ก้าวขึ้น-ลงบันไดเตี้ย',
+            'step up / step down': 'ก้าวขึ้น-ลงบันไดเตี้ย',
+            'step-up': 'ก้าวขึ้นบันไดเตี้ย',
+            'step-down': 'ก้าวลงบันไดเตี้ย',
+            'leg extension': 'เตะขาตรง',
+            'knee extension': 'เตะขาเหยียดเข่าตรง',
+            'heel slide': 'งอ-เหยียดเข่าบนเตียง',
+            'heel slides': 'งอ-เหยียดเข่าบนเตียง',
+            'quad set': 'เกร็งกล้ามเนื้อต้นขาหน้า',
+            'isometric quad': 'เกร็งกล้ามเนื้อต้นขาหน้า',
+            'q-set': 'เกร็งกล้ามเนื้อต้นขาหน้า',
+            'straight leg raise (slr)': 'ยกขาตรง',
+            'straight leg raise': 'ยกขาตรง',
+            'slr': 'ยกขาตรง',
+            'bridging': 'ยกสะโพกขึ้นบนเตียง',
+            'bridge': 'ยกสะโพกขึ้นบนเตียง',
+            'gait training': 'ฝึกเดิน',
+            'mini-squat': 'ย่อเข่าเล็กน้อย',
+            'mini squat': 'ย่อเข่าเล็กน้อย',
+            'heel raise (standing)': 'ยืนเขย่งปลายเท้า',
+            'heel raise': 'ยืนเขย่งปลายเท้า',
+            'calf raise': 'ยืนเขย่งปลายเท้า',
+            'hip abduction': 'กางขาออกด้านข้าง',
+            'hip flexion': 'ยกเข่า/งอสะโพก',
+            'hip extension': 'เหยียดขาไปด้านหลัง',
+            'tandem stance': 'ยืนต่อเท้าทรงตัว',
+            'single-leg stance': 'ยืนทรงตัวขาเดียว',
+            'single leg stance': 'ยืนทรงตัวขาเดียว',
+            'marching in place': 'ย่ำเท้าอยู่กับที่',
+            'ankle pump': 'กระดกข้อเท้าขึ้น-ลง',
+            'ankle pumps': 'กระดกข้อเท้าขึ้น-ลง',
+            'clamshell': 'นอนตะแคงกางเข่าบริหารสะโพก',
+            'hamstring curl': 'งอเข่าพับขาไปด้านหลัง',
+            'hamstring stretch': 'ยืดกล้ามเนื้อต้นขาด้านหลัง',
+            'calf stretch': 'ยืดกล้ามเนื้อน่อง',
+            'wall slide': 'พิงกำแพงย่อเข่าเบาๆ'
+        };
+
+        const PT_TERM_PLAIN_REPLACEMENTS = [
+            { pattern: /\bSit[\s-]+to[\s-]+stand\b/gi, plain: 'ลุกจากเก้าอี้แล้วยืน' },
+            { pattern: /\bStep[\s-]+up\s*\/\s*Step[\s-]+down\b/gi, plain: 'ก้าวขึ้น-ลงบันไดเตี้ย' },
+            { pattern: /\bLeg\s+extension\b/gi, plain: 'เตะขาตรง' },
+            { pattern: /\bHeel\s+slides?\b/gi, plain: 'งอ-เหยียดเข่าบนเตียง' },
+            { pattern: /\b(?:Isometric\s+Quad|Quad\s+sets?)\b/gi, plain: 'เกร็งกล้ามเนื้อต้นขาหน้า' },
+            { pattern: /\bStraight\s+Leg\s+Raise\s*(?:\(SLR\))?\b/gi, plain: 'ยกขาตรง' },
+            { pattern: /\bSLR\b/g, plain: 'ยกขาตรง' },
+            { pattern: /\bBridging\b/gi, plain: 'ยกสะโพกขึ้นบนเตียง' },
+            { pattern: /\bGait\s+training\b/gi, plain: 'ฝึกเดิน' },
+            { pattern: /\bAnkle\s+pumps?\b/gi, plain: 'กระดกข้อเท้าขึ้น-ลง' },
+            { pattern: /\bHeel\s+raises?\b/gi, plain: 'ยืนเขย่งปลายเท้า' },
+            { pattern: /\bMini[\s-]+squats?\b/gi, plain: 'ย่อเข่าเล็กน้อย' },
+            { pattern: /\b30\s*STS\b/gi, plain: 'ลุก-นั่งจากเก้าอี้ใน 30 วินาที' },
+            { pattern: /\b5x\s*STS\b/gi, plain: 'ลุก-นั่ง 5 ครั้ง' },
+            { pattern: /\bTUG\b/g, plain: 'เวลาลุกเดิน' },
+            { pattern: /\bBBS\b/g, plain: 'คะแนนการทรงตัว' },
+            { pattern: /\bFRT\b/g, plain: 'ระยะเอื้อมมือทรงตัว' },
+            { pattern: /\b(?:NPRS|VAS|Pain\s*score|Pain)\b/gi, plain: 'ระดับอาการปวด' },
+            { pattern: /\b(?:AROM|PROM|ROM)\b/g, plain: 'องศาการขยับข้อ' },
+            { pattern: /\bMMT\b/g, plain: 'กำลังกล้ามเนื้อ' },
+            { pattern: /\bHEP\b/g, plain: 'การบ้านท่าออกกำลังกาย' },
+            { pattern: /\bNWB\b/g, plain: 'ห้ามลงน้ำหนักขาข้างที่ผ่าตัด' },
+            { pattern: /\bTTWB\b/g, plain: 'แตะปลายเท้าพยุงเบาๆ' },
+            { pattern: /\bPWB\b/g, plain: 'ลงน้ำหนักบางส่วนตามแพทย์สั่ง' },
+            { pattern: /\bWBAT\b/g, plain: 'ลงน้ำหนักเท่าที่ไม่ปวด' },
+            { pattern: /\bFWB\b/g, plain: 'ลงน้ำหนักได้เต็มที่' }
+        ];
+
+        const EXERCISE_VIDEO_LIB_KEY = 'homeypt_exercise_video_library_v1';
+
+        function loadExerciseVideoLibrary() {
+            try {
+                const raw = localStorage.getItem(EXERCISE_VIDEO_LIB_KEY);
+                const parsed = raw ? JSON.parse(raw) : {};
+                return (parsed && typeof parsed === 'object') ? parsed : {};
+            } catch (_) {
+                return {};
+            }
+        }
+
+        function normalizeExerciseLibKey(name) {
+            return String(name || '').trim().toLowerCase().replace(/\s+/g, ' ');
+        }
+
+        function getSavedExerciseVideoUrl(exerciseName) {
+            const key = normalizeExerciseLibKey(exerciseName);
+            if (!key) return '';
+            const lib = loadExerciseVideoLibrary();
+            return String(lib[key] || '').trim();
+        }
+
+        function saveExerciseVideoUrlToLibrary(exerciseName, videoUrl) {
+            const key = normalizeExerciseLibKey(exerciseName);
+            if (!key) return;
+            const lib = loadExerciseVideoLibrary();
+            const clean = String(videoUrl || '').trim();
+            if (clean) lib[key] = clean;
+            else delete lib[key];
+            try { localStorage.setItem(EXERCISE_VIDEO_LIB_KEY, JSON.stringify(lib)); } catch (_) {}
+        }
+
+        function autoFillExerciseVideoUrl(exerciseName) {
+            const vidEl = document.getElementById('t-video-url');
+            if (!vidEl || vidEl.value.trim()) return;
+            const saved = getSavedExerciseVideoUrl(exerciseName);
+            if (saved) vidEl.value = saved;
+        }
+
+        function toPlainExerciseName(rawName) {
+            const clean = String(rawName || '').trim();
+            if (!clean) return '';
+            const lower = clean.toLowerCase().replace(/\s+/g, ' ');
+            if (PT_EXERCISE_PLAIN_DICT[lower]) return PT_EXERCISE_PLAIN_DICT[lower];
+            // Partial match when clinician typed side/modifier e.g. "SLR ขวา" or "Heel slide Lt."
+            for (const [k, plain] of Object.entries(PT_EXERCISE_PLAIN_DICT)) {
+                if (k.length >= 4 && lower.includes(k)) {
+                    const rest = clean.replace(new RegExp(k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'ig'), '').trim();
+                    const cleanedRest = toPlainClinicalText(rest).replace(/^[-–—•():,\s]+|[-–—•():,\s]+$/g, '').trim();
+                    return cleanedRest ? `${plain} (${cleanedRest})` : plain;
+                }
+            }
+            return toPlainClinicalText(clean);
+        }
+
+        function toPlainClinicalText(text) {
+            let out = String(text || '').trim();
+            if (!out) return '';
+            // Strip SOAP technical tags like [S], [O], [A], [P]
+            out = out.replace(/\[(?:S|O|A|P)\]\s*/gi, '');
+            out = out.replace(/\bLt\.?\b/g, 'ข้างซ้าย').replace(/\bRt\.?\b/g, 'ข้างขวา');
+            PT_TERM_PLAIN_REPLACEMENTS.forEach(({ pattern, plain }) => {
+                out = out.replace(pattern, plain);
+            });
+            return out.replace(/\s{2,}/g, ' ').trim();
+        }
+
+        function resolveTreatmentVideoUrl(t) {
+            if (!t) return '';
+            const direct = String(t.videoUrl || t.mediaLink || '').trim();
+            if (direct) return direct;
+            if (Array.isArray(t.media)) {
+                const linkItem = t.media.find(m => m && m.source === 'link' && /^https?:\/\/\S+/i.test(String(m.url || '')));
+                if (linkItem) return String(linkItem.url).trim();
+            }
+            return getSavedExerciseVideoUrl(t.exercise || t.name || '');
+        }
+
+        let _lineShareSourceContext = 'auto';
+
+        function collectActiveVisitContextForLine(p) {
             const visits = [...(p.visits || [])].sort((a, b) => new Date(a.date) - new Date(b.date));
-            const latest = visits[visits.length - 1];
-            const treatments = [...(p.treatments || [])].sort((a, b) => new Date(b.date || 0) - new Date(a.date || 0));
+            const visitPane = document.getElementById('detail-pane-visit');
+            const isVisitPaneVisible = (_lineShareSourceContext === 'visit-form') || (visitPane && !visitPane.classList.contains('hidden'));
+            const editId = document.getElementById('v-edit-id')?.value || editingVisitId;
+
+            if (isVisitPaneVisible) {
+                const formDate = (document.getElementById('v-date')?.value || '').trim();
+                const formSubj = (document.getElementById('v-subjective-note')?.value || '').trim();
+                const formPainRaw = document.getElementById('v-pain')?.value;
+                const formTugRaw = document.getElementById('v-tug')?.value;
+                const formTugDev = (document.getElementById('v-tug-device')?.value || '').trim();
+                const formStsRaw = document.getElementById('v-30sts')?.value;
+                const formBbsRaw = document.getElementById('v-bbs')?.value;
+                const formGaitSpdRaw = document.getElementById('v-gait-speed')?.value;
+                const formNextDate = (document.getElementById('v-next-date')?.value || '').trim();
+                const formNote = (document.getElementById('v-note')?.value || '').trim();
+                const hasLiveInput = Boolean(
+                    formSubj || formNote || formNextDate ||
+                    (formPainRaw !== '' && formPainRaw !== undefined) ||
+                    (formTugRaw !== '' && formTugRaw !== undefined) ||
+                    (formStsRaw !== '' && formStsRaw !== undefined) ||
+                    (formBbsRaw !== '' && formBbsRaw !== undefined)
+                );
+
+                if (editId) {
+                    const idx = visits.findIndex(v => v.id === editId);
+                    const base = idx !== -1 ? visits[idx] : {};
+                    const prev = idx > 0 ? visits[idx - 1] : null;
+                    const draft = {
+                        ...base,
+                        date: formDate || base.date || todayISO(),
+                        subjectiveNote: formSubj || base.subjectiveNote || base.moduleData?.subjectiveNote || '',
+                        pain: (formPainRaw !== '' && formPainRaw !== undefined) ? Number(formPainRaw) : (base.pain ?? null),
+                        tug: (formTugRaw !== '' && formTugRaw !== undefined) ? Number(formTugRaw) : (base.tug ?? null),
+                        tugDevice: formTugDev || base.tugDevice || '',
+                        sts30: (formStsRaw !== '' && formStsRaw !== undefined) ? Number(formStsRaw) : (base.sts30 ?? null),
+                        bbs: (formBbsRaw !== '' && formBbsRaw !== undefined) ? Number(formBbsRaw) : (base.bbs ?? null),
+                        gaitSpeed: (formGaitSpdRaw !== '' && formGaitSpdRaw !== undefined) ? Number(formGaitSpdRaw) : (base.gaitSpeed ?? null),
+                        nextVisitDate: formNextDate || base.nextVisitDate || base.nextDate || '',
+                        note: formNote || base.note || '',
+                        moduleData: { ...(base.moduleData || {}), ...(typeof emrModuleData === 'object' ? emrModuleData : {}) }
+                    };
+                    return { current: draft, prev };
+                }
+
+                if (hasLiveInput) {
+                    const latestSaved = visits[visits.length - 1] || null;
+                    const prev = (latestSaved && latestSaved.date === formDate)
+                        ? (visits.length >= 2 ? visits[visits.length - 2] : null)
+                        : latestSaved;
+                    const draft = {
+                        date: formDate || todayISO(),
+                        subjectiveNote: formSubj,
+                        pain: (formPainRaw !== '' && formPainRaw !== undefined) ? Number(formPainRaw) : null,
+                        tug: (formTugRaw !== '' && formTugRaw !== undefined) ? Number(formTugRaw) : null,
+                        tugDevice: formTugDev,
+                        sts30: (formStsRaw !== '' && formStsRaw !== undefined) ? Number(formStsRaw) : null,
+                        bbs: (formBbsRaw !== '' && formBbsRaw !== undefined) ? Number(formBbsRaw) : null,
+                        gaitSpeed: (formGaitSpdRaw !== '' && formGaitSpdRaw !== undefined) ? Number(formGaitSpdRaw) : null,
+                        nextVisitDate: formNextDate,
+                        note: formNote,
+                        moduleData: { ...(typeof emrModuleData === 'object' ? emrModuleData : {}) }
+                    };
+                    return { current: draft, prev };
+                }
+            }
+
+            const current = visits[visits.length - 1] || null;
+            const prev = visits.length >= 2 ? visits[visits.length - 2] : null;
+            return { current, prev };
+        }
+
+        function getDeduplicatedLatestExercisesForLine(p, targetDate) {
+            const all = [...(p.treatments || [])].filter(t => String(t.exercise || t.name || '').trim());
+            if (!all.length) return { date: '', items: [] };
+            all.sort((a, b) => new Date(a.date || 0) - new Date(b.date || 0));
+            const hasExactDate = targetDate && all.some(t => t.date === targetDate);
+            const chosenDate = hasExactDate ? targetDate : all[all.length - 1].date;
+            const session = all.filter(t => t.date === chosenDate);
+
+            // Deduplicate repeated exercises in the latest session (combining duplicate sets or keeping best dose + videoUrl)
+            const map = new Map();
+            session.forEach(t => {
+                const rawName = String(t.exercise || t.name || '').trim();
+                if (!rawName) return;
+                const key = normalizeExerciseLibKey(rawName);
+                const sets = Number(t.sets) || 0;
+                const reps = Number(t.reps) || 0;
+                const weight = (t.weight !== null && t.weight !== undefined && t.weight !== '' && Number(t.weight) > 0) ? Number(t.weight) : null;
+                const resistance = String(t.resistance || '').trim();
+                const videoUrl = resolveTreatmentVideoUrl(t);
+                if (!map.has(key)) {
+                    map.set(key, {
+                        key,
+                        rawName,
+                        plainName: toPlainExerciseName(rawName),
+                        sets,
+                        reps,
+                        weight,
+                        resistance,
+                        videoUrl,
+                        entryIds: [t.id].filter(Boolean),
+                        sameDoseCount: 1
+                    });
+                } else {
+                    const g = map.get(key);
+                    if (t.id) g.entryIds.push(t.id);
+                    if (!g.videoUrl && videoUrl) g.videoUrl = videoUrl;
+                    if (!g.resistance && resistance) g.resistance = resistance;
+                    if (g.reps === reps && g.weight === weight && sets > 0 && g.sets > 0) {
+                        g.sets += sets;
+                    } else {
+                        g.sameDoseCount += 1;
+                        if (sets > g.sets) g.sets = sets;
+                        if (reps > g.reps) g.reps = reps;
+                        if (weight && (!g.weight || weight > g.weight)) g.weight = weight;
+                    }
+                }
+            });
+            return { date: chosenDate, items: [...map.values()] };
+        }
+
+        function buildPlainPrecautionsForLine(p, currentVisit) {
+            const notes = [];
+            const rawPrec = String(p.precautions || '').trim();
+            const under = String(p.underlying || '').toLowerCase();
+            const ct = String(p.caseType || '').toLowerCase();
+
+            if (rawPrec) {
+                notes.push(toPlainClinicalText(rawPrec));
+            }
+            if (/\bht\b|hypertension|ความดัน/i.test(under) && !/ความดัน/.test(rawPrec)) {
+                notes.push('ระวังความดันสูง หลีกเลี่ยงการกลั้นหายใจตอนออกแรง');
+            }
+            const tugNum = (currentVisit && currentVisit.tug !== null && currentVisit.tug !== undefined && currentVisit.tug !== '') ? Number(currentVisit.tug) : null;
+            const bbsNum = (currentVisit && currentVisit.bbs !== null && currentVisit.bbs !== undefined && currentVisit.bbs !== '') ? Number(currentVisit.bbs) : null;
+            if (((tugNum !== null && tugNum > 12) || (bbsNum !== null && bbsNum < 45)) && !/ล้ม/.test(rawPrec)) {
+                notes.push('ระวังการล้ม ควรมีผู้ดูแลอยู่ใกล้ชิดขณะฝึกยืนหรือเดิน');
+            }
+            if (p.weightBearing && /^postop_/.test(ct)) {
+                const wbPlain = toPlainClinicalText(p.weightBearing);
+                if (wbPlain && !rawPrec.includes(p.weightBearing)) {
+                    notes.push(`การลงน้ำหนัก: ${wbPlain}`);
+                }
+            }
+            return [...new Set(notes.filter(Boolean))];
+        }
+
+        function buildPlainLineSummaryText(p) {
+            const { current, prev } = collectActiveVisitContextForLine(p);
+            const visitDateStr = current?.date ? formatDateTH(current.date) : formatDateTH(todayISO());
+            const cleanPatientName = String(p.name || '').trim().replace(/^คุณ\s*/, '');
 
             const lines = [];
-            lines.push(`📋 สรุปการทำกายภาพบำบัดเยี่ยมบ้าน (HomeyPT)`);
-            lines.push(`ผู้รับบริการ: คุณ${p.name}`);
-            if (latest?.date) lines.push(`วันที่ตรวจ: ${formatDateTH(latest.date)}`);
-            if (therapistProfile?.name) lines.push(`นักกายภาพบำบัด: ${therapistProfile.name}${therapistProfile.license ? ` (${therapistProfile.license})` : ''}`);
+            // 1. Greeting
+            lines.push(`สวัสดีครับ สรุปผลการทำกายภาพบำบัดของคุณ${cleanPatientName} วันที่ ${visitDateStr}`);
 
-            if (latest) {
-                const metrics = [];
-                if (latest.pain !== null && latest.pain !== undefined && latest.pain !== '') metrics.push(`ระดับปวด ${latest.pain}/10`);
-                if (latest.tug !== null && latest.tug !== undefined && latest.tug !== '') metrics.push(`TUG ${latest.tug}s`);
-                if (latest.sts30 !== null && latest.sts30 !== undefined && latest.sts30 !== '') metrics.push(`30STS ${latest.sts30} ครั้ง`);
-                if (latest.bbs !== null && latest.bbs !== undefined && latest.bbs !== '') metrics.push(`BBS ${latest.bbs}/56`);
-                const md = latest.moduleData || {};
-                const rom = md.tka_rom || md.tha_rom || md.acl_rom || md.op_rom || latest.romNote;
-                if (rom) metrics.push(`ROM: ${rom}`);
-                if (metrics.length) lines.push(`\n📊 ผลประเมินวันนี้:\n• ${metrics.join(' | ')}`);
-                if (latest.note) lines.push(`\n📝 สรุปการรักษา/คำแนะนำ:\n${latest.note}`);
-                if (md.plan) lines.push(`\n🎯 เป้าหมาย/แผนการฝึก:\n${md.plan}`);
+            // 2. Today's symptoms & plain-language progress
+            const progressBullets = [];
+            const subjRaw = String(current?.subjectiveNote || current?.moduleData?.subjectiveNote || '').trim();
+            if (subjRaw) {
+                progressBullets.push(`• อาการที่แจ้งวันนี้: ${toPlainClinicalText(subjRaw)}`);
             }
 
-            // Latest Home Exercises (up to 5 unique recent exercises)
-            const seenEx = new Set();
-            const hepList = [];
-            treatments.forEach(t => {
-                const exName = String(t.exercise || t.name || '').trim();
-                if (!exName || seenEx.has(exName) || hepList.length >= 5) return;
-                seenEx.add(exName);
-                const dose = [t.sets ? `${t.sets} เซ็ต` : '', t.reps ? `${t.reps} ครั้ง` : '', t.weight ? `น้ำหนัก ${t.weight} กก.` : ''].filter(Boolean).join(' × ');
-                const link = t.mediaLink ? ` (วิดีโอ/รูป: ${t.mediaLink})` : '';
-                hepList.push(`• ${exName}${dose ? ` — ${dose}` : ''}${link}`);
+            const hasNum = v => v !== null && v !== undefined && v !== '' && Number.isFinite(Number(v));
+            if (current && hasNum(current.pain)) {
+                const curPain = Number(current.pain);
+                const prevPain = (prev && hasNum(prev.pain)) ? Number(prev.pain) : null;
+                if (curPain === 0) {
+                    progressBullets.push(prevPain && prevPain > 0
+                        ? `• วันนี้อาการปวดหายไป (0/10 ลดลงจากครั้งก่อนที่ ${prevPain}/10)`
+                        : `• วันนี้ไม่มีอาการปวด (0/10)`);
+                } else if (prevPain !== null && curPain < prevPain) {
+                    progressBullets.push(`• วันนี้ระดับอาการปวดลดลง เหลือระดับ ${curPain}/10 (จากครั้งก่อน ${prevPain}/10)`);
+                } else if (prevPain !== null && curPain === prevPain) {
+                    progressBullets.push(`• ระดับอาการปวดคงที่ อยู่ที่ ${curPain}/10`);
+                } else {
+                    progressBullets.push(`• ระดับอาการปวดวันนี้ อยู่ที่ ${curPain}/10`);
+                }
+            }
+
+            if (current && hasNum(current.tug)) {
+                const curTug = Number(current.tug);
+                const prevTug = (prev && hasNum(prev.tug)) ? Number(prev.tug) : null;
+                const devTxt = current.tugDevice ? ` (ใช้${toPlainClinicalText(current.tugDevice)})` : '';
+                if (prevTug !== null && curTug < prevTug) {
+                    progressBullets.push(`• ลุกเดินได้คล่องและเร็วขึ้น ใช้เวลา ${curTug} วินาที${devTxt} (ดีขึ้นจาก ${prevTug} วินาที)`);
+                } else {
+                    progressBullets.push(`• เวลาลุกเดินทำได้ ${curTug} วินาที${devTxt}`);
+                }
+            }
+
+            if (current && hasNum(current.sts30)) {
+                const curSts = Number(current.sts30);
+                const prevSts = (prev && hasNum(prev.sts30)) ? Number(prev.sts30) : null;
+                if (prevSts !== null && curSts > prevSts) {
+                    progressBullets.push(`• กำลังขาลุก-นั่งแข็งแรงขึ้น ทำได้ ${curSts} ครั้งใน 30 วินาที (เพิ่มขึ้นจาก ${prevSts} ครั้ง)`);
+                } else {
+                    progressBullets.push(`• ลุก-นั่งจากเก้าอี้ใน 30 วินาที ทำได้ ${curSts} ครั้ง`);
+                }
+            }
+
+            if (current && hasNum(current.bbs)) {
+                const curBbs = Number(current.bbs);
+                const prevBbs = (prev && hasNum(prev.bbs)) ? Number(prev.bbs) : null;
+                if (prevBbs !== null && curBbs > prevBbs) {
+                    progressBullets.push(`• การทรงตัวดีขึ้น ได้ ${curBbs}/56 คะแนน (เพิ่มขึ้นจาก ${prevBbs} คะแนน)`);
+                } else {
+                    progressBullets.push(`• คะแนนการทรงตัวอยู่ที่ ${curBbs}/56 คะแนน`);
+                }
+            }
+
+            const md = current?.moduleData || {};
+            const romRaw = md.tka_rom || md.tha_rom || md.acl_rom || md.op_rom || current?.romNote || '';
+            if (String(romRaw).trim()) {
+                progressBullets.push(`• องศาการขยับข้อ: ${toPlainClinicalText(romRaw)}`);
+            }
+
+            const noteRaw = String(current?.note || md.plan || '').trim();
+            if (noteRaw) {
+                progressBullets.push(`• สรุปการดูแลวันนี้: ${toPlainClinicalText(noteRaw)}`);
+            }
+
+            if (progressBullets.length > 0) {
+                lines.push(`\nอาการและความก้าวหน้าวันนี้:\n${progressBullets.join('\n')}`);
+            }
+
+            // 3. Home Exercise Program (deduplicated + plain-language + videoUrl)
+            const hepData = getDeduplicatedLatestExercisesForLine(p, current?.date || '');
+            if (hepData.items.length > 0) {
+                const hepLines = hepData.items.map((item, idx) => {
+                    const doseParts = [];
+                    if (item.sets > 0 && item.reps > 0) doseParts.push(`ทำ ${item.sets} เซ็ต เซ็ตละ ${item.reps} ครั้ง`);
+                    else if (item.sets > 0) doseParts.push(`ทำ ${item.sets} เซ็ต`);
+                    else if (item.reps > 0) doseParts.push(`ทำ ${item.reps} ครั้ง`);
+                    if (item.weight) doseParts.push(`น้ำหนัก ${item.weight} กก.`);
+                    if (item.resistance) doseParts.push(toPlainClinicalText(item.resistance));
+                    const doseStr = doseParts.length ? ` — ${doseParts.join(' ')}` : '';
+                    let row = `${idx + 1}. ${item.plainName}${doseStr}`;
+                    if (item.videoUrl) {
+                        row += `\n   ดูคลิปท่าฝึก: ${item.videoUrl}`;
+                    }
+                    return row;
+                });
+                lines.push(`\nการบ้าน / ท่าออกกำลังกายที่ต้องทำ:\n${hepLines.join('\n')}`);
+            }
+
+            // 4. Next Appointment Date
+            const allVisits = [...(p.visits || [])].sort((a, b) => new Date(a.date) - new Date(b.date));
+            const nextDateRaw = String(
+                current?.nextVisitDate ||
+                current?.nextDate ||
+                [...allVisits].reverse().find(v => v.nextVisitDate || v.nextDate)?.nextVisitDate ||
+                [...allVisits].reverse().find(v => v.nextDate)?.nextDate ||
+                ''
+            ).trim();
+            if (nextDateRaw) {
+                lines.push(`\nนัดเจอกันครั้งถัดไป: วันที่ ${formatDateTH(nextDateRaw)}`);
+            }
+
+            // 5. Precautions (only if present)
+            const precList = buildPlainPrecautionsForLine(p, current);
+            if (precList.length > 0) {
+                lines.push(`\nข้อควรระวัง:\n${precList.map(x => `• ${x}`).join('\n')}`);
+            }
+
+            // 6. Friendly sign-off (uses therapistProfile if customized, defaulting to กภ.ธนกฤต ทองเรือง (ก.15047))
+            const ptName = (therapistProfile && String(therapistProfile.name || '').trim())
+                ? String(therapistProfile.name).trim()
+                : 'กภ.ธนกฤต ทองเรือง';
+            const ptLic = (therapistProfile && String(therapistProfile.license || '').trim())
+                ? String(therapistProfile.license).trim()
+                : 'ก.15047';
+            const signOff = ptName.includes(ptLic) ? ptName : `${ptName} (${ptLic})`;
+            lines.push(`\nหากมีอาการปวดผิดปกติหรือข้อสงสัย สามารถทักสอบถามได้ตลอดครับ — ${signOff}`);
+
+            return lines.join('\n');
+        }
+
+        function renderLineExerciseVideoInputs(p) {
+            const panel = document.getElementById('line-video-links-panel');
+            const listEl = document.getElementById('line-video-links-list');
+            const badgeEl = document.getElementById('line-video-links-badge');
+            if (!panel || !listEl) return;
+            const { current } = collectActiveVisitContextForLine(p);
+            const hepData = getDeduplicatedLatestExercisesForLine(p, current?.date || '');
+            if (!hepData.items.length) {
+                panel.classList.add('hidden');
+                listEl.innerHTML = '';
+                return;
+            }
+            panel.classList.remove('hidden');
+            const linkedCount = hepData.items.filter(x => Boolean(x.videoUrl)).length;
+            if (badgeEl) {
+                badgeEl.textContent = linkedCount > 0 ? `แนบแล้ว ${linkedCount}/${hepData.items.length} ท่า` : `${hepData.items.length} ท่า`;
+                badgeEl.className = linkedCount > 0
+                    ? 'px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-[10px] font-semibold'
+                    : 'px-1.5 py-0.5 rounded-full bg-white border border-slate-200 text-[10px] font-medium text-slate-500';
+            }
+            listEl.innerHTML = hepData.items.map((item, idx) => `
+                <div class="flex flex-col sm:flex-row sm:items-center gap-1.5 bg-white rounded-lg p-2 border border-slate-200/70">
+                    <div class="sm:w-44 shrink-0 min-w-0">
+                        <p class="text-xs font-semibold text-slate-700 truncate">${idx + 1}. ${escapeHtml(item.plainName)}</p>
+                        ${item.plainName !== item.rawName ? `<p class="text-[10px] text-slate-400 truncate">${escapeHtml(item.rawName)}</p>` : ''}
+                    </div>
+                    <input
+                        type="url"
+                        value="${escapeHtml(item.videoUrl || '')}"
+                        data-raw-ex="${escapeHtml(item.rawName)}"
+                        onchange="updateExerciseVideoUrlFromLineModal(this)"
+                        placeholder="วางลิงก์ YouTube / คลิปสาธิตท่านี้..."
+                        class="flex-1 px-2.5 py-1.5 rounded-lg border border-slate-200 focus:border-emerald-500 outline-none text-xs"
+                    >
+                </div>
+            `).join('');
+        }
+
+        function updateExerciseVideoUrlFromLineModal(inputEl) {
+            if (!inputEl) return;
+            const rawEx = inputEl.getAttribute('data-raw-ex') || '';
+            const url = (inputEl.value || '').trim();
+            if (url && !/^https?:\/\/\S+/i.test(url)) {
+                showToast('กรุณาวางลิงก์ที่ขึ้นต้นด้วย http:// หรือ https://', 'error');
+                return;
+            }
+            const p = patients.find(x => x.id === currentPatientId);
+            if (!p) return;
+            saveExerciseVideoUrlToLibrary(rawEx, url);
+            // Also update matching treatment entries on the patient so it persists in Firestore across devices
+            const targetKey = normalizeExerciseLibKey(rawEx);
+            let updated = false;
+            (p.treatments || []).forEach(t => {
+                if (normalizeExerciseLibKey(t.exercise || t.name || '') === targetKey) {
+                    t.videoUrl = url;
+                    updated = true;
+                }
             });
-            if (hepList.length) {
-                lines.push(`\n🏋️ โปรแกรมการฝึกที่บ้าน (HEP):\n${hepList.join('\n')}`);
+            if (updated) {
+                p.updatedAt = new Date().toISOString();
+                persistPatient(p);
             }
+            renderLineExerciseVideoInputs(p);
+            document.getElementById('line-share-text').value = buildPlainLineSummaryText(p);
+            showToast(url ? 'แนบลิงก์คลิปท่าฝึกในข้อความ LINE แล้ว' : 'ลบลิงก์คลิปท่าฝึกแล้ว');
+        }
 
-            if (p.precautions) {
-                lines.push(`\n⚠️ ข้อควรระวัง:\n${p.precautions}`);
-            }
+        function regenerateLineShareMessage() {
+            const p = patients.find(x => x.id === currentPatientId);
+            if (!p) return;
+            renderLineExerciseVideoInputs(p);
+            document.getElementById('line-share-text').value = buildPlainLineSummaryText(p);
+            showToast('อัปเดตข้อความสรุปใหม่แล้ว');
+        }
 
-            const nextVisit = [...visits].reverse().find(v => v.nextVisitDate)?.nextVisitDate;
-            if (nextVisit) {
-                lines.push(`\n📅 นัดเยี่ยมครั้งถัดไป: ${formatDateTH(nextVisit)}`);
-            }
-
-            document.getElementById('line-share-text').value = lines.join('\n');
+        function openLineShareModal(sourceContext = 'auto') {
+            const p = patients.find(x => x.id === currentPatientId);
+            if (!p) return;
+            _lineShareSourceContext = sourceContext || 'auto';
+            renderLineExerciseVideoInputs(p);
+            document.getElementById('line-share-text').value = buildPlainLineSummaryText(p);
             document.getElementById('line-share-modal').classList.remove('hidden');
             safeCreateIcons();
         }
@@ -9982,7 +10493,7 @@ service cloud.firestore {
             const text = document.getElementById('line-share-text')?.value || '';
             if (!text) return;
             copyTextToClipboard(text);
-            showToast('คัดลอกข้อความสรุปเรียบร้อย — วางใน LINE ได้เลย');
+            showToast('คัดลอกแล้ว นำไปวางใน LINE ได้เลย');
         }
 
         async function shareViaWebShare(textareaId, title) {
@@ -9995,14 +10506,19 @@ service cloud.firestore {
                 } catch (_) {}
             }
             copyTextToClipboard(text);
-            showToast('เบราว์เซอร์ไม่รองรับ Web Share — คัดลอกข้อความให้แล้วครับ');
+            showToast('คัดลอกแล้ว นำไปวางใน LINE ได้เลย');
         }
 
         function sendViaLineApp() {
             const text = document.getElementById('line-share-text')?.value || '';
             if (!text) return;
-            const url = `https://line.me/R/share?text=${encodeURIComponent(text)}`;
-            window.open(url, '_blank', 'noopener,noreferrer');
+            const encoded = encodeURIComponent(text);
+            const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || '');
+            if (isMobile) {
+                window.location.href = `line://msg/text/${encoded}`;
+            } else {
+                window.open(`https://line.me/R/msg/text/?${encoded}`, '_blank', 'noopener,noreferrer');
+            }
         }
 
         // --- 4. Auto-generated SOAP Note / Referral Report ---

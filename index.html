@@ -985,6 +985,12 @@
                             <!-- Standard Outcome Tool (rendered dynamically by renderEmrPanes) -->
                             <div id="emr-pane-outcome" class="emr-pane bg-white rounded-xl p-3.5 text-xs"></div>
 
+                            <!-- Diagnosis (Dx) -->
+                            <div class="space-y-1.5">
+                                <label for="v-diagnosis" class="block text-xs font-semibold text-slate-700">Diagnosis / การวินิจฉัยโรค (Dx)</label>
+                                <input type="text" id="v-diagnosis" oninput="visitFormDirty=true" placeholder="เช่น Stroke Lt. hemiparesis, OA Knee, Post-op TKA" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white focus:border-blue-500 outline-none text-sm">
+                            </div>
+
                             <!-- Clinical Impression / Problem List -->
                             <div class="space-y-1.5">
                                 <label for="v-assessment-note" class="block text-xs font-semibold text-slate-700">สรุปปัญหาหลัก / การวิเคราะห์ทางคลินิก (Clinical Impression / Problem List)</label>
@@ -4399,9 +4405,18 @@ service cloud.firestore {
                 return;
             }
 
+            const getPatientDx = (patient, sortedVisitsDesc) => {
+                const pDx = String(patient.diagnosis || '').trim();
+                if (pDx) return pDx;
+                const vWithDx = sortedVisitsDesc.find(v => String(v.diagnosis || '').trim());
+                return vWithDx ? String(vWithDx.diagnosis).trim() : '';
+            };
+
             const filtered = patients.filter(p => {
                 if (caseTypeFilter !== 'all' && normalizeCaseType(p.caseType) !== caseTypeFilter) return false;
-                const hay = [p.name, p.diagnosis, p.underlying, p.phone, p.address, p.presentHx, p.precautions].join(' ').toLowerCase();
+                const visitsDesc = p.visits ? [...p.visits].sort((a, b) => new Date(b.date) - new Date(a.date)) : [];
+                const dxText = getPatientDx(p, visitsDesc);
+                const hay = [p.name, dxText, p.underlying, p.phone, p.address, p.presentHx, p.precautions].join(' ').toLowerCase();
                 if (q && !hay.includes(q)) return false;
                 return true;
             });
@@ -4428,7 +4443,7 @@ service cloud.firestore {
                 const initial = escapeHtml((p.name || 'ผ').replace(/^(นาย|นางสาว|นาง|ด\.ช\.|ด\.ญ\.)/, '').trim().charAt(0) || 'ผ');
                 const mapsUrl = getGoogleMapsUrl(p);
                 const precautions = String(p.precautions || '').trim();
-                const diagnosis = String(p.diagnosis || '').trim();
+                const dxText = getPatientDx(p, visits);
                 return `
                     <div onclick="openPatientDetail('${escapeHtml(p.id)}')" class="bg-white rounded-2xl border border-slate-200 hover:border-blue-300 hover:shadow-sm p-5 sm:p-6 transition-all cursor-pointer flex flex-col justify-between gap-3.5">
                         ${precautions ? `
@@ -4448,7 +4463,7 @@ service cloud.firestore {
                                         ${visits.length === 0 ? `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-amber-50 text-amber-700 border border-amber-200/80">รอเยี่ยมครั้งแรก</span>` : ''}
                                     </div>
                                     <p class="text-sm text-slate-500 mt-0.5">${escapeHtml(p.gender || 'ไม่ระบุเพศ')} • ${p.age !== null && p.age !== undefined && p.age !== '' ? escapeHtml(p.age) + ' ปี' : 'ไม่ระบุอายุ'} • ${visits.length === 0 ? 'ยังไม่มี Visit' : `เยี่ยม ${visits.length} ครั้ง`}</p>
-                                    ${diagnosis ? `<p class="text-sm font-medium text-blue-700 mt-1 line-clamp-1">Dx: ${escapeHtml(diagnosis)}</p>` : ''}
+                                    ${dxText ? `<p class="text-sm font-bold text-blue-700 mt-1">Dx : ${escapeHtml(dxText)}</p>` : ''}
                                     <p class="text-sm text-slate-600 mt-0.5 truncate">${escapeHtml(p.underlying || 'ไม่ระบุโรคประจำตัว')}</p>
                                 </div>
                             </div>
@@ -5757,6 +5772,7 @@ service cloud.firestore {
             if (!form) return;
             form.reset();
 
+            const curPatientForDx = patients.find(x => x.id === currentPatientId);
             if (!v) {
                 document.getElementById('v-edit-id').value = '';
                 document.getElementById('v-date').value = todayISO();
@@ -5766,6 +5782,8 @@ service cloud.firestore {
                 if (sn) sn.value = '';
                 const an = document.getElementById('v-assessment-note');
                 if (an) an.value = '';
+                const dx = document.getElementById('v-diagnosis');
+                if (dx) dx.value = curPatientForDx?.diagnosis || '';
                 fillBodyMap(null);
                 fillSpecialtyData(null);
                 switchSpecialtyTab(getCurrentPatientCaseType());
@@ -5857,6 +5875,8 @@ service cloud.firestore {
             switchSpecialtyTab(isEditMode ? (v.specialty?.type || patientCaseType) : patientCaseType);
             populateEmrModule(v, isEditMode);
 
+            const dxEl = document.getElementById('v-diagnosis');
+            if (dxEl) dxEl.value = v.diagnosis || curPatientForDx?.diagnosis || '';
             const subjEl = document.getElementById('v-subjective-note');
             if (subjEl) subjEl.value = isEditMode ? (v.subjectiveNote || v.moduleData?.subjectiveNote || '') : '';
             const assessEl = document.getElementById('v-assessment-note');
@@ -7032,9 +7052,11 @@ service cloud.firestore {
                 if (l || r) mmt[m] = { l, r };
             });
 
+            const dxVal = (document.getElementById('v-diagnosis')?.value || '').trim();
             const visit = {
                 id: editId || ('v-' + Date.now()),
                 date: document.getElementById('v-date').value,
+                diagnosis: dxVal,
                 sts30: document.getElementById('v-30sts').value !== '' ? parseInt(document.getElementById('v-30sts').value, 10) : null,
                 tug: document.getElementById('v-tug').value !== '' ? parseFloat(document.getElementById('v-tug').value) : null,
                 tugDevice: document.getElementById('v-tug-device').value.trim(),
@@ -7090,6 +7112,7 @@ service cloud.firestore {
                 note: (document.getElementById('v-note')?.value || '').trim()
             };
 
+            if (dxVal) p.diagnosis = dxVal;
             if (!p.visits) p.visits = [];
             if (editId) {
                 const idx = p.visits.findIndex(v => v.id === editId);

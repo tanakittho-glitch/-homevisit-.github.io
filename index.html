@@ -370,6 +370,16 @@
                         <label class="block text-xs font-semibold text-slate-700 mb-1.5">Diagnosis / การวินิจฉัยโรค</label>
                         <input type="text" id="p-diagnosis" placeholder="เช่น OA Knee, Stroke Lt. hemiparesis, Post-op TKA" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-blue-500 outline-none text-sm">
                     </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                        <div>
+                            <label for="p-stg" class="block text-xs font-semibold text-slate-700 mb-1.5">Short-term Goal (STG / เป้าหมายระยะสั้น)</label>
+                            <input type="text" id="p-stg" placeholder="เช่น เดินเข้าห้องน้ำเองได้โดยมีคนดูแล" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-blue-500 outline-none text-sm">
+                        </div>
+                        <div>
+                            <label for="p-ltg" class="block text-xs font-semibold text-slate-700 mb-1.5">Long-term Goal (LTG / เป้าหมายระยะยาว)</label>
+                            <input type="text" id="p-ltg" placeholder="เช่น เดินในบ้านได้อิสระ 20 ม." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-blue-500 outline-none text-sm">
+                        </div>
+                    </div>
                     <div>
                         <label class="block text-xs font-semibold text-slate-700 mb-1.5">โรคประจำตัว (Underlying Disease)</label>
                         <input type="text" id="p-underlying" placeholder="เช่น HT, DLP, DM type 2, OA knee" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-blue-500 outline-none text-sm">
@@ -412,6 +422,7 @@
                             </span>
                         </div>
                         <p id="detail-meta" class="text-sm text-slate-500 mt-0.5">-</p>
+                        <p id="detail-dx" class="hidden text-sm font-bold text-blue-700 mt-0.5"></p>
                     </div>
                 </div>
                 <div class="no-print flex items-center gap-2 shrink-0 self-end sm:self-start">
@@ -449,6 +460,9 @@
                     </details>
                 </div>
             </div>
+
+            <!-- Latest Subjective Strip (compact 1-line, auto-hidden when empty) -->
+            <div id="detail-latest-subjective" class="hidden rounded-2xl bg-slate-50 px-3.5 py-2.5 text-xs text-slate-700 print-card"></div>
 
             <!-- Red Flags / Precautions & Safety Alerts Banner (compact) -->
             <div id="detail-precautions-banner" class="hidden rounded-2xl bg-rose-50/90 border border-rose-200/80 px-3.5 py-2.5 text-xs text-rose-900 print-card">
@@ -512,8 +526,8 @@
                 </div>
             </div>
 
-            <!-- Goal & Plan / Last Home Exercise Card (auto-hidden when empty) -->
-            <div id="detail-goal-plan-card" class="hidden bg-blue-50/50 border border-blue-200/80 rounded-2xl p-4 space-y-2.5 print-card"></div>
+            <!-- Goals & Plan / Last Exercise Card (auto-hidden when empty) -->
+            <div id="detail-goal-plan-card" class="hidden bg-blue-50/50 rounded-2xl p-4 space-y-2.5 print-card"></div>
 
             <!-- Unified Outcome & Progression Chart Card (Medbridge/Physitrack Pattern) -->
             <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-4 sm:p-5 space-y-3.5 print-card">
@@ -5495,6 +5509,8 @@ service cloud.firestore {
                 surgerySide: (document.getElementById('p-surgery-side')?.value || '').trim(),
                 approach: (document.getElementById('p-approach')?.value || '').trim(),
                 diagnosis: (document.getElementById('p-diagnosis')?.value || '').trim(),
+                shortTermGoal: (document.getElementById('p-stg')?.value || '').trim(),
+                longTermGoal: (document.getElementById('p-ltg')?.value || '').trim(),
                 underlying: document.getElementById('p-underlying').value.trim(),
                 presentHx: document.getElementById('p-present-hx').value.trim(),
                 pastHx: document.getElementById('p-past-hx').value.trim()
@@ -5555,6 +5571,10 @@ service cloud.firestore {
             togglePostOpPatientFields();
             const dxEl = document.getElementById('p-diagnosis');
             if (dxEl) dxEl.value = p.diagnosis || '';
+            const stgEl = document.getElementById('p-stg');
+            if (stgEl) stgEl.value = p.shortTermGoal || '';
+            const ltgEl = document.getElementById('p-ltg');
+            if (ltgEl) ltgEl.value = p.longTermGoal || '';
             document.getElementById('p-underlying').value = p.underlying || '';
             document.getElementById('p-present-hx').value = p.presentHx || '';
             document.getElementById('p-past-hx').value = p.pastHx || '';
@@ -5949,6 +5969,43 @@ service cloud.firestore {
                 : [];
             document.getElementById('detail-meta').textContent = [CASE_TYPES[pCaseType].label, ...postOpBits, p.gender, ageText, visitText].filter(hasVal).join(' • ');
 
+            // Latest Diagnosis (Dx) under patient name/meta
+            const visitsDesc = [...visits].reverse();
+            const dxText = String(p.diagnosis || '').trim() || String((visitsDesc.find(v => hasVal(v.diagnosis)) || {}).diagnosis || '').trim();
+            const detailDxEl = document.getElementById('detail-dx');
+            if (detailDxEl) {
+                if (dxText) {
+                    detailDxEl.textContent = `Dx : ${dxText}`;
+                    detailDxEl.classList.remove('hidden');
+                } else {
+                    detailDxEl.textContent = '';
+                    detailDxEl.classList.add('hidden');
+                }
+            }
+
+            // Compact 1-line Latest Subjective strip below Header
+            const latestSubjEl = document.getElementById('detail-latest-subjective');
+            if (latestSubjEl) {
+                const latestSubjVisit = visitsDesc.find(v => hasVal(v.subjectiveNote || v.moduleData?.subjectiveNote));
+                const latestSubjRaw = latestSubjVisit ? String(latestSubjVisit.subjectiveNote || latestSubjVisit.moduleData?.subjectiveNote).trim() : '';
+                const latestSubjShort = latestSubjRaw ? latestSubjRaw.split(/\n+/)[0].trim() : '';
+                if (latestSubjShort) {
+                    latestSubjEl.innerHTML = `
+                        <div class="flex items-center justify-between gap-2 min-w-0">
+                            <p class="min-w-0 flex-1 truncate">
+                                <span class="font-bold text-blue-700">อาการล่าสุด:</span>
+                                <span class="text-slate-700 ml-1">${escapeHtml(latestSubjShort)}</span>
+                            </p>
+                            <span class="shrink-0 text-[10px] font-medium text-slate-500 bg-white px-2 py-0.5 rounded-full">${formatDateTH(latestSubjVisit.date)}</span>
+                        </div>
+                    `;
+                    latestSubjEl.classList.remove('hidden');
+                } else {
+                    latestSubjEl.innerHTML = '';
+                    latestSubjEl.classList.add('hidden');
+                }
+            }
+
             const nextBadge = document.getElementById('detail-next-visit-badge');
             const nextText = document.getElementById('detail-next-visit-text');
             const nextDate = latestWithNext ? latestWithNext.nextVisitDate : (vCount === 0 ? p.firstDate : '');
@@ -6074,9 +6131,11 @@ service cloud.firestore {
                 }
             }
 
-            // --- 3. Goal & Plan / Last Home Exercise Card ---
+            // --- 3. Goals & Plan Card (STG / LTG + Deduplicated Latest Exercise Chips) ---
             const goalCard = document.getElementById('detail-goal-plan-card');
             if (goalCard) {
+                const stgText = String(p.shortTermGoal || '').trim();
+                const ltgText = String(p.longTermGoal || '').trim();
                 const planFocus = md.planSummary || (latestVisit && hasVal(latestVisit.note) ? latestVisit.note : '');
                 const treats = [...(p.treatments || [])].sort((a, b) => new Date(a.date) - new Date(b.date));
                 let hepHtml = '';
@@ -6085,31 +6144,64 @@ service cloud.firestore {
                     const lastTrDate = treats[treats.length - 1].date;
                     hepDateLabel = formatDateTH(lastTrDate);
                     const lastTrList = treats.filter(t => t.date === lastTrDate);
-                    const maxChips = 4;
-                    const visibleTr = lastTrList.slice(0, maxChips);
-                    const remainCount = lastTrList.length - visibleTr.length;
-                    hepHtml = visibleTr.map(t => `<span class="inline-flex items-center px-2 py-0.5 rounded-lg bg-white border border-blue-200/80 text-[11px] font-medium text-slate-700">${escapeHtml(t.exercise)} ${escapeHtml(t.sets)}×${escapeHtml(t.reps)}</span>`).join('');
+                    // Deduplicate repeated exercises on the latest treatment date
+                    const exMap = new Map();
+                    lastTrList.forEach(t => {
+                        const ex = String(t.exercise || '').trim();
+                        if (!ex) return;
+                        const sr = (hasVal(t.sets) && hasVal(t.reps)) ? `${t.sets}×${t.reps}` : '';
+                        const wt = hasVal(t.weight) ? `@${t.weight}kg` : '';
+                        const key = `${ex.toLowerCase()}|${sr}|${wt}`;
+                        if (exMap.has(key)) exMap.get(key).count++;
+                        else exMap.set(key, { ex, sr, wt, count: 1 });
+                    });
+                    const dedupedTr = [...exMap.values()];
+                    const maxChips = 6;
+                    const visibleTr = dedupedTr.slice(0, maxChips);
+                    const remainCount = dedupedTr.length - visibleTr.length;
+                    hepHtml = visibleTr.map(g => {
+                        const label = `${escapeHtml(g.ex)}${g.sr ? ` ${escapeHtml(g.sr)}` : ''}${g.wt ? ` ${escapeHtml(g.wt)}` : ''}`;
+                        const countBadge = g.count > 1 ? ` <b class="text-blue-700 ml-0.5">(×${g.count})</b>` : '';
+                        return `<span class="inline-flex items-center px-2.5 py-1 rounded-lg bg-white text-[11px] font-medium text-slate-700 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">${label}${countBadge}</span>`;
+                    }).join('');
                     if (remainCount > 0) {
-                        hepHtml += `<button type="button" onclick="openTreatmentView()" class="no-print inline-flex items-center px-2 py-0.5 rounded-lg bg-blue-600/10 hover:bg-blue-600/20 text-blue-700 text-[11px] font-semibold transition-colors">+${remainCount} ท่า ดูทั้งหมด</button>`;
+                        hepHtml += `<button type="button" onclick="openTreatmentView()" class="no-print inline-flex items-center px-2.5 py-1 rounded-lg bg-blue-600/10 hover:bg-blue-600/20 text-blue-700 text-[11px] font-semibold transition-colors">+${remainCount} ท่า ดูทั้งหมด</button>`;
                     }
                 }
+                const hasGoals = Boolean(stgText || ltgText);
                 const isLongPlan = hasVal(planFocus) && (planFocus.length > 120 || planFocus.includes('\n'));
-                if (hasVal(planFocus) || hepHtml) {
+                if (hasGoals || hasVal(planFocus) || hepHtml) {
                     goalCard.classList.remove('hidden');
                     goalCard.innerHTML = `
-                        <div class="flex items-center justify-between gap-2">
-                            <p class="text-xs font-bold text-blue-900 flex items-center gap-1.5">
-                                <i data-lucide="target" class="w-4 h-4 text-blue-600"></i> Goal &amp; Plan ปัจจุบัน
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <p class="text-xs sm:text-sm font-bold text-blue-900 flex items-center gap-1.5">
+                                <i data-lucide="target" class="w-4 h-4 text-blue-600 shrink-0"></i> เป้าหมาย &amp; โปรแกรมฝึก (Goals &amp; Plan)
                             </p>
-                            ${hepDateLabel ? `<button type="button" onclick="openTreatmentView()" class="text-[11px] font-medium text-blue-600 hover:underline">โปรแกรมฝึก ${hepDateLabel}</button>` : ''}
+                            <div class="no-print flex items-center gap-2 text-[11px]">
+                                ${hepDateLabel ? `<button type="button" onclick="openTreatmentView()" class="font-medium text-blue-600 hover:underline">โปรแกรมฝึก ${hepDateLabel}</button>` : ''}
+                                <button type="button" onclick="editCurrentPatient()" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-white/80 hover:bg-white text-slate-600 hover:text-blue-700 font-medium transition-colors">
+                                    <i data-lucide="edit-2" class="w-3 h-3"></i> แก้เป้าหมาย
+                                </button>
+                            </div>
                         </div>
-                        ${hasVal(planFocus) ? `
+                        ${hasGoals ? `
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+                                ${stgText ? `<div class="bg-white/80 rounded-xl px-3 py-2"><span class="font-bold text-blue-700 mr-1">STG:</span><span class="text-slate-700">${escapeHtml(stgText)}</span></div>` : ''}
+                                ${ltgText ? `<div class="bg-white/80 rounded-xl px-3 py-2"><span class="font-bold text-indigo-700 mr-1">LTG:</span><span class="text-slate-700">${escapeHtml(ltgText)}</span></div>` : ''}
+                            </div>
+                        ` : ''}
+                        ${hasVal(planFocus) && !hasGoals ? `
                             <div class="space-y-1">
                                 <p id="goal-plan-text" class="text-xs text-slate-700 leading-relaxed whitespace-pre-line ${isLongPlan ? 'line-clamp-2' : ''}"><b class="text-slate-800">โฟกัสล่าสุด:</b> ${escapeHtml(planFocus)}</p>
                                 ${isLongPlan ? `<button type="button" onclick="const el=document.getElementById('goal-plan-text'); if(el){const clamped=el.classList.toggle('line-clamp-2'); this.textContent=clamped?'ดูเพิ่ม':'ย่อลง';}" class="no-print text-[11px] font-semibold text-blue-600 hover:text-blue-800">ดูเพิ่ม</button>` : ''}
                             </div>
                         ` : ''}
-                        ${hepHtml ? `<div class="flex flex-wrap gap-1.5">${hepHtml}</div>` : ''}
+                        ${hepHtml ? `
+                            <div class="space-y-1.5">
+                                <p class="text-[11px] font-semibold text-slate-500">ท่าฝึกครั้งล่าสุด</p>
+                                <div class="flex flex-wrap gap-1.5">${hepHtml}</div>
+                            </div>
+                        ` : ''}
                     `;
                 } else {
                     goalCard.classList.add('hidden');
